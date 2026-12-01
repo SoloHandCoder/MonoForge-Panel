@@ -102,6 +102,7 @@ test('an unescaped grant of an older release is found and narrowed to its own da
     expect($this->gateway->hasWildcardGrant($own, $username, $remote))->toBeFalse();
     $login = login($username, $password, $own);
     $login->statement("CREATE TABLE `{$own}`.`owned` (`id` INT)");
+
     expect(fn () => $login->statement("CREATE TABLE `{$other}`.`other` (`id` INT)"))->toThrow(QueryException::class, 'denied');
 });
 
