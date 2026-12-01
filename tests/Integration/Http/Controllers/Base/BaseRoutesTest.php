@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pterodactyl\Tests\Pest\Integration\Http\Controllers\Base\BaseRoutesTest;
 
 use Pterodactyl\Models\User;
+use Pterodactyl\Services\Helpers\AssetHashService;
 use Pterodactyl\Tests\Integration\Http\HttpTestCase;
 
 uses(HttpTestCase::class);
@@ -14,8 +15,10 @@ test('index renders the react shell for authenticated users', function (): void 
     $this->actingAs($user)->get('/account')->assertOk()->assertViewIs('templates.base.core');
     $this->actingAs($user)->get('/server/some-uuid')->assertOk()->assertViewIs('templates.base.core');
 });
-test('guests also receive the react shell', function (): void {
-    $this->get('/')->assertOk()->assertViewIs('templates.base.core');
+test('guests also receive the react shell, and only their homepage preloads its chunk', function (): void {
+    $this->get('/')->assertOk()->assertViewIs('templates.base.core')->assertViewHas('preloadEntries', [AssetHashService::HOME_ENTRY]);
+    $this->get('/auth/login')->assertOk()->assertViewMissing('preloadEntries');
+    $this->actingAs(User::factory()->create())->get('/')->assertOk()->assertViewMissing('preloadEntries');
 });
 test('locales are returned as json', function (): void {
     $user = User::factory()->create();

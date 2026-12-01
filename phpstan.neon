@@ -23,7 +23,7 @@ parameters:
         ApiError: 'array{code: string, status: string, detail: string, source?: ApiErrorSource, meta?: ApiErrorMetadata}'
         ApiErrorOverride: 'array{code?: string, status?: string, detail?: string, source?: ApiErrorSource, meta?: ApiErrorMetadata}'
         ApiErrorEnvelope: 'array{errors: list<ApiError>}'
-        ViteManifestEntry: 'array{file: string, integrity?: string, css?: list<string>, cssIntegrity?: array<string, string>}'
+        ViteManifestEntry: 'array{file: string, integrity?: string, imports?: list<string>, css?: list<string>, cssIntegrity?: array<string, string>}'
         ViteManifest: 'array<string, ViteManifestEntry>'
         JwtClaims: 'array<non-empty-string, mixed>'
         SoftwareVersionData: 'array{panel?: string, wings?: string, discord?: string, donations?: string}'

@@ -258,6 +258,17 @@ const authenticatedRoute = createRoute({
     component: AuthenticatedLayout,
 });
 
+const DashboardPage = pageRoute('page.dashboard');
+const preloadDashboard = DashboardPage.preload;
+
+// The router waits for a matched page's code before showing anything, and "/" matches the dashboard for a
+// visitor too. They see the public homepage, so they must not wait for (or download) the dashboard.
+DashboardPage.preload = async () => {
+    if (hasBootstrapSession()) {
+        await preloadDashboard();
+    }
+};
+
 const dashboardRoute = createRoute({
     getParentRoute: () => authenticatedRoute,
     path: '/',
@@ -279,7 +290,7 @@ const dashboardRoute = createRoute({
             revalidateIfStale: true,
         });
     },
-    component: pageRoute('page.dashboard'),
+    component: DashboardPage,
 });
 
 // The store prefetches its catalog without waiting on it, so the page draws its own loading state.

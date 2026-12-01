@@ -165,6 +165,11 @@ export default defineConfig(({ mode }) => {
                         chunk.name === 'main' ? 'bundle.[hash].js' : 'ext-runtime.[name].[hash].js',
                     chunkFileNames: '[name].[hash].js',
                     assetFileNames: '[name].[hash][extname]',
+                    // The router needs the API modules on start. Left alone, each one two pages share becomes a
+                    // file of its own, dozens of them under 3 kB; every page has loaded them all by then anyway.
+                    codeSplitting: {
+                        groups: [{ name: 'api', test: /[/]resources[/]scripts[/]api[/]/, tags: ['$initial' as const] }],
+                    },
                 },
             },
         },

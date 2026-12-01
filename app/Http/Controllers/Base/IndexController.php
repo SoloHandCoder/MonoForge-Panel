@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\Models\Share\ServerPage;
+use Pterodactyl\Services\Helpers\AssetHashService;
 use Pterodactyl\Services\ServerPages\PublicServerPages;
 use Pterodactyl\Services\ServerPages\ServerPageText;
 use Pterodactyl\Services\Status\StatusPageSettings;
@@ -24,7 +25,7 @@ class IndexController extends Controller
     public function index(Request $request): View
     {
         if ($request->user() === null && $request->path() === '/') {
-            return view('templates/base.core', ['seo' => $this->homeSeo()]);
+            return view('templates/base.core', ['seo' => $this->homeSeo(), 'preloadEntries' => [AssetHashService::HOME_ENTRY]]);
         }
 
         // The public status page may be indexed too, for anyone, while it is turned on.

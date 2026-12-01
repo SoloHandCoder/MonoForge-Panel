@@ -7,6 +7,9 @@ import { dirname, join, resolve } from 'node:path';
 // declares it, so a page's chunk carries only what it uses.
 const suffixes = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
 
+// Module ids always use "/"; path.join does not on Windows, where the build would skip every rewrite.
+const posixPath = (path) => path.replaceAll('\\', '/');
+
 const exported = (node) =>
     ts.canHaveModifiers(node) && (ts.getModifiers(node) ?? []).some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
 const exportedDefault = (node) =>
@@ -136,7 +139,7 @@ export function rewriteSdkImports(code, file, sources) {
 
                 if (!declared) throw new Error(`@/sdk does not export ${imported} (imported by ${file}).`);
 
-                return `import { ${declared.name} as ${element.name.text} } from ${JSON.stringify(declared.file)};`;
+                return `import { ${declared.name} as ${element.name.text} } from ${JSON.stringify(posixPath(declared.file))};`;
             });
 
         if (types.length) {
@@ -157,7 +160,7 @@ export function rewriteSdkImports(code, file, sources) {
 
 /** The build plugin applying `rewriteSdkImports` to classic's modules. */
 export function classicSdkImports(scripts) {
-    const classic = join(scripts, 'themes/classic/');
+    const classic = posixPath(join(scripts, 'themes/classic/'));
     let sources;
 
     return {

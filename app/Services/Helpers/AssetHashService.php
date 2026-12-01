@@ -15,6 +15,9 @@ class AssetHashService
 
     public const string MAIN_ENTRY = 'resources/scripts/index.tsx';
 
+    /** The public homepage, a lazy chunk the router loads for a visitor at "/". */
+    public const string HOME_ENTRY = 'resources/scripts/components/home/HomePage.tsx';
+
     /** The panel stylesheet, a Vite input of its own that a theme's stylesheet is linked after. */
     public const string STYLESHEET_ENTRY = 'resources/scripts/assets/tailwind.css';
 
@@ -129,6 +132,47 @@ class AssetHashService
     }
 
     /**
+     * Preload tags for everything the main entry imports on start, and the given lazy entries with
+     * their styles. Without them the browser finds those files level by level, one round trip each.
+     *
+     * @param  list<string>  $lazyEntries  source paths of chunks this page loads right away
+     */
+    public function modulePreloads(array $lazyEntries = []): string
+    {
+        $manifest = $this->manifest();
+        $queue = [self::MAIN_ENTRY, ...$lazyEntries];
+        $seen = [];
+        $tags = [];
+        $styles = [];
+
+        while (($key = array_shift($queue)) !== null) {
+            $entry = $manifest[$key] ?? null;
+            if ($entry === null || isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            array_push($queue, ...($entry['imports'] ?? []));
+
+            // The main entry has its script tag, and its styles are linked in the head.
+            if ($key === self::MAIN_ENTRY) {
+                continue;
+            }
+
+            $tags[] = $this->preloadTag('modulepreload', $entry['file'], $entry['integrity'] ?? '');
+            foreach ($entry['css'] ?? [] as $file) {
+                $styles[$file] = $entry['cssIntegrity'][$file] ?? '';
+            }
+        }
+
+        foreach ($styles as $file => $integrity) {
+            $tags[] = $this->preloadTag('preload', $file, $integrity, 'style');
+        }
+
+        return implode('', $tags);
+    }
+
+    /**
      * Build the <script type="importmap"> tag resolving the shared extension-runtime
      * specifiers. Must be emitted before the main module script. Returns an empty
      * string when the manifest predates the extension runtime (older builds).
@@ -183,6 +227,26 @@ class AssetHashService
         return $manifest;
     }
 
+    private function preloadTag(string $rel, string $file, string $integrity, ?string $as = null): string
+    {
+        // Vite fetches chunks and their styles with CORS; a preload that differs is fetched twice.
+        $attributes = ['rel' => $rel, 'href' => $this->assetUrl($file), 'crossorigin' => 'anonymous'];
+        if ($as !== null) {
+            $attributes['as'] = $as;
+        }
+
+        if (config('pterodactyl.assets.use_hash') && $integrity !== '') {
+            $attributes['integrity'] = $integrity;
+        }
+
+        $output = '<link';
+        foreach ($attributes as $key => $value) {
+            $output .= " $key=\"$value\"";
+        }
+
+        return $output.'>';
+    }
+
     private function stylesheetTag(string $href, string $integrity = ''): string
     {
         $attributes = [
@@ -233,6 +297,11 @@ class AssetHashService
             $entry = ['file' => $value['file']];
             if (is_string($value['integrity'] ?? null)) {
                 $entry['integrity'] = $value['integrity'];
+            }
+
+            $imports = $value['imports'] ?? null;
+            if (is_array($imports)) {
+                $entry['imports'] = array_values(array_filter($imports, is_string(...)));
             }
 
             $css = $value['css'] ?? null;

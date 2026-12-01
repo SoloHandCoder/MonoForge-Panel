@@ -108,6 +108,7 @@
         {{-- The import map must precede any module script: it lets runtime-loaded
              extension and theme bundles share the panel's React/TanStack/SDK module instances. --}}
         {!! $asset->importMap() !!}
+        {!! $asset->modulePreloads($preloadEntries ?? []) !!}
         @foreach ($theme->modulePreloads() as $entry)
             <link rel="modulepreload" href="{{ $entry }}">
         @endforeach

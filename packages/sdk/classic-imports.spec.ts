@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as sdk from '@/sdk';
 import { rewriteSdkImports, sdkExportSources } from '../../scripts/classic-sdk-imports.mjs';
@@ -36,9 +36,15 @@ describe('classic imports from @/sdk in the build', () => {
         const output = rewriteSdkImports(code, 'Example.tsx', sources) ?? '';
 
         expect(output.split('\n')).toHaveLength(code.split('\n').length);
-        expect(output).toContain(`import { default as Button } from ${JSON.stringify(join(scripts, 'components/elements/Button.tsx'))};`);
-        expect(output).toContain(`import { cn as join } from ${JSON.stringify(join(scripts, 'sdk/core.ts'))};`);
-        expect(output).toContain(`import { default as Badge } from ${JSON.stringify(join(scripts, 'components/elements/Badge.tsx'))};`);
+        expect(output).toContain(
+            `import { default as Button } from ${JSON.stringify(join(scripts, 'components/elements/Button.tsx').replaceAll(sep, '/'))};`
+        );
+        expect(output).toContain(
+            `import { cn as join } from ${JSON.stringify(join(scripts, 'sdk/core.ts').replaceAll(sep, '/'))};`
+        );
+        expect(output).toContain(
+            `import { default as Badge } from ${JSON.stringify(join(scripts, 'components/elements/Badge.tsx').replaceAll(sep, '/'))};`
+        );
         expect(output).toContain("import type { ViewProps } from '@/sdk';");
         expect(output).toContain("import { View } from '@/sdk/theme';");
         expect(() => rewriteSdkImports("import { Missing } from '@/sdk';", 'Example.tsx', sources)).toThrow(
