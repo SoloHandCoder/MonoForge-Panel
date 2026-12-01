@@ -165,10 +165,26 @@ export default defineConfig(({ mode }) => {
                         chunk.name === 'main' ? 'bundle.[hash].js' : 'ext-runtime.[name].[hash].js',
                     chunkFileNames: '[name].[hash].js',
                     assetFileNames: '[name].[hash][extname]',
-                    // The router needs the API modules on start. Left alone, each one two pages share becomes a
-                    // file of its own, dozens of them under 3 kB; every page has loaded them all by then anyway.
+                    // The router needs the API modules on start, and left alone each one two pages share is a file
+                    // of its own, dozens of them under 3 kB. The small ones join their nearest neighbour. The
+                    // modules extensions share stay apart, so loading one never runs panel code
+                    // (scripts/check-extension-runtime.mjs).
                     codeSplitting: {
-                        groups: [{ name: 'api', test: /[/]resources[/]scripts[/]api[/]/, tags: ['$initial' as const] }],
+                        groups: [
+                            {
+                                name: 'runtime',
+                                test: /[/]node_modules[/](react|react-dom|scheduler|@tanstack[/](react-query|query-core))[/]/,
+                                priority: 10,
+                                entriesAware: true,
+                            },
+                            {
+                                name: 'api',
+                                test: /[/]resources[/]scripts[/]api[/]/,
+                                tags: ['$initial' as const],
+                                entriesAware: true,
+                                entriesAwareMergeThreshold: 20_000,
+                            },
+                        ],
                     },
                 },
             },
