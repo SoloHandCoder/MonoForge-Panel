@@ -166,7 +166,7 @@ class WorldController extends ClientApiController
      * @throws WorldTransferException
      * @throws DaemonConnectionException
      */
-    #[Endpoint('Get world upload URL', "Makes a folder for one world upload and returns its ID and a signed URL that uploads a .zip into it directly to Wings (POST the file as multipart field \"files\"). The link and the folder last two hours; send the ID to the import endpoint after the upload. The node's upload limit applies. Needs world.upload.")]
+    #[Endpoint('Get world upload URL', "Makes a folder for one world upload and returns its ID and a signed URL that uploads a .zip into it directly to Wings (POST the file as multipart field \"files\"). The link and the folder last two hours; send the ID to the import endpoint after the upload. The node's upload limit applies. Needs world.upload, file.create and file.update (the signed link can upload any file, as the file manager's can).")]
     #[ResponseField('object', 'string', required: true)]
     #[ResponseField('attributes.id', 'string', 'The upload ID for the import.', required: true)]
     #[ResponseField('attributes.url', 'string', 'The signed upload URL, with the target folder in it.', required: true)]

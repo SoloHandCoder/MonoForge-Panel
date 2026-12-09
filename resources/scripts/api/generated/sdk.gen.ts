@@ -6614,7 +6614,7 @@ export const clientDownloadWorld = <ThrowOnError extends boolean = true>(options
 /**
  * Get world upload URL
  *
- * Makes a folder for one world upload and returns its ID and a signed URL that uploads a .zip into it directly to Wings (POST the file as multipart field "files"). The link and the folder last two hours; send the ID to the import endpoint after the upload. The node's upload limit applies. Needs world.upload.
+ * Makes a folder for one world upload and returns its ID and a signed URL that uploads a .zip into it directly to Wings (POST the file as multipart field "files"). The link and the folder last two hours; send the ID to the import endpoint after the upload. The node's upload limit applies. Needs world.upload, file.create and file.update (the signed link can upload any file, as the file manager's can).
  */
 export const clientGetWorldUploadUrl = <ThrowOnError extends boolean = true>(options: Options<ClientGetWorldUploadUrlData, ThrowOnError>): RequestResult<ClientGetWorldUploadUrlResponses, ClientGetWorldUploadUrlErrors, ThrowOnError> => (options.client ?? client).post<ClientGetWorldUploadUrlResponses, ClientGetWorldUploadUrlErrors, ThrowOnError>({
     responseType: 'json',

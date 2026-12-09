@@ -284,7 +284,8 @@
             "files": [
                 "resources/scripts/api/http.ts",
                 "resources/scripts/api/interceptors.ts",
-                "resources/scripts/api/server/files/queries.ts"
+                "resources/scripts/api/server/files/queries.ts",
+                "resources/scripts/api/server/worlds/queries.ts"
             ],
             "rules": {
                 "no-restricted-properties": "off"

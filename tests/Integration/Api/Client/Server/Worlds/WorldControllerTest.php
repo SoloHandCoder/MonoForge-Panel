@@ -105,6 +105,11 @@ test('the world permissions guard each action', function (): void {
     [$uploader, $other] = $this->generateTestAccount([Permissions::WorldUpload->value]);
     $this->actingAs($uploader)->getJson($this->link($other, '/worlds'))->assertOk();
     $this->actingAs($uploader)->postJson($this->link($other, '/worlds/download'), ['world' => 'world'])->assertForbidden();
+    // The signed upload link is not tied to one folder, so it also needs the file manager's upload permissions.
+    $this->actingAs($uploader)->postJson($this->link($other, '/worlds/upload'))->assertForbidden();
+
+    [$builder, $fourth] = $this->generateTestAccount([Permissions::WorldUpload->value, Permissions::FileCreate->value, Permissions::FileUpdate->value]);
+    $this->actingAs($builder)->postJson($this->link($fourth, '/worlds/upload'))->assertOk();
 
     [$console, $third] = $this->generateTestAccount([Permissions::ControlConsole->value]);
     $this->actingAs($console)->getJson($this->link($third, '/worlds'))->assertForbidden();
@@ -225,7 +230,7 @@ test('replacing a world backs up, stops the server, swaps the world in and start
 
 test('without a backup, replacing needs keep_old or a confirmation', function (): void {
     $wings = minecraftWings();
-    [$user, $server] = $this->generateTestAccount([Permissions::WorldUpload->value, Permissions::WorldDownload->value]);
+    [$user, $server] = $this->generateTestAccount([Permissions::WorldUpload->value, Permissions::WorldDownload->value, Permissions::FileCreate->value, Permissions::FileUpdate->value]);
     $server->forceFill(['backup_limit' => 5])->save();
 
     $upload = uploadWorld($this, $wings, $server, $user, FakeWorldWings::zip(['level.dat' => 'new', 'region/r.0.0.mca' => 'r']));

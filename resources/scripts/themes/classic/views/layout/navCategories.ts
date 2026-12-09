@@ -99,6 +99,7 @@ export const SERVER_NAV: NavCategoryScheme = {
         plugins: 'configuration',
         versions: 'configuration',
         world: 'configuration',
+        worlds: 'data',
         users: 'access',
         // The root admin's "Open Admin Area" link.
         admin: 'admin',

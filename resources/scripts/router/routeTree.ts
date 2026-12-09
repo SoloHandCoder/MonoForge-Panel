@@ -531,6 +531,26 @@ const serverChildren = [
         },
         component: componentRoute(() => import('@/components/server/minecraft/VersionsPage')),
     }),
+    // Download a Minecraft or Terraria world as a .zip, or upload one. The page checks which
+    // of world.download and world.upload the user has.
+    createRoute({
+        getParentRoute: () => serverRoute,
+        path: 'worlds',
+        staticData: {
+            nav: {
+                label: 'Worlds',
+                permission: ['world.download', 'world.upload'],
+                icon: 'globe',
+                game: ['minecraft', 'terraria'],
+                feature: 'world-transfer',
+            },
+        },
+        beforeLoad: async (options) => {
+            await requireFeature('world-transfer')(options);
+            requireServerPermission(['world.download', 'world.upload'])(options);
+        },
+        component: componentRoute(() => import('@/components/server/worlds/WorldsPage')),
+    }),
     // Admin > Games: Terraria's world settings, edited through the startup variables.
     createRoute({
         getParentRoute: () => serverRoute,

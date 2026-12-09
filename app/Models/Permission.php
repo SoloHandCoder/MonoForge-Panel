@@ -168,7 +168,7 @@ class Permission extends Model
             'description' => 'Download and upload Minecraft and Terraria worlds as .zip files.',
             'keys' => [
                 'download' => 'Download a world as a .zip file. This gives a full copy of the world.',
-                'upload' => 'Upload a world .zip to replace a world or add one. Stops the server while the world is swapped in; the old world is backed up first when the user may create backups, or kept as a copy unless they confirm deleting it.',
+                'upload' => 'Upload a world .zip to replace a world or add one. Stops the server while the world is swapped in; the old world is backed up first when the user may create backups, or kept as a copy unless they confirm deleting it. Uploading also needs the file create and update permissions.',
             ],
         ],
     ];

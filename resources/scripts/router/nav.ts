@@ -22,9 +22,9 @@ export interface RouteNavMeta {
     feature?: NavFeature;
     /**
      * Server links only: the game (a slug from Admin > Games) the server's egg must belong to,
-     * such as `minecraft` for the plugins and versions pages.
+     * such as `minecraft` for the plugins and versions pages, or a list of games, any of which fits.
      */
-    game?: string;
+    game?: string | readonly string[];
     /** Gates the link and supplies its live badge. */
     screen?: ExtensionScreenRegistration;
 }
