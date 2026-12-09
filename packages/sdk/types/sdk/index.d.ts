@@ -64,6 +64,7 @@ export { useCurrentResource, type ExtensionResourceContext } from "../extensions
 export type { SdkUser, SdkSiteSettings, SdkServer };
 export { cn, defineConfiguredExtension, definePterodactylExtension, useCurrentServer, useCurrentServerPermissions, useCurrentServerRequired, useCurrentServerUuid, useCurrentUser, useServerPermission, useServerWebsocketEvent, useSiteSettings, } from "./core.js";
 export { usePermissions } from "../plugins/usePermissions.js";
+export { useFeature, type FeatureKey } from "../features.js";
 export { useExtensionCallback as useExtensionAction } from "../extensions/context.js";
 export { SLOT_NAMES } from "../extensions/registry.js";
 export type { ExtensionScreenDefinition, RouteSlotData, ScreenComponentProps, SlotName, SubuserPermissionsSlotData };
