@@ -1422,6 +1422,18 @@ export type ClientActivityLogResource = {
     attributes: ClientActivityLogAttributes;
 };
 
+export type ClientAlertSettingsAttributes = {
+    /**
+     * Whether alerts are emailed.
+     */
+    email: boolean;
+};
+
+export type ClientAlertSettingsResource = {
+    object: string;
+    attributes: ClientAlertSettingsAttributes;
+};
+
 export type ClientAllocationAttributes = {
     id: number;
     ip: string;
@@ -1842,6 +1854,26 @@ export type ClientScheduleTaskListResponse = {
 export type ClientScheduleTaskResource = {
     object: string;
     attributes: ClientScheduleTaskAttributes;
+};
+
+export type ClientServerAlertsAttributes = {
+    /**
+     * Whether a Discord webhook is set.
+     */
+    discord_webhook_set: boolean;
+    /**
+     * The host and the end of the webhook ID, never its token; null without a webhook.
+     */
+    discord_webhook_hint?: string | null;
+    /**
+     * Whether the owner gets alerts by email (the owner's setting for all their servers).
+     */
+    email: boolean;
+};
+
+export type ClientServerAlertsResource = {
+    object: string;
+    attributes: ClientServerAlertsAttributes;
 };
 
 export type ClientServerAttributes = {
@@ -5678,6 +5710,13 @@ export type ClientRedeemCouponRequest = {
     code: string;
 };
 
+export type ClientUpdateCrashAlertSettingsRequest = {
+    /**
+     * Whether alerts are emailed.
+     */
+    email: boolean;
+};
+
 export type ClientCreateAccountApiKeyRequest = {
     /**
      * A description for this resource. Must not be greater than 500 characters.
@@ -5756,6 +5795,20 @@ export type ClientSendPowerActionRequest = {
      * The power signal.
      */
     signal: 'start' | 'stop' | 'restart' | 'kill';
+};
+
+export type ClientUpdateServerCrashAlertsRequest = {
+    /**
+     * The Discord webhook URL, or null to remove it.
+     */
+    discord_webhook: string;
+};
+
+export type ClientSendATestCrashAlertRequest = {
+    /**
+     * A Discord webhook URL to try; leave out or null for the saved one.
+     */
+    discord_webhook?: string | null;
 };
 
 export type ClientCreateServerDatabaseRequest = {
@@ -13941,6 +13994,10 @@ export type ClientSendPowerActionServerUuidPathParameter = string;
 export type ClientGetServerSleepStateServerUuidPathParameter = string;
 
 export type ClientWakeServerServerUuidPathParameter = string;
+
+export type ClientGetServerCrashAlertsServerUuidPathParameter = string;
+
+export type ClientSendATestCrashAlertServerUuidPathParameter = string;
 
 /**
  * Comma-separated relationships to include. Supports "password" when the user can view database passwords.
@@ -28494,6 +28551,68 @@ export type ClientGetReferralsResponses = {
 
 export type ClientGetReferralsResponse = ClientGetReferralsResponses[keyof ClientGetReferralsResponses];
 
+export type ClientGetCrashAlertSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/client/account/alerts';
+};
+
+export type ClientGetCrashAlertSettingsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+
+export type ClientGetCrashAlertSettingsError = ClientGetCrashAlertSettingsErrors[keyof ClientGetCrashAlertSettingsErrors];
+
+export type ClientGetCrashAlertSettingsResponses = {
+    /**
+     * Alert settings returned.
+     */
+    200: ClientAlertSettingsResource;
+};
+
+export type ClientGetCrashAlertSettingsResponse = ClientGetCrashAlertSettingsResponses[keyof ClientGetCrashAlertSettingsResponses];
+
+export type ClientUpdateCrashAlertSettingsData = {
+    body: ClientUpdateCrashAlertSettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/client/account/alerts';
+};
+
+export type ClientUpdateCrashAlertSettingsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+
+export type ClientUpdateCrashAlertSettingsError = ClientUpdateCrashAlertSettingsErrors[keyof ClientUpdateCrashAlertSettingsErrors];
+
+export type ClientUpdateCrashAlertSettingsResponses = {
+    /**
+     * Alert settings saved.
+     */
+    200: ClientAlertSettingsResource;
+};
+
+export type ClientUpdateCrashAlertSettingsResponse = ClientUpdateCrashAlertSettingsResponses[keyof ClientUpdateCrashAlertSettingsResponses];
+
 export type ClientListAccountApiKeysData = {
     body?: never;
     path?: never;
@@ -29691,6 +29810,136 @@ export type ClientWakeServerResponses = {
 };
 
 export type ClientWakeServerResponse = ClientWakeServerResponses[keyof ClientWakeServerResponses];
+
+export type ClientGetServerCrashAlertsData = {
+    body?: never;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientGetServerCrashAlertsServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/alerts';
+};
+
+export type ClientGetServerCrashAlertsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * Only the server owner may see where its alerts go.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+};
+
+export type ClientGetServerCrashAlertsError = ClientGetServerCrashAlertsErrors[keyof ClientGetServerCrashAlertsErrors];
+
+export type ClientGetServerCrashAlertsResponses = {
+    /**
+     * Alert settings returned.
+     */
+    200: ClientServerAlertsResource;
+};
+
+export type ClientGetServerCrashAlertsResponse = ClientGetServerCrashAlertsResponses[keyof ClientGetServerCrashAlertsResponses];
+
+export type ClientUpdateServerCrashAlertsData = {
+    body: ClientUpdateServerCrashAlertsRequest;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientGetServerCrashAlertsServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/alerts';
+};
+
+export type ClientUpdateServerCrashAlertsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * Only the server owner may change where its alerts go.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+
+export type ClientUpdateServerCrashAlertsError = ClientUpdateServerCrashAlertsErrors[keyof ClientUpdateServerCrashAlertsErrors];
+
+export type ClientUpdateServerCrashAlertsResponses = {
+    /**
+     * Alert settings saved.
+     */
+    200: ClientServerAlertsResource;
+};
+
+export type ClientUpdateServerCrashAlertsResponse = ClientUpdateServerCrashAlertsResponses[keyof ClientUpdateServerCrashAlertsResponses];
+
+export type ClientSendATestCrashAlertData = {
+    body?: ClientSendATestCrashAlertRequest;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientSendATestCrashAlertServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/alerts/test';
+};
+
+export type ClientSendATestCrashAlertErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * Only the server owner may send test alerts.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * Discord refused the message (a deleted webhook or a wrong token). A validation error when no webhook URL was given and none is saved.
+     */
+    422: ValidationErrorEnvelope;
+    /**
+     * Too many test messages.
+     */
+    429: ErrorEnvelope;
+    /**
+     * Discord could not be reached.
+     */
+    503: ErrorEnvelope;
+};
+
+export type ClientSendATestCrashAlertError = ClientSendATestCrashAlertErrors[keyof ClientSendATestCrashAlertErrors];
+
+export type ClientSendATestCrashAlertResponses = {
+    /**
+     * Test message delivered.
+     */
+    204: void;
+};
+
+export type ClientSendATestCrashAlertResponse = ClientSendATestCrashAlertResponses[keyof ClientSendATestCrashAlertResponses];
 
 export type ClientListServerDatabasesData = {
     body?: never;

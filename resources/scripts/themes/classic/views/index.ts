@@ -73,6 +73,7 @@ export const classicViews: ThemeViews = {
     'server.rename': lazyView(settings, 'ServerRename'),
     'server.reinstall': lazyView(settings, 'ServerReinstall'),
     'server.autoSleep': lazyView(settings, 'ServerAutoSleep'),
+    'server.alerts': lazyView(settings, 'ServerAlerts'),
 
     'page.server.console': lazyView(serverConsole, 'ConsolePage'),
     'server.terminal': lazyView(serverConsole, 'Terminal'),

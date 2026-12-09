@@ -170,16 +170,20 @@ test('scheduled work of a feature that is off skips', function (string $command,
     [RefreshServerDiscoveryCommand::class, 'server-discovery'],
 ]);
 
-test('the crash doctor check skips while the server assistant it needs is off', function (): void {
+test('the crash check skips while the crash alerts are off and so is the crash doctor or the server assistant it needs', function (): void {
     $schedule = new Schedule;
     (new Scheduler)($schedule);
     $event = collect($schedule->events())->first(fn (Event $event): bool => str_contains((string) $event->command, (string) resolve(DetectCrashesCommand::class)->getName()));
 
-    Features::instance()->store(['ai-assistant' => true, 'ai-server-assistant' => true, 'ai-crash-doctor' => true]);
+    Features::instance()->store(['ai-assistant' => true, 'ai-server-assistant' => true, 'ai-crash-doctor' => true, 'crash-alerts' => false]);
     expect($event->filtersPass(resolve(Container::class)))->toBeTrue();
 
     Features::instance()->store(['ai-server-assistant' => false]);
     expect($event->filtersPass(resolve(Container::class)))->toBeFalse();
+
+    // The crash alerts use the same check.
+    Features::instance()->store(['crash-alerts' => true]);
+    expect($event->filtersPass(resolve(Container::class)))->toBeTrue();
 });
 
 test('billing keeps running while the store is off', function (): void {

@@ -34,6 +34,7 @@ use Pterodactyl\Traits\Helpers\AvailableLanguages;
  * @property CarbonImmutable|null $terms_accepted_at
  * @property int|null $privacy_accepted_version the Privacy Policy version the user accepted
  * @property string|null $signup_subnet_hash HMAC of the network the account signed up from (free trial anti-abuse)
+ * @property bool $server_alert_emails whether crash and downtime alerts of the user's servers are emailed
  */
 #[Attributes\Identifiable('user')]
 #[Fillable([
@@ -50,7 +51,7 @@ use Pterodactyl\Traits\Helpers\AvailableLanguages;
     'gravatar',
     'root_admin',
 ])]
-#[Hidden(['password', 'remember_token', 'totp_secret', 'totp_authenticated_at', 'has_password', 'terms_accepted_version', 'terms_accepted_at', 'privacy_accepted_version', 'signup_subnet_hash'])]
+#[Hidden(['password', 'remember_token', 'totp_secret', 'totp_authenticated_at', 'has_password', 'terms_accepted_version', 'terms_accepted_at', 'privacy_accepted_version', 'signup_subnet_hash', 'server_alert_emails'])]
 #[RouteKey('uuid')]
 class User extends Authenticatable implements Identifiable
 {
@@ -79,6 +80,7 @@ class User extends Authenticatable implements Identifiable
         'use_totp' => false,
         'totp_secret' => null,
         'token_balance' => 0,
+        'server_alert_emails' => true,
     ];
 
     /**
@@ -96,6 +98,7 @@ class User extends Authenticatable implements Identifiable
             'terms_accepted_version' => 'int',
             'terms_accepted_at' => 'immutable_datetime',
             'privacy_accepted_version' => 'int',
+            'server_alert_emails' => 'boolean',
         ];
     }
 

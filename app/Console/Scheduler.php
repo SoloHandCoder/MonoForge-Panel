@@ -25,6 +25,7 @@ use Pterodactyl\Console\Commands\Tunnels\PruneOldPlayitSecretsCommand;
 use Pterodactyl\Console\Commands\Tunnels\SyncTunnelsCommand;
 use Pterodactyl\Contracts\Telemetry\SendsTelemetry;
 use Pterodactyl\Models\ActivityLog;
+use Pterodactyl\Models\Alerts\ServerAlertIncident;
 use Pterodactyl\Models\Billing\TebexCheckout;
 use Pterodactyl\Models\FriendRequest;
 use Pterodactyl\Models\ServerCrash;
@@ -33,6 +34,7 @@ use Pterodactyl\Models\Share\ServerPageSlugHold;
 use Pterodactyl\Models\Share\ServerPageVote;
 use Pterodactyl\Models\Status\StatusCheck;
 use Pterodactyl\Models\Status\StatusDay;
+use Pterodactyl\Services\Assistant\CrashDoctor\CrashDetector;
 use Pterodactyl\Services\Features\Features;
 use Ramsey\Uuid\Uuid;
 
@@ -91,10 +93,11 @@ final class Scheduler
         // The status the server discovery page shows for listed pages nobody opened lately, a few
         // pages a run so the game servers and the host are never asked all at once.
         $schedule->command(RefreshServerDiscoveryCommand::class)->everyFiveMinutes()->withoutOverlapping(10)->onOneServer()->when(Features::check('server-discovery'));
-        // The AI crash doctor: compare the servers' states each minute (cached Wings readings, one
-        // pool per node) and record crashes; crashes go after 30 days.
-        $schedule->command(DetectCrashesCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(Features::check('ai-crash-doctor'));
-        $schedule->command(PruneCommand::class, ['--model' => [ServerCrash::class]])->daily()->withoutOverlapping()->onOneServer();
+        // The AI crash doctor and the crash alerts: compare the servers' states each minute (cached
+        // Wings readings, one pool per node), record crashes and open or resolve alert incidents
+        // (the alerts themselves are sent by a queued job); crashes and incidents go after 30 days.
+        $schedule->command(DetectCrashesCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(CrashDetector::active(...));
+        $schedule->command(PruneCommand::class, ['--model' => [ServerCrash::class, ServerAlertIncident::class]])->daily()->withoutOverlapping()->onOneServer();
         // Friend requests nobody answered within 30 days.
         $schedule->command(PruneCommand::class, ['--model' => [FriendRequest::class]])->daily()->withoutOverlapping()->onOneServer();
         // Images on support tickets closed more than 180 days ago (the messages stay).

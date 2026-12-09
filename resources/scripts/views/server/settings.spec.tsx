@@ -4,17 +4,21 @@ import type { ReactNode } from 'react';
 import type { AxiosAdapter } from 'axios';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ServerSubscription } from '@/api/billing/subscriptions';
+import type { ServerAlertSettings } from '@/api/server/alerts/queries';
 import http from '@/api/http';
 import { serverQueryOptions } from '@/api/server/queries';
 import type { Server } from '@/api/server/types';
 import { createExtensionTestHost, createTestServer, type ExtensionTestHost } from '@/sdk/testing';
 import { SKIPPED_INSTALL_SCRIPT_MESSAGE } from '@/lib/serverStatus';
 import { View } from '@/views/View';
+import type { FeatureKey } from '@/features';
 
 let host: ExtensionTestHost | undefined;
 let requests: { method: string; url: string; body: unknown }[];
 /** What GET /api/client/subscriptions answers: the shop billing the viewer pays for. */
 let subscriptions: { object: string; attributes: ServerSubscription }[];
+/** What GET /api/client/servers/:uuid/alerts answers. */
+let alerts: ServerAlertSettings;
 const adapter = http.defaults.adapter;
 
 const sleepySubscription = (sleep: Partial<ServerSubscription['sleep']> = {}) => ({
@@ -52,6 +56,7 @@ const sleepySubscription = (sleep: Partial<ServerSubscription['sleep']> = {}) =>
 beforeEach(() => {
     requests = [];
     subscriptions = [];
+    alerts = { discord_webhook_set: false, discord_webhook_hint: null, email: true };
     http.defaults.adapter = (async (config) => {
         const body: unknown = config.data ? JSON.parse(String(config.data)) : undefined;
 
@@ -60,6 +65,16 @@ beforeEach(() => {
         if (config.url === '/api/client/subscriptions') {
             return {
                 data: { object: 'list', data: subscriptions },
+                status: 200,
+                statusText: 'OK',
+                headers: {},
+                config,
+            };
+        }
+
+        if (config.url?.endsWith('/alerts') && config.method === 'get') {
+            return {
+                data: { object: 'server_alerts', attributes: alerts },
                 status: 200,
                 statusText: 'OK',
                 headers: {},
@@ -80,11 +95,19 @@ afterEach(() => {
 
 type Attributes = Partial<Server['attributes']>;
 
-async function renderInServer(children: ReactNode, attributes: Attributes = {}, permissions?: string[]) {
+async function renderInServer(
+    children: ReactNode,
+    attributes: Attributes = {},
+    permissions?: string[],
+    features: Partial<Record<FeatureKey, boolean>> = {}
+) {
     const base = createTestServer({ identifier: 'a1b2c3d4', owner: !permissions, permissions });
     const server = { ...base, attributes: { ...base.attributes, ...attributes } };
 
-    host = createExtensionTestHost({ server });
+    host = createExtensionTestHost({
+        server,
+        siteSettings: { name: 'Panel', locale: 'en', recaptcha: { enabled: false, siteKey: '' }, features },
+    });
     await act(async () => {
         render(children, { wrapper: host!.Wrapper });
     });
@@ -208,6 +231,74 @@ describe('server.autoSleep', () => {
         await renderInServer(<View name='server.autoSleep' />, {}, ['control.start']);
 
         expect(screen.queryByText(/sleeps until anyone starts it/)).not.toBeInTheDocument();
+    });
+});
+
+describe('server.alerts', () => {
+    it('lets the owner turn emails off and save, test and remove a Discord webhook', async () => {
+        const server = await renderInServer(<View name='server.alerts' />);
+        const base = `/api/client/servers/${server.attributes.uuid}/alerts`;
+        const hook = 'https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz';
+
+        expect(await screen.findByText(/goes offline/)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Send test' })).toBeDisabled();
+
+        await act(async () => {
+            fireEvent.click(screen.getByRole('switch'));
+        });
+        await waitFor(() =>
+            expect(requests).toContainEqual({
+                method: 'put',
+                url: '/api/client/account/alerts',
+                body: { email: false },
+            })
+        );
+
+        fireEvent.change(screen.getByLabelText('Discord webhook'), { target: { value: ` ${hook} ` } });
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Send test' }));
+        });
+        await waitFor(() =>
+            expect(requests).toContainEqual({ method: 'post', url: `${base}/test`, body: { discord_webhook: hook } })
+        );
+
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+        });
+        await waitFor(() =>
+            expect(requests).toContainEqual({ method: 'put', url: base, body: { discord_webhook: hook } })
+        );
+        await waitFor(() => expect(screen.getByLabelText('Discord webhook')).toHaveValue(''));
+    });
+
+    it('names the saved webhook without its token and removes it', async () => {
+        alerts = { discord_webhook_set: true, discord_webhook_hint: 'discord.com, webhook ...5678', email: true };
+        const server = await renderInServer(<View name='server.alerts' />);
+
+        expect(await screen.findByText('discord.com, webhook ...5678')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Send test' })).toBeEnabled();
+
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+        });
+        await waitFor(() =>
+            expect(requests).toContainEqual({
+                method: 'put',
+                url: `/api/client/servers/${server.attributes.uuid}/alerts`,
+                body: { discord_webhook: '' },
+            })
+        );
+    });
+
+    it('renders nothing for a subuser or while the feature is off, and does not ask', async () => {
+        await renderInServer(<View name='server.alerts' />, {}, ['control.start']);
+        expect(screen.queryByText('Crash alerts')).not.toBeInTheDocument();
+        cleanup();
+        host?.dispose();
+
+        await renderInServer(<View name='server.alerts' />, {}, undefined, { 'crash-alerts': false });
+        expect(screen.queryByText('Crash alerts')).not.toBeInTheDocument();
+        expect(requests.some((request) => request.url.endsWith('/alerts'))).toBe(false);
     });
 });
 

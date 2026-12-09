@@ -180,6 +180,15 @@ final class FeatureRegistry
                 default: true,
                 setting: $own('schedule-presets'),
             ),
+            new FeatureDefinition(
+                key: 'crash-alerts',
+                label: 'Crash and downtime alerts',
+                description: 'Owners hear when a server crashes or goes offline unexpectedly: a panel notice, an email and an optional Discord webhook.',
+                group: FeatureGroup::Servers,
+                default: true,
+                setting: $own('crash-alerts'),
+                offWarning: 'Owners stop getting crash and downtime alerts. Their email choice and Discord webhooks are kept for when it is switched back on.',
+            ),
 
             // Shop and tokens
             new FeatureDefinition(

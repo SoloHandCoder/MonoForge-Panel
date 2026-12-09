@@ -17,6 +17,7 @@ use Pterodactyl\Models\Server;
 use Pterodactyl\Models\ServerCrash;
 use Pterodactyl\Services\Assistant\CrashDoctor\CrashDetector;
 use Pterodactyl\Services\Assistant\CrashDoctor\CrashRecorder;
+use Pterodactyl\Services\Features\Features;
 use Pterodactyl\Tests\Integration\IntegrationTestCase;
 use Pterodactyl\Tests\Support\Fakes\FakeDaemonPower;
 use Pterodactyl\Tests\Support\Fakes\FakeDaemonServer;
@@ -250,8 +251,9 @@ test('suspended and installing servers are not watched', function (): void {
     expect(ServerCrash::query()->count())->toBe(0);
 });
 
-test('nothing is watched while the crash doctor or the assistant is off', function (string $key): void {
+test('nothing is watched while the crash doctor or the assistant is off and so are the crash alerts', function (string $key): void {
     config()->set($key, false);
+    Features::instance()->store(['crash-alerts' => false]);
     $server = $this->createServerModel();
     $this->states->set($server, 'running', 3600);
     minuteLater(0);

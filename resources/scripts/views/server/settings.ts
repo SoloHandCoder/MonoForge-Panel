@@ -1,6 +1,12 @@
 import { useCallback, useMemo } from 'react';
 import { useCurrentUser } from '@/api/account/queries';
 import { updateAutoSleepInput, useServerSubscription, useUpdateServerSubscription } from '@/api/billing/subscriptions';
+import {
+    useServerAlerts,
+    useTestServerAlert,
+    useUpdateAlertEmails,
+    useUpdateServerAlerts,
+} from '@/api/server/alerts/queries';
 import { useReinstallServer, useRenameServer } from '@/api/server/queries';
 import { canReinstallServer, SKIPPED_INSTALL_SCRIPT_MESSAGE } from '@/lib/serverStatus';
 import { usePermissions } from '@/plugins/usePermissions';
@@ -66,6 +72,26 @@ export interface ServerAutoSleepModel {
     readonly setEnabled: (enabled: boolean) => Promise<boolean>;
 }
 
+export interface ServerAlertsModel {
+    /** The viewer owns the server and crash alerts are on; the block renders nothing otherwise. */
+    readonly allowed: boolean;
+    /** The settings have not loaded yet. */
+    readonly loading: boolean;
+    /** Alerts are also emailed (the owner's choice for all their servers). */
+    readonly email: boolean;
+    readonly webhookSet: boolean;
+    /** What identifies the saved webhook (its host and the end of its ID, never the token). */
+    readonly webhookHint: string | null;
+    readonly saving: boolean;
+    readonly testing: boolean;
+    /** Resolves whether the switch was saved; a failure has already been reported. */
+    readonly setEmail: (email: boolean) => Promise<boolean>;
+    /** Saves the webhook URL, or removes it with null; resolves whether it was saved. */
+    readonly saveWebhook: (url: string | null) => Promise<boolean>;
+    /** Posts a test alert to the URL given, or to the saved webhook with null. */
+    readonly testWebhook: (url: string | null) => Promise<boolean>;
+}
+
 declare module '../registry' {
     interface ViewModels {
         'page.server.settings': ServerSettingsPageModel;
@@ -74,6 +100,7 @@ declare module '../registry' {
         'server.rename': ServerRenameModel;
         'server.reinstall': ServerReinstallModel;
         'server.autoSleep': ServerAutoSleepModel;
+        'server.alerts': ServerAlertsModel;
     }
 }
 
@@ -160,7 +187,63 @@ function useAutoSleepModel(): ServerAutoSleepModel {
     );
 }
 
+function useAlertsModel(): ServerAlertsModel {
+    const { uuid, server_owner: owner } = useLoadedServer().attributes;
+    const allowed = useFeature('crash-alerts') && owner;
+    const settings = useServerAlerts(uuid, allowed);
+    const update = useUpdateServerAlerts();
+    const test = useTestServerAlert();
+    const emails = useUpdateAlertEmails();
+    const { mutateAsync: updateAsync } = update;
+    const { mutateAsync: testAsync } = test;
+    const { mutateAsync: emailsAsync } = emails;
+
+    const setEmail = useCallback((email: boolean) => attempt(() => emailsAsync({ body: { email } })), [emailsAsync]);
+    const saveWebhook = useCallback(
+        (url: string | null) =>
+            attempt(() => updateAsync({ path: { server_uuid: uuid }, body: { discord_webhook: url ?? '' } })),
+        [updateAsync, uuid]
+    );
+    const testWebhook = useCallback(
+        (url: string | null) =>
+            attempt(() =>
+                testAsync({ path: { server_uuid: uuid }, body: url === null ? {} : { discord_webhook: url } })
+            ),
+        [testAsync, uuid]
+    );
+
+    return useMemo(
+        () => ({
+            allowed,
+            loading: allowed && settings === null,
+            email: settings?.email ?? true,
+            webhookSet: settings?.discord_webhook_set ?? false,
+            webhookHint: settings?.discord_webhook_hint ?? null,
+            saving: update.isPending || emails.isPending,
+            testing: test.isPending,
+            setEmail,
+            saveWebhook,
+            testWebhook,
+        }),
+        [allowed, settings, update.isPending, emails.isPending, test.isPending, setEmail, saveWebhook, testWebhook]
+    );
+}
+
 const succeeded = async () => true;
+
+const alertsFixture = (options: Partial<ServerAlertsModel> = {}): ServerAlertsModel => ({
+    allowed: true,
+    loading: false,
+    email: true,
+    webhookSet: true,
+    webhookHint: 'discord.com, webhook ...5678',
+    saving: false,
+    testing: false,
+    setEmail: succeeded,
+    saveWebhook: succeeded,
+    testWebhook: succeeded,
+    ...options,
+});
 
 const autoSleepFixture = (options: Partial<ServerAutoSleepModel> = {}): ServerAutoSleepModel => ({
     allowed: true,
@@ -224,6 +307,16 @@ implementViews({
             sleeping: () => autoSleepFixture({ sleeping: true }),
             unsupported: () => autoSleepFixture({ supported: false, enabled: false }),
             denied: () => autoSleepFixture({ allowed: false }),
+        },
+    },
+    'server.alerts': {
+        use: useAlertsModel,
+        fixtures: {
+            default: () => alertsFixture(),
+            noWebhook: () => alertsFixture({ webhookSet: false, webhookHint: null }),
+            emailOff: () => alertsFixture({ email: false }),
+            loading: () => alertsFixture({ loading: true }),
+            denied: () => alertsFixture({ allowed: false }),
         },
     },
     'server.reinstall': {

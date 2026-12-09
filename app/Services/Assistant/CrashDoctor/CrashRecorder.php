@@ -10,13 +10,15 @@ use Pterodactyl\Contracts\Servers\ReadsServerLogs;
 use Pterodactyl\Models\ActivityLog;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\ServerCrash;
+use Pterodactyl\Services\Alerts\ServerAlerts;
+use Pterodactyl\Services\Assistant\AssistantSettings;
 use Pterodactyl\Services\Assistant\Tools\OutputRedactor;
 use Pterodactyl\Services\Assistant\Tools\SecretRedactor;
 use Pterodactyl\Services\Assistant\Tools\Server\ReadFileTool;
 use Throwable;
 
 /**
- * Records crashes for the crash doctor and knows which stops were asked for.
+ * Records crashes for the crash doctor and the crash alerts, and knows which stops were asked for.
  *
  * A stop, restart or kill asked for through the panel API, a schedule or the assistant is
  * remembered for a few minutes ({@see expectPowerChange()}). Those sent through the console's
@@ -40,7 +42,10 @@ class CrashRecorder
 
     private const array STOP_EVENTS = ['server:power.stop', 'server:power.restart', 'server:power.kill'];
 
-    public function __construct(private readonly ReadsServerLogs $logs) {}
+    public function __construct(
+        private readonly ReadsServerLogs $logs,
+        private readonly ServerAlerts $alerts,
+    ) {}
 
     public static function powerKey(Server $server): string
     {
@@ -101,8 +106,9 @@ class CrashRecorder
     }
 
     /**
-     * Stores the crash with the last console lines, masked. Nothing new is stored (null) when
-     * the server crashed less than DEDUPE_MINUTES ago.
+     * Stores the crash with the last console lines, masked, and tells the crash alerts. Nothing
+     * new is stored (null) when the server crashed less than DEDUPE_MINUTES ago; the alerts are
+     * told all the same (they send nothing while the server's incident is open).
      */
     public function record(Server $server, string $kind, string $source): ?ServerCrash
     {
@@ -111,18 +117,24 @@ class CrashRecorder
             ->where('detected_at', '>=', CarbonImmutable::now()->subMinutes(self::DEDUPE_MINUTES))
             ->exists();
 
-        if ($recent) {
-            return null;
-        }
-
-        return ServerCrash::query()->create([
+        $crash = $recent ? null : ServerCrash::query()->create([
             'server_id' => $server->id,
             'kind' => $kind,
             'source' => $source,
             'detected_at' => CarbonImmutable::now(),
-            'console' => $this->console($server),
+            // Only the crash doctor reads the console lines; the alerts alone spare Wings the call.
+            'console' => AssistantSettings::crashDoctorAvailable() ? $this->console($server) : null,
             'status' => ServerCrash::STATUS_OPEN,
         ]);
+
+        try {
+            $this->alerts->down($server, $kind, $crash);
+        } catch (Throwable $throwable) {
+            // An alert problem must never lose the crash.
+            report($throwable);
+        }
+
+        return $crash;
     }
 
     /**

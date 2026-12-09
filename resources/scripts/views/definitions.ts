@@ -188,3 +188,4 @@ defineView('server.debug', { context: 'server', ...settings });
 defineView('server.rename', { context: 'server', ...settings });
 defineView('server.reinstall', { context: 'server', ...settings });
 defineView('server.autoSleep', { context: 'server', ...settings });
+defineView('server.alerts', { context: 'server', ...settings });

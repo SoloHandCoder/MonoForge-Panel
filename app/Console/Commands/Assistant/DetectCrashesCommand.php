@@ -7,17 +7,16 @@ namespace Pterodactyl\Console\Commands\Assistant;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Pterodactyl\Services\Assistant\AssistantSettings;
 use Pterodactyl\Services\Assistant\CrashDoctor\CrashDetector;
 
-#[Description("Compares the servers' states with the last minute's and records crashes for the AI crash doctor.")]
+#[Description("Compares the servers' states with the last minute's and records crashes for the AI crash doctor and the crash alerts.")]
 #[Signature('p:crash-doctor:detect')]
 class DetectCrashesCommand extends Command
 {
     public function handle(CrashDetector $detector): int
     {
-        if (! AssistantSettings::crashDoctorAvailable()) {
-            $this->components->info('The crash doctor is off; nothing was checked.');
+        if (! CrashDetector::active()) {
+            $this->components->info('The crash doctor and the crash alerts are off; nothing was checked.');
 
             return self::SUCCESS;
         }
