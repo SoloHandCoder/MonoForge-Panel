@@ -118,7 +118,7 @@ class TokenGiftController extends ClientApiController
     #[ResponseField('attributes.balance', 'integer', 'Your token balance afterwards.', required: true)]
     #[ScribeResponse(['object' => TokenGift::RESOURCE_NAME, 'attributes' => [...self::GIFT_EXAMPLE, 'balance' => 1250]], status: 201, description: 'Gift sent.')]
     #[ScribeResponse(['object' => TokenGift::RESOURCE_NAME, 'attributes' => [...self::GIFT_EXAMPLE, 'balance' => 1250]], status: 200, description: 'The idempotency key already sent this gift; nothing was charged again.')]
-    #[ScribeResponse(self::REFUSED_ERROR, status: 422, description: 'The gift is not allowed (balance, limits, account age, friends only, same network, unknown username).')]
+    #[ScribeResponse(self::REFUSED_ERROR, status: 422, description: 'The gift is not allowed (balance, limits, account age, friends only, same network, a username no player has).')]
     public function store(SendTokenGiftRequest $request): JsonResponse
     {
         $user = $request->user();

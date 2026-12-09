@@ -47,6 +47,34 @@ class TokenGiftController extends AdminApiController
         'created_at' => '2026-12-09T12:00:00+00:00',
     ];
 
+    /** One gift in the admin log, as an OpenAPI schema (the example alone cannot say what is nullable). */
+    private const array GIFT_LIST_SCHEMA = [
+        'type' => 'array',
+        'items' => [
+            'type' => 'object',
+            'required' => ['id', 'sender', 'recipient', 'tokens', 'message', 'created_at'],
+            'properties' => [
+                'id' => ['type' => 'integer', 'description' => 'The gift ID.', 'example' => 12],
+                'sender' => self::USER_SCHEMA,
+                'recipient' => self::USER_SCHEMA,
+                'tokens' => ['type' => 'integer', 'description' => 'The tokens of the gift.', 'example' => 250],
+                'message' => ['type' => 'string', 'nullable' => true, 'description' => 'The plain-text message, or null.', 'example' => 'Happy birthday!'],
+                'created_at' => ['type' => 'string', 'description' => 'When it was sent (ISO 8601).', 'example' => '2026-12-09T12:00:00+00:00'],
+            ],
+        ],
+    ];
+
+    /** The sender or recipient of a gift: id and email are null once the account is deleted. */
+    private const array USER_SCHEMA = [
+        'type' => 'object',
+        'required' => ['id', 'username', 'email'],
+        'properties' => [
+            'id' => ['type' => 'integer', 'nullable' => true, 'example' => 2],
+            'username' => ['type' => 'string', 'description' => 'The username when the gift was sent.', 'example' => 'sam'],
+            'email' => ['type' => 'string', 'nullable' => true, 'example' => 'sam@example.com'],
+        ],
+    ];
+
     #[Endpoint('Get gift settings', "Returns the gift limits: the fewest and most tokens per gift, the most tokens and gifts a player may send in any 24 hours and the most gifted tokens a player may receive in them (0 is no limit), how many days old an account must be to send a gift, whether gifts may only go to friends, and whether a gift to an account that signed up from the sender's network (/24 or /48) is refused. Whether players can send gifts at all is the token-gifts panel feature.")]
     #[ResponseField('min_tokens', 'integer', 'The fewest tokens one gift may be.', required: true)]
     #[ResponseField('max_tokens', 'integer', 'The most tokens one gift may be.', required: true)]
@@ -92,17 +120,8 @@ class TokenGiftController extends AdminApiController
     #[Endpoint('List gifts', 'Returns every gift sent, newest first, 50 a page: who sent it to whom (the usernames as they were when it was sent; id and email are null for a deleted account), the tokens and the message.')]
     #[QueryParam('user', 'integer', 'Only gifts this user sent or received.', required: false, example: 2)]
     #[QueryParam('page', 'integer', 'Page number to return.', required: false, example: 1)]
-    #[ResponseField('data', description: 'The gifts.', required: true)]
-    #[ResponseField('data[].id', 'integer', 'The gift ID.', required: true)]
-    #[ResponseField('data[].sender.id', 'integer', 'The sender, or null when the account was deleted.', required: true, nullable: true)]
-    #[ResponseField('data[].sender.username', 'string', 'The sender username when the gift was sent.', required: true)]
-    #[ResponseField('data[].sender.email', 'string', 'The sender email, or null when the account was deleted.', required: true, nullable: true)]
-    #[ResponseField('data[].recipient.id', 'integer', 'The recipient, or null when the account was deleted.', required: true, nullable: true)]
-    #[ResponseField('data[].recipient.username', 'string', 'The recipient username when the gift was sent.', required: true)]
-    #[ResponseField('data[].recipient.email', 'string', 'The recipient email, or null when the account was deleted.', required: true, nullable: true)]
-    #[ResponseField('data[].tokens', 'integer', 'The tokens of the gift.', required: true)]
-    #[ResponseField('data[].message', 'string', 'The plain-text message, or null.', required: true, nullable: true)]
-    #[ResponseField('data[].created_at', 'string', 'When it was sent (ISO 8601).', required: true)]
+    #[ResponseField('data', description: 'The gifts.', required: true, schema: self::GIFT_LIST_SCHEMA)]
+    #[ResponseField('meta', description: 'The page of the log.', required: true)]
     #[ResponseField('meta.current_page', 'integer', 'The page returned.', required: true)]
     #[ResponseField('meta.last_page', 'integer', 'The last page.', required: true)]
     #[ResponseField('meta.total', 'integer', 'The number of gifts.', required: true)]
