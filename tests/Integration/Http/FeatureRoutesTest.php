@@ -152,6 +152,11 @@ function guardedRoutes(): array
             'GET servers',
             'GET api/public/servers',
         ],
+        'server-of-the-week' => [
+            'GET api/public/server-of-the-week',
+            // Featuring a server tells its owner; the pick and history stay readable.
+            'POST api/admin/servers/{server}/page/feature',
+        ],
         'sitemap' => [
             'GET sitemap.xml',
         ],
@@ -278,6 +283,8 @@ function adminConfigRoutes(): array
         'PUT api/admin/settings/status',
         'GET api/admin/servers/{server}/page',
         'PUT api/admin/servers/{server}/page/discovery',
+        'GET api/admin/server-of-the-week',
+        'DELETE api/admin/server-of-the-week',
         'GET api/admin/assistant/providers',
         'POST api/admin/assistant/providers',
         'PUT api/admin/assistant/providers/{provider}',

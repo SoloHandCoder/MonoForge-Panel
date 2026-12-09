@@ -11,6 +11,7 @@ use Pterodactyl\Console\Commands\Assistant\DetectCrashesCommand;
 use Pterodactyl\Console\Commands\Billing\AutoSleepCommand;
 use Pterodactyl\Console\Commands\Billing\PayReferralsCommand;
 use Pterodactyl\Console\Commands\Billing\ProcessSubscriptionsCommand;
+use Pterodactyl\Console\Commands\MonoForge\PickServerOfTheWeekCommand;
 use Pterodactyl\Console\Commands\MonoForge\RefreshServerDiscoveryCommand;
 use Pterodactyl\Console\Commands\Server\SampleUsageCommand;
 use Pterodactyl\Console\Commands\Status\CheckStatusCommand;
@@ -169,6 +170,7 @@ test('scheduled work of a feature that is off skips', function (string $command,
     [SyncTunnelsCommand::class, 'playit-tunnels'],
     [CheckStatusCommand::class, 'status-page'],
     [RefreshServerDiscoveryCommand::class, 'server-discovery'],
+    [PickServerOfTheWeekCommand::class, 'server-of-the-week'],
     [SampleUsageCommand::class, 'usage-history'],
 ]);
 

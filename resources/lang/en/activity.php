@@ -362,6 +362,10 @@ return [
             'mount' => 'Added the :name mount to a server',
             'unmount' => 'Removed the :name mount from a server',
         ],
+        'server-of-the-week' => [
+            'pick' => 'Made :name (/s/:slug) the server of the week',
+            'clear' => 'Cleared :name (/s/:slug) as the server of the week',
+        ],
         'server-backup' => [
             'toggle-lock' => 'Toggled the lock on the :name backup',
         ],

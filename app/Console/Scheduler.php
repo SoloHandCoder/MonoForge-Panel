@@ -15,6 +15,7 @@ use Pterodactyl\Console\Commands\Billing\PruneAntiAbuseHashesCommand;
 use Pterodactyl\Console\Commands\Billing\PruneTebexPayloadsCommand;
 use Pterodactyl\Console\Commands\Maintenance\CleanServiceBackupFilesCommand;
 use Pterodactyl\Console\Commands\Maintenance\PruneOrphanedBackupsCommand;
+use Pterodactyl\Console\Commands\MonoForge\PickServerOfTheWeekCommand;
 use Pterodactyl\Console\Commands\MonoForge\RefreshServerDiscoveryCommand;
 use Pterodactyl\Console\Commands\MonoForge\RobotsCommand;
 use Pterodactyl\Console\Commands\MonoForge\UpdateCommand;
@@ -35,6 +36,7 @@ use Pterodactyl\Models\ServerUsageSample;
 use Pterodactyl\Models\Setting;
 use Pterodactyl\Models\Share\ServerPageSlugHold;
 use Pterodactyl\Models\Share\ServerPageVote;
+use Pterodactyl\Models\Share\ServerPageVoteDay;
 use Pterodactyl\Models\Status\StatusCheck;
 use Pterodactyl\Models\Status\StatusDay;
 use Pterodactyl\Services\Assistant\CrashDoctor\CrashDetector;
@@ -92,10 +94,14 @@ final class Scheduler
         $schedule->command(PruneCommand::class, ['--model' => [StatusCheck::class, StatusDay::class]])->daily()->withoutOverlapping()->onOneServer();
 
         // Public server page votes only matter while they block the next one (24 hours).
-        $schedule->command(PruneCommand::class, ['--model' => [ServerPageVote::class, ServerPageSlugHold::class]])->daily()->withoutOverlapping()->onOneServer();
+        // Their daily tallies are kept 30 days for the server of the week.
+        $schedule->command(PruneCommand::class, ['--model' => [ServerPageVote::class, ServerPageSlugHold::class, ServerPageVoteDay::class]])->daily()->withoutOverlapping()->onOneServer();
         // The status the server discovery page shows for listed pages nobody opened lately, a few
         // pages a run so the game servers and the host are never asked all at once.
         $schedule->command(RefreshServerDiscoveryCommand::class)->everyFiveMinutes()->withoutOverlapping(10)->onOneServer()->when(Features::check('server-discovery'));
+        // The server of the week: picked from last week's votes once the week has begun (hourly, so
+        // a Monday the host missed is caught up; a week that has its pick costs one indexed query).
+        $schedule->command(PickServerOfTheWeekCommand::class)->hourly()->withoutOverlapping(10)->onOneServer()->when(Features::check('server-of-the-week'));
         // The AI crash doctor and the crash alerts: compare the servers' states each minute (cached
         // Wings readings, one pool per node), record crashes and open or resolve alert incidents
         // (the alerts themselves are sent by a queued job); crashes and incidents go after 30 days.

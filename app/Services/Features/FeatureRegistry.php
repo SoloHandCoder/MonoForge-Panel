@@ -309,6 +309,15 @@ final class FeatureRegistry
                 requires: 'public-server-pages',
             ),
             new FeatureDefinition(
+                key: 'server-of-the-week',
+                label: 'Server of the week',
+                description: 'A featured server at the top of /servers and the homepage, picked from the votes each Monday or by an admin.',
+                group: FeatureGroup::Community,
+                default: true,
+                setting: $own('server-of-the-week'),
+                requires: 'server-discovery',
+            ),
+            new FeatureDefinition(
                 key: 'sitemap',
                 label: 'Sitemap',
                 description: 'The /sitemap.xml search engines read, and its line in robots.txt.',

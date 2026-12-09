@@ -59,6 +59,7 @@ use Pterodactyl\Http\Controllers\Api\Admin\Servers\RotateDatabasePasswordControl
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\ServerBackupController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\ServerController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\ServerMountController;
+use Pterodactyl\Http\Controllers\Api\Admin\Servers\ServerOfTheWeekController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\ServerPageDiscoveryController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\StartupController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\SubscriptionController as ServerSubscriptionController;
@@ -453,6 +454,21 @@ Route::prefix('/servers/{server:admin_identifier}/mounts')->name('api.admin.serv
 
 /*
 |--------------------------------------------------------------------------
+| Server of the Week Controller Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /api/admin/server-of-the-week
+|
+| This week's pick and the history, and clearing the slot: open while the feature is off.
+|
+*/
+Route::prefix('/server-of-the-week')->name('api.admin.server-of-the-week')->group(function (): void {
+    Route::get('/', [ServerOfTheWeekController::class, 'index']);
+    Route::delete('/', [ServerOfTheWeekController::class, 'destroy'])->name('.clear');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Server Controller Routes
 |--------------------------------------------------------------------------
 |
@@ -481,6 +497,10 @@ Route::prefix('/servers')->name('api.admin.servers')->group(function (): void {
     // The public page's place on the server discovery page at /servers.
     Route::get('/{server:admin_identifier}/page', [ServerPageDiscoveryController::class, 'show'])->name('.page');
     Route::put('/{server:admin_identifier}/page/discovery', [ServerPageDiscoveryController::class, 'update'])->name('.page.discovery');
+    // Featuring the server as the server of the week tells its owner: only while the feature is on.
+    Route::post('/{server:admin_identifier}/page/feature', [ServerOfTheWeekController::class, 'store'])
+        ->middleware('feature:server-of-the-week')
+        ->name('.page.feature');
 
     // Shop billing (phase 3 Task T).
     Route::get('/{server:admin_identifier}/subscription', [ServerSubscriptionController::class, 'show'])->name('.subscription');

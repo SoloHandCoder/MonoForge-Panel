@@ -22,6 +22,7 @@ use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Share\ServerPage;
 use Pterodactyl\Services\ServerPages\PublicServerPages;
 use Pterodactyl\Services\ServerPages\ServerDiscovery;
+use Pterodactyl\Services\ServerPages\ServerOfTheWeek;
 use Pterodactyl\Services\ServerPages\ServerPageVisitor;
 use Pterodactyl\Services\ServerPages\ServerPageVotes;
 use Pterodactyl\Services\ServerPages\ServerPageWake;
@@ -176,6 +177,18 @@ class PublicServerPageController extends Controller
         ],
     ];
 
+    private const array FEATURED_SCHEMA = [
+        ...self::DISCOVERY_ENTRIES_SCHEMA['items'],
+        'nullable' => true,
+        'description' => 'The featured server as the discovery page lists it, or null.',
+    ];
+
+    private const array FEATURED_EXAMPLE = [
+        'server' => self::DISCOVERY_EXAMPLE['data'][0],
+        'week_start' => '2026-12-07',
+        'source' => 'auto',
+    ];
+
     private const array DISCOVERY_META_SCHEMA = [
         'type' => 'object',
         'required' => ['page', 'per_page', 'has_more'],
@@ -321,6 +334,17 @@ class PublicServerPageController extends Controller
             $request->integer('page', 1),
             $request->integer('per_page', ServerDiscovery::PER_PAGE),
         ), headers: ['Cache-Control' => 'public, max-age='.ServerDiscovery::CACHE_SECONDS]);
+    }
+
+    #[Unauthenticated]
+    #[Endpoint('Get the server of the week', 'Returns the server of the week featured at the top of the server discovery page and the homepage: picked each Monday from the listed pages with the most votes in the past 7 days (ties go to the most players online), or by an administrator. server is null when the week has no pick, or the picked page is no longer listed (unpublished, unlisted, hidden or its server suspended). Cached for a minute.')]
+    #[ResponseField('server', 'object', 'The featured server as the discovery page lists it, or null.', nullable: true, schema: self::FEATURED_SCHEMA)]
+    #[ResponseField('week_start', 'string', 'The Monday the current week began, as YYYY-MM-DD in the panel timezone.')]
+    #[ResponseField('source', 'string', 'auto when picked from the votes, admin when an administrator picked it, null without a server.', enum: ['auto', 'admin'], nullable: true)]
+    #[ScribeResponse(self::FEATURED_EXAMPLE, description: 'Server of the week returned.')]
+    public function featured(ServerOfTheWeek $serverOfTheWeek): JsonResponse
+    {
+        return new JsonResponse($serverOfTheWeek->featured(), headers: ['Cache-Control' => 'public, max-age='.ServerOfTheWeek::CACHE_SECONDS]);
     }
 
     #[Unauthenticated]

@@ -104,6 +104,11 @@ $app = Application::configure(basePath: $_ENV['APP_BASE_PATH'] ?? dirname(__DIR_
             ->get('/api/public/servers', [PublicServerPageController::class, 'index'])
             ->name('api.public.servers.index');
 
+        // The server of the week, featured on the discovery page and the homepage: cached for a minute.
+        Route::middleware(['throttle:60,1', 'feature:server-of-the-week'])
+            ->get('/api/public/server-of-the-week', [PublicServerPageController::class, 'featured'])
+            ->name('api.public.server-of-the-week');
+
         // The shareable public server pages at /s/{slug}: no session, cached for 30 seconds. Votes
         // and the wake button set or read only the visitor cookie, kept as a keyed hash.
         Route::middleware(['throttle:60,1', 'feature:public-server-pages'])
