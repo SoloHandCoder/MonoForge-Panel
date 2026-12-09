@@ -35,5 +35,7 @@ return [
         'share_manage' => 'Allows a user to publish, edit and unpublish the public page of this server.',
         'plugins_manage' => 'Install plugins, mods and modpacks — can add code and overwrite files on this server.',
         'versions_manage' => 'Switch the Minecraft software and version — replaces the server jar and can reinstall the server.',
+        'players_read' => 'See the players online, the whitelist, the operators and the banned players of a Minecraft server.',
+        'players_manage' => 'Manage the whitelist, operators and bans, kick players and see the IP bans of a Minecraft server.',
     ],
 ];

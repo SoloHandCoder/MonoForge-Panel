@@ -29,6 +29,7 @@ use Pterodactyl\Http\Controllers\Api\Client\Servers\DatabaseController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\FileController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\FileUploadController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\LogController;
+use Pterodactyl\Http\Controllers\Api\Client\Servers\Minecraft\MinecraftPlayerController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\Minecraft\MinecraftVersionController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\MinecraftHostnameController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\NetworkAllocationController;
@@ -357,6 +358,16 @@ Route::group([
         Route::post('/install', [MinecraftVersionController::class, 'install'])->middleware('throttle:versions.install');
         Route::get('/install/{installJob}', [MinecraftVersionController::class, 'progress']);
         Route::get('/{software}', [MinecraftVersionController::class, 'versions'])->middleware('throttle:plugins.browse');
+    });
+
+    // Admin > Games: the Minecraft Players page (who is online, whitelist, operators, bans).
+    Route::prefix('/minecraft/players')->middleware('feature:minecraft-players')->group(function (): void {
+        Route::get('/', [MinecraftPlayerController::class, 'index'])->name('api:client:server.minecraft.players');
+        Route::middleware('throttle:players.manage')->group(function (): void {
+            Route::post('/kick', [MinecraftPlayerController::class, 'kick']);
+            Route::post('/{list}', [MinecraftPlayerController::class, 'store'])->whereIn('list', ['whitelist', 'ops', 'bans', 'ip-bans']);
+            Route::delete('/{list}/{entry}', [MinecraftPlayerController::class, 'destroy'])->whereIn('list', ['whitelist', 'ops', 'bans', 'ip-bans']);
+        });
     });
 
     Route::group(['prefix' => '/settings'], function (): void {

@@ -123,6 +123,12 @@ final class FakePluginWorld
                 return isset($this->files[$file])
                     ? Http::response($this->files[$file], 200, ['Content-Length' => (string) mb_strlen($this->files[$file], '8bit')])
                     : Http::response(['error' => 'not found'], 404);
+            case 'files/write':
+                $file = $this->clean((string) ($query['file'] ?? ''));
+                $this->ensureParents($file);
+                $this->files[$file] = $request->body();
+
+                return Http::response('', 204);
             case 'files/pull':
                 $url = (string) $data['url'];
                 if (! isset($this->remote[$url])) {

@@ -69,6 +69,12 @@ function guardedRoutes(): array
             "GET {$server}/minecraft/versions/install/{installJob}",
             "GET {$server}/minecraft/versions/{software}",
         ],
+        'minecraft-players' => [
+            "GET {$server}/minecraft/players",
+            "POST {$server}/minecraft/players/kick",
+            "POST {$server}/minecraft/players/{list}",
+            "DELETE {$server}/minecraft/players/{list}/{entry}",
+        ],
         'schedule-presets' => [
             "GET {$server}/schedules/presets",
             "POST {$server}/schedules/presets",

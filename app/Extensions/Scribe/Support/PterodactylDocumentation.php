@@ -91,6 +91,8 @@ class PterodactylDocumentation
         'server_uuid' => ['string', 'The server UUID.', 'd3aac109-e5a0-4331-b03e-3454f7e02bbe'],
         'server_admin_identifier' => ['string', 'The server ID or UUID.', '1'],
         'software' => ['string', 'The Minecraft server software: vanilla, paper, purpur, folia, fabric, forge or neoforge.', 'paper'],
+        'list' => ['string', 'The player list: whitelist, ops, bans or ip-bans.', 'whitelist'],
+        'entry' => ['string', 'The Minecraft name, or the IP address for ip-bans.', 'Notch'],
         'slug' => ['string', 'The part of a public server page address after /s/.', 'skyblock'],
         'subuser' => ['integer', 'The subuser ID.', 1],
         'task' => ['integer', 'The task ID.', 1],

@@ -177,4 +177,8 @@ enum Permissions: string
 
     // Switching a Minecraft server's software and version from the Versions page.
     case VersionsManage = 'versions.manage';
+
+    // The Minecraft Players page: who is online, the whitelist, operators and bans.
+    case PlayersRead = 'players.read';
+    case PlayersManage = 'players.manage';
 }

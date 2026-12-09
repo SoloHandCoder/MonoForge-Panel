@@ -20,6 +20,7 @@ export const FEATURE_KEYS = [
     'plugins',
     'modpacks',
     'minecraft-versions',
+    'minecraft-players',
     'schedule-presets',
     'shop',
     'free-trials',
