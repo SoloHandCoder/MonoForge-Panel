@@ -6,12 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as DiscoveryQueries from '@/api/public/serverDiscovery';
 import type { DiscoveredServer, DiscoveryFilters, ServerDiscoveryList } from '@/api/public/serverDiscovery';
 import { discoveryQuery } from '@/api/public/serverDiscovery';
+import type { WeeklyPick } from '@/api/public/serverOfTheWeek';
 import ServerDiscoveryPage from './ServerDiscoveryPage';
 
 const state = vi.hoisted(() => ({
     list: undefined as ServerDiscoveryList | undefined,
     filters: [] as DiscoveryFilters[],
     copy: vi.fn(async () => true),
+    pick: null as WeeklyPick | null,
 }));
 
 vi.mock('@/api/public/serverDiscovery', async (importOriginal) => ({
@@ -22,6 +24,7 @@ vi.mock('@/api/public/serverDiscovery', async (importOriginal) => ({
         return { data: state.list, error: null, isPending: false, isFetching: false, refetch: vi.fn() };
     },
 }));
+vi.mock('@/api/public/serverOfTheWeek', () => ({ useServerOfTheWeek: () => state.pick }));
 vi.mock('@/lib/clipboard', () => ({ default: state.copy }));
 vi.mock('@tanstack/react-router', () => ({
     Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
@@ -68,6 +71,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     state.filters = [];
     state.list = list([server()]);
+    state.pick = null;
 });
 
 describe('server discovery page', () => {
@@ -140,6 +144,31 @@ describe('server discovery page', () => {
         expect(screen.getByText('No servers are listed yet.')).toBeInTheDocument();
         await user.type(screen.getByLabelText('Search servers by name'), 'zzz');
         expect(screen.getByText('No servers match these filters.')).toBeInTheDocument();
+    });
+
+    it('features the server of the week above the list', () => {
+        state.pick = { server: server({ slug: 'castle', url: '/s/castle', name: 'Castle Wars' }), source: 'auto' };
+        render(<ServerDiscoveryPage />);
+
+        const slot = screen.getByRole('region', { name: 'Server of the week' });
+
+        expect(within(slot).getByRole('heading', { level: 3, name: 'Castle Wars' })).toBeInTheDocument();
+        expect(within(slot).getByText(/most voted server of last week/)).toBeInTheDocument();
+        expect(within(slot).getByRole('link', { name: /View page/ })).toHaveAttribute('href', '/s/castle');
+        // The list still shows every server, the featured one included.
+        expect(screen.getAllByRole('article')).toHaveLength(2);
+    });
+
+    it('says when the team picked the server of the week, and shows no slot without a pick', () => {
+        state.pick = { server: server(), source: 'admin' };
+        const { unmount } = render(<ServerDiscoveryPage />);
+
+        expect(screen.getByText('Picked by the MonoForge team this week.')).toBeInTheDocument();
+        unmount();
+
+        state.pick = null;
+        render(<ServerDiscoveryPage />);
+        expect(screen.queryByRole('region', { name: 'Server of the week' })).not.toBeInTheDocument();
     });
 
     it('sends only the filters that are set', () => {

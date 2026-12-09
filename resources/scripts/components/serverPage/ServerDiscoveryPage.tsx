@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Compass, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, Search, Trophy, X } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useId, useState } from 'react';
 import {
     DISCOVERY_SEARCH_MAX,
@@ -7,6 +7,7 @@ import {
     type DiscoverySort,
     type ServerDiscoveryList,
 } from '@/api/public/serverDiscovery';
+import { useServerOfTheWeek, type WeeklyPick } from '@/api/public/serverOfTheWeek';
 import Icon from '@/components/elements/Icon';
 import Spinner from '@/components/elements/Spinner';
 import HelpLayout, { HelpCard } from '@/components/help/HelpLayout';
@@ -123,6 +124,30 @@ function Pagination({ page, hasMore, onPage }: { page: number; hasMore: boolean;
     );
 }
 
+/** The featured slot above the list: this week's server, picked from the votes or by an admin. */
+function ServerOfTheWeekSlot({ pick }: { pick: WeeklyPick }) {
+    const titleId = useId();
+
+    return (
+        <section aria-labelledby={titleId} className='grid gap-4 lg:grid-cols-3 lg:items-center'>
+            <div className='flex flex-col gap-2'>
+                <h2 id={titleId} className='inline-flex items-center gap-2 text-sm font-semibold text-accent'>
+                    <Icon icon={Trophy} aria-hidden className='size-4' />
+                    Server of the week
+                </h2>
+                <p className='text-sm text-muted-foreground'>
+                    {pick.source === 'admin'
+                        ? 'Picked by the MonoForge team this week.'
+                        : 'The most voted server of last week. Vote for your favourite on its page.'}
+                </p>
+            </div>
+            <div className='min-w-0 lg:col-span-2'>
+                <ServerCard server={pick.server} headingLevel='h3' />
+            </div>
+        </section>
+    );
+}
+
 /**
  * The public server discovery page at /servers: every published server page whose owner lists
  * it, with a search by name, a game filter and a sort, 24 a page. The panel answers from one
@@ -134,6 +159,7 @@ export default function ServerDiscoveryPage() {
     const [sort, setSort] = useState<DiscoverySort>('players');
     const [page, setPage] = useState(1);
     const deferredSearch = useDeferredValue(search);
+    const serverOfTheWeek = useServerOfTheWeek();
     const { data, error, isPending, isFetching, refetch } = useServerDiscovery({
         game: game || undefined,
         search: deferredSearch,
@@ -206,6 +232,7 @@ export default function ServerDiscoveryPage() {
                         Game servers hosted on MonoForge. See who is online, copy the address and join.
                     </p>
                 </div>
+                {serverOfTheWeek && <ServerOfTheWeekSlot pick={serverOfTheWeek} />}
                 <FilterBar
                     search={search}
                     game={game}

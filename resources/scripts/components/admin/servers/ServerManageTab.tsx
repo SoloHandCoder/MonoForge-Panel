@@ -14,6 +14,7 @@ import { useServerDetail } from '@/components/admin/servers/useServerDetail';
 import TransferServerModal from '@/components/admin/servers/TransferServerModal';
 import ServerSubscriptionCard from '@/components/admin/servers/ServerSubscriptionCard';
 import ServerPageDiscoveryCard from '@/components/admin/servers/ServerPageDiscoveryCard';
+import ServerOfTheWeekCard from '@/components/admin/servers/ServerOfTheWeekCard';
 import TitledGreyBox from '@/components/elements/TitledGreyBox';
 import Button from '@/components/elements/Button';
 import { Dialog } from '@/components/elements/dialog';
@@ -269,6 +270,8 @@ function ServerManageContent({ server }: Props) {
             />
             <FeatureOffNotice feature='public-server-pages' className='mb-0' />
             <ServerPageDiscoveryCard serverId={attributes.id} />
+            <FeatureOffNotice feature='server-of-the-week' className='mb-0' />
+            <ServerOfTheWeekCard serverId={attributes.id} />
         </div>
     );
 }
