@@ -62,4 +62,13 @@ describe('game-specific server pages', () => {
         expect(matchesGame('minecraft', undefined)).toBe(false);
         expect(matchesGame('minecraft', createTestServer({ game: 'minecraft' }))).toBe(true);
     });
+
+    it('matches a link for several games on a server of any of them', () => {
+        const games = ['minecraft', 'terraria'];
+
+        expect(matchesGame(games, createTestServer({ game: 'terraria' }))).toBe(true);
+        expect(matchesGame(games, createTestServer({ game: 'minecraft' }))).toBe(true);
+        expect(matchesGame(games, createTestServer({ game: 'rust' }))).toBe(false);
+        expect(matchesGame(games, undefined)).toBe(false);
+    });
 });

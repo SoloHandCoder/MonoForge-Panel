@@ -83,8 +83,8 @@ const toNavItem = (area: NavArea, entry: AreaNavEntry, order: number, params: Re
 });
 
 /** Whether a game-specific link fits the server: its egg belongs to that game in Admin > Games. */
-export const matchesGame = (game: string | undefined, server: Server | undefined): boolean =>
-    game === undefined || server?.attributes.game === game;
+export const matchesGame = (game: string | readonly string[] | undefined, server: Server | undefined): boolean =>
+    game === undefined || [game].flat().some((slug) => server?.attributes.game === slug);
 
 /**
  * Server items need one of their subuser permissions, the server's game for game-specific

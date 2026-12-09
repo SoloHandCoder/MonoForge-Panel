@@ -49,6 +49,7 @@ use Pterodactyl\Http\Controllers\Api\Client\Servers\SleepController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\StartupController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\SubuserController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\WebsocketController;
+use Pterodactyl\Http\Controllers\Api\Client\Servers\WorldController;
 use Pterodactyl\Http\Controllers\Api\Client\SSHKeyController;
 use Pterodactyl\Http\Controllers\Api\Client\Store\TokenPackController;
 use Pterodactyl\Http\Controllers\Api\Client\StoreController;
@@ -379,6 +380,17 @@ Route::group([
             Route::post('/{list}', [MinecraftPlayerController::class, 'store'])->whereIn('list', ['whitelist', 'ops', 'bans', 'ip-bans']);
             Route::delete('/{list}/{entry}', [MinecraftPlayerController::class, 'destroy'])->whereIn('list', ['whitelist', 'ops', 'bans', 'ip-bans']);
         });
+    });
+
+    // The Worlds page: download a Minecraft or Terraria world as a .zip, or upload one.
+    Route::prefix('/worlds')->middleware('feature:world-transfer')->group(function (): void {
+        Route::get('/', [WorldController::class, 'index'])->name('api:client:server.worlds');
+        Route::middleware('throttle:10,1')->group(function (): void {
+            Route::post('/download', [WorldController::class, 'download']);
+            Route::post('/upload', [WorldController::class, 'upload']);
+            Route::post('/import', [WorldController::class, 'import']);
+        });
+        Route::get('/transfers/{transfer}', [WorldController::class, 'transfer']);
     });
 
     Route::group(['prefix' => '/settings'], function (): void {

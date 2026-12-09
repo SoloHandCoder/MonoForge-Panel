@@ -23,6 +23,7 @@ export const FEATURE_KEYS = [
     'minecraft-players',
     'schedule-presets',
     'crash-alerts',
+    'world-transfer',
     'shop',
     'free-trials',
     'coupons',

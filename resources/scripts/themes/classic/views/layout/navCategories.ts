@@ -99,6 +99,7 @@ export const SERVER_NAV: NavCategoryScheme = {
         plugins: 'configuration',
         versions: 'configuration',
         world: 'configuration',
+        worlds: 'data',
         users: 'access',
         // Who may play (whitelist, operators, bans) sits beside who may manage the server.
         players: 'access',

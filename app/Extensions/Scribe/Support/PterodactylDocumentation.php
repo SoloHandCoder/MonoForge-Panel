@@ -118,6 +118,7 @@ class PterodactylDocumentation
         'toolCall_id' => ['integer', 'The assistant tool call ID.', 2],
         'provider_id' => ['integer', 'The AI provider ID.', 1],
         'installJob' => ['string', 'The plugin install ID an install or update returned.', '9b2f3c4d-5e6f-4a1b-8c9d-0e1f2a3b4c5d'],
+        'transfer' => ['string', 'The world transfer ID a world download or upload returned.', '3f6c2a1e-8b4d-4c7a-9e2f-5d1b0a7c6e48'],
         // Phase 6: the AI crash doctor.
         'crash_id' => ['integer', 'The server crash ID.', 3],
         // Phase 6 Task F: friends and permission templates.

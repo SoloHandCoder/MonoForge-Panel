@@ -181,4 +181,7 @@ enum Permissions: string
     // The Minecraft Players page: who is online, the whitelist, operators and bans.
     case PlayersRead = 'players.read';
     case PlayersManage = 'players.manage';
+    // Downloading and uploading worlds from the Worlds page.
+    case WorldDownload = 'world.download';
+    case WorldUpload = 'world.upload';
 }

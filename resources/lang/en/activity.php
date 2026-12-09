@@ -207,6 +207,12 @@ return [
             'install' => 'Switched the server to :software :version',
             'failed' => 'Could not switch the server to :software :version: :reason',
         ],
+        'world' => [
+            'download' => 'Packed the :world world for download',
+            'add' => 'Uploaded the world :world',
+            'replace' => 'Replaced the :world world with an upload',
+            'failed' => 'Could not upload the world :world: :reason',
+        ],
         'modpack' => [
             'install' => 'Started installing the :name modpack (:version)',
             'installed' => 'Installed the :name modpack (:version)',

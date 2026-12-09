@@ -171,6 +171,15 @@ class Permission extends Model
                 'manage' => 'Add and remove players on the whitelist, make players operators (who can run any command in the game), ban, unban and kick players, and see and change the IP bans.',
             ],
         ],
+
+        // The Worlds page: download a world as a .zip, or upload one to replace or add a world.
+        'world' => [
+            'description' => 'Download and upload Minecraft and Terraria worlds as .zip files.',
+            'keys' => [
+                'download' => 'Download a world as a .zip file. This gives a full copy of the world.',
+                'upload' => 'Upload a world .zip to replace a world or add one. Stops the server while the world is swapped in; the old world is backed up first when the user may create backups, or kept as a copy unless they confirm deleting it. Uploading also needs the file create and update permissions.',
+            ],
+        ],
     ];
 
     /**

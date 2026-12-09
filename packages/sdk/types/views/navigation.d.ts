@@ -35,7 +35,7 @@ export declare const navItemKey: (item: NavItem) => string;
 /** A route path, such as `/server/$id/files`, with its params as a destination; extension screens' paths resolve the same way. */
 export declare const navItemDestination: (to: string, params: Readonly<Record<string, string>>, hash?: string) => PanelDestination;
 /** Whether a game-specific link fits the server: its egg belongs to that game in Admin > Games. */
-export declare const matchesGame: (game: string | undefined, server: Server | undefined) => boolean;
+export declare const matchesGame: (game: string | readonly string[] | undefined, server: Server | undefined) => boolean;
 /**
  * The navigation of an area, filtered by subuser permissions and egg rules. Screens with a runtime
  * predicate stay listed; `<Navigation>` renders them once the predicate allows it.

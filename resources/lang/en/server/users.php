@@ -37,5 +37,7 @@ return [
         'versions_manage' => 'Switch the Minecraft software and version — replaces the server jar and can reinstall the server.',
         'players_read' => 'See the players online, the whitelist, the operators and the banned players of a Minecraft server.',
         'players_manage' => 'Manage the whitelist, operators and bans, kick players and see the IP bans of a Minecraft server.',
+        'world_download' => 'Download a world as a .zip file — a full copy of the world.',
+        'world_upload' => 'Upload a world .zip to replace or add a world — stops the server while the world is swapped in.',
     ],
 ];
