@@ -4352,6 +4352,21 @@ export type AdminUpdateGlobalPermissionTemplateRequest = {
      */
     permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
 };
+export type AdminUpdatePanelFeaturesRequest = {
+    /**
+     * The switches to change.
+     */
+    switches: Array<{
+        /**
+         * The feature key.
+         */
+        key: string;
+        /**
+         * Whether the feature is on.
+         */
+        enabled: boolean;
+    }>;
+};
 export type AdminCreateDatabaseHostRequest = {
     /**
      * The display name. Must not be greater than 191 characters.
@@ -9417,6 +9432,56 @@ export type AdminUpdateStatusPageSettingsResponseBody = {
         display_name?: string;
         custom_name?: string;
         default_name?: string;
+    }>;
+};
+export type AdminGetPanelFeaturesResponseBody = {
+    /**
+     * The groups in the order they are shown.
+     */
+    groups: Array<{
+        key?: string;
+        label?: string;
+    }>;
+    /**
+     * Every feature, in the order they are shown within their group.
+     */
+    features: Array<{
+        key?: string;
+        label?: string;
+        description?: string;
+        group?: string;
+        enabled?: boolean;
+        active?: boolean;
+        default?: boolean;
+        requires?: string;
+        reuses_setting?: boolean;
+        locked?: boolean;
+        off_warning?: string;
+    }>;
+};
+export type AdminUpdatePanelFeaturesResponseBody = {
+    /**
+     * The groups in the order they are shown.
+     */
+    groups: Array<{
+        key?: string;
+        label?: string;
+    }>;
+    /**
+     * Every feature, in the order they are shown within their group.
+     */
+    features: Array<{
+        key?: string;
+        label?: string;
+        description?: string;
+        group?: string;
+        enabled?: boolean;
+        active?: boolean;
+        default?: boolean;
+        requires?: string;
+        reuses_setting?: boolean;
+        locked?: boolean;
+        off_warning?: string;
     }>;
 };
 export type AdminGetUpdateStatusResponseBody = {
@@ -21905,6 +21970,58 @@ export type AdminUpdateGlobalPermissionTemplateResponses = {
     200: AdminPermissionTemplateResource;
 };
 export type AdminUpdateGlobalPermissionTemplateResponse = AdminUpdateGlobalPermissionTemplateResponses[keyof AdminUpdateGlobalPermissionTemplateResponses];
+export type AdminGetPanelFeaturesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/settings/features';
+};
+export type AdminGetPanelFeaturesErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type AdminGetPanelFeaturesError = AdminGetPanelFeaturesErrors[keyof AdminGetPanelFeaturesErrors];
+export type AdminGetPanelFeaturesResponses = {
+    /**
+     * Panel features returned.
+     */
+    200: AdminGetPanelFeaturesResponseBody;
+};
+export type AdminGetPanelFeaturesResponse = AdminGetPanelFeaturesResponses[keyof AdminGetPanelFeaturesResponses];
+export type AdminUpdatePanelFeaturesData = {
+    body: AdminUpdatePanelFeaturesRequest;
+    path?: never;
+    query?: never;
+    url: '/api/admin/settings/features';
+};
+export type AdminUpdatePanelFeaturesErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type AdminUpdatePanelFeaturesError = AdminUpdatePanelFeaturesErrors[keyof AdminUpdatePanelFeaturesErrors];
+export type AdminUpdatePanelFeaturesResponses = {
+    /**
+     * Panel features updated.
+     */
+    200: AdminUpdatePanelFeaturesResponseBody;
+};
+export type AdminUpdatePanelFeaturesResponse = AdminUpdatePanelFeaturesResponses[keyof AdminUpdatePanelFeaturesResponses];
 export type AdminListDatabaseHostsData = {
     body?: never;
     path?: never;

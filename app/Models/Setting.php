@@ -22,6 +22,9 @@ class Setting extends Model
      */
     public const int CACHE_SECONDS = 60;
 
+    /** Counts this process's writes, so readers that keep values for a request know to read again. */
+    private static int $writes = 0;
+
     /**
      * Store a persistent setting, replacing any value already stored for the key.
      */
@@ -70,8 +73,16 @@ class Setting extends Model
         return static::values()[$key] ?? null;
     }
 
+    /** How many times this process changed a setting through the model. */
+    public static function writes(): int
+    {
+        return self::$writes;
+    }
+
     public static function forgetCache(): bool
     {
+        self::$writes++;
+
         return (bool) rescue(fn (): bool => Cache::forget(self::CACHE_KEY), false, report: false);
     }
 

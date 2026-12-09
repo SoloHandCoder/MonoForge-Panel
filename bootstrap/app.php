@@ -37,6 +37,7 @@ use Pterodactyl\Http\Middleware\Api\Client\RequireClientApiKey;
 use Pterodactyl\Http\Middleware\Api\Client\SubstituteClientBindings;
 use Pterodactyl\Http\Middleware\Api\Daemon\DaemonAuthenticate;
 use Pterodactyl\Http\Middleware\Api\IsValidJson;
+use Pterodactyl\Http\Middleware\EnsureFeatureIsEnabled;
 use Pterodactyl\Http\Middleware\EnsureStatefulRequests;
 use Pterodactyl\Http\Middleware\LanguageMiddleware;
 use Pterodactyl\Http\Middleware\MaintenanceMiddleware;
@@ -82,36 +83,38 @@ $app = Application::configure(basePath: $_ENV['APP_BASE_PATH'] ?? dirname(__DIR_
             ->name('api.notices.public');
 
         // The public status page's data: no session, cached for 30 seconds.
-        Route::middleware('throttle:60,1')
+        Route::middleware(['throttle:60,1', 'feature:status-page'])
             ->get('/api/public/status', PublicStatusController::class)
             ->name('api.public.status');
 
         // The help center's articles: no session, not cached so an admin's change shows at once.
-        Route::middleware('throttle:60,1')
+        Route::middleware(['throttle:60,1', 'feature:help-center'])
             ->get('/api/public/help', PublicHelpController::class)
             ->name('api.public.help');
 
         // The public homepage's plans: no session or cookies, cached for a minute.
+        // Not behind `feature:shop`: while the store is off it answers empty lists, and the
+        // homepage still reads whether the assistant is on from it.
         Route::middleware('throttle:60,1')
             ->get('/api/public/store/plans', PublicStorePlansController::class)
             ->name('api.public.store.plans');
 
         // The server discovery page at /servers: no session, one query a page, cached for 30 seconds.
-        Route::middleware('throttle:60,1')
+        Route::middleware(['throttle:60,1', 'feature:server-discovery'])
             ->get('/api/public/servers', [PublicServerPageController::class, 'index'])
             ->name('api.public.servers.index');
 
         // The shareable public server pages at /s/{slug}: no session, cached for 30 seconds. Votes
         // and the wake button set or read only the visitor cookie, kept as a keyed hash.
-        Route::middleware('throttle:60,1')
+        Route::middleware(['throttle:60,1', 'feature:public-server-pages'])
             ->get('/api/public/servers/{slug}', [PublicServerPageController::class, 'show'])
             ->where('slug', ServerPageSlug::PATTERN)
             ->name('api.public.servers.show');
-        Route::middleware('throttle:10,1')
+        Route::middleware(['throttle:10,1', 'feature:public-server-pages'])
             ->post('/api/public/servers/{slug}/vote', [PublicServerPageController::class, 'vote'])
             ->where('slug', ServerPageSlug::PATTERN)
             ->name('api.public.servers.vote');
-        Route::middleware('throttle:10,1')
+        Route::middleware(['throttle:10,1', 'feature:public-server-pages,auto-sleep'])
             ->post('/api/public/servers/{slug}/wake', [PublicServerPageController::class, 'wake'])
             ->where('slug', ServerPageSlug::PATTERN)
             ->name('api.public.servers.wake');
@@ -171,6 +174,8 @@ $app = Application::configure(basePath: $_ENV['APP_BASE_PATH'] ?? dirname(__DIR_
             'captcha' => VerifyCaptcha::class,
             'recaptcha' => VerifyCaptcha::class,
             'node.maintenance' => MaintenanceMiddleware::class,
+            // `feature:<key>`: the route answers 404 while the panel feature is switched off.
+            'feature' => EnsureFeatureIsEnabled::class,
         ]);
     })
     ->withSchedule(new Scheduler)

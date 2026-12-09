@@ -8,6 +8,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import http, { httpErrorToHuman } from '@/api/http';
 import { notifyHttpError, notifyServerError } from '@/plugins/notifications';
+import { useFeature } from '@/features';
 
 /** A JSON value, as tool arguments and tool display summaries carry them. */
 export type AssistantJson =
@@ -491,7 +492,12 @@ export const assistantStatusQueryOptions = () =>
         staleTime: 30_000,
     });
 
-export const useAssistantStatus = (enabled = true) => useQuery({ ...assistantStatusQueryOptions(), enabled });
+/** The assistant's status; not asked for while the AI assistant feature is switched off. */
+export const useAssistantStatus = (enabled = true) => {
+    const featureOn = useFeature('ai-assistant');
+
+    return useQuery({ ...assistantStatusQueryOptions(), enabled: enabled && featureOn });
+};
 
 export const useAssistantConversations = (scope: AssistantScope) =>
     useQuery({

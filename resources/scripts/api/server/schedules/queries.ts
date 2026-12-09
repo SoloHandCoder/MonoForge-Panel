@@ -35,6 +35,7 @@ import type {
     Options,
 } from '@/api/generated';
 import { notifyHttpError } from '@/plugins/notifications';
+import { useFeature } from '@/features';
 
 export type Schedule = ClientServerScheduleResource;
 export type Task = ClientScheduleTaskResource;
@@ -342,12 +343,15 @@ export const useDeleteServerScheduleTask = (schedule: Schedule) => {
 export const schedulePresetsQueryOptions = (uuid: string) =>
     clientListSchedulePresetsOptions({ path: { server_uuid: uuid } });
 
-export const useSchedulePresets = (uuid: string) =>
-    useQuery({
+export const useSchedulePresets = (uuid: string) => {
+    const featureOn = useFeature('schedule-presets');
+
+    return useQuery({
         ...schedulePresetsQueryOptions(uuid),
         select: (resource): SchedulePresets => resource.attributes,
-        enabled: uuid.length > 0,
+        enabled: uuid.length > 0 && featureOn,
     });
+};
 
 export const createScheduleFromPresetInput = (
     uuid: string,

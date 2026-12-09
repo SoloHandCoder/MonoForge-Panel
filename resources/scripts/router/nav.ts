@@ -1,9 +1,10 @@
 import type { ExtensionScreenRegistration } from '@/extensions/registry';
+import type { FeatureKey } from '@/features';
 
 export type NavArea = 'account' | 'server' | 'admin';
 
-/** A panel feature that can be switched off; its links hide while it is. */
-export type NavFeature = 'assistant';
+/** A panel feature that can be switched off (see `@/features`); its links hide while it is. */
+export type NavFeature = FeatureKey;
 
 export interface RouteNavMeta {
     label: string;

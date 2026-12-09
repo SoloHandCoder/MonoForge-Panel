@@ -1,6 +1,5 @@
 import { useCallback, useMemo, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import { useMatchRoute } from '@tanstack/react-router';
-import { useAssistantStatus } from '@/api/assistant';
 import { selectServerPermissions, useServerQuery } from '@/api/server/queries';
 import type { Server } from '@/api/server/types';
 import {
@@ -15,7 +14,8 @@ import {
 import { ScreenBadge, ScreenGate } from '@/extensions/screenNavigation';
 import SupportNavBadge from '@/components/admin/support/SupportNavBadge';
 import { hasPermission } from '@/plugins/usePermissions';
-import { getAreaNav, type AreaNavEntry, type NavFeature } from '@/router/nav';
+import { useFeatureCheck } from '@/features';
+import { getAreaNav, type AreaNavEntry } from '@/router/nav';
 import { useServerRouteId } from '@/router/params';
 import {
     PanelLink,
@@ -101,15 +101,6 @@ function isListed(entry: AreaNavEntry, server: Server | undefined): boolean {
     );
 }
 
-/** Which switchable features an area's links need, and whether each is on. */
-function useNavFeatures(area: NavArea): Readonly<Record<NavFeature, boolean>> {
-    // The server assistant is the only switchable feature so far; its status is only fetched where a link needs it.
-    const needsAssistant = area === 'server' && getAreaNav(area).some((entry) => entry.feature === 'assistant');
-    const assistant = useAssistantStatus(needsAssistant).data;
-
-    return useMemo(() => ({ assistant: !!assistant?.enabled && !!assistant.server_enabled }), [assistant]);
-}
-
 /**
  * The navigation of an area, filtered by subuser permissions and egg rules. Screens with a runtime
  * predicate stay listed; `<Navigation>` renders them once the predicate allows it.
@@ -118,18 +109,19 @@ export function useNavigation(area: NavArea): NavigationModel {
     const id = useServerRouteId();
     const serverId = area === 'server' ? (id ?? '') : '';
     const server = useServerQuery(serverId).data;
-    const features = useNavFeatures(area);
+    // Links of a panel feature that is switched off are left out (Admin > Settings > Features).
+    const featureOn = useFeatureCheck();
 
     return useMemo(() => {
         const params: Record<string, string> = serverId ? { id: serverId } : {};
         const items = getAreaNav(area)
             .map((entry, order) => ({ entry, item: toNavItem(area, entry, order, params) }))
             .filter(({ entry }) => area !== 'server' || isListed(entry, server))
-            .filter(({ entry }) => entry.feature === undefined || features[entry.feature])
+            .filter(({ entry }) => featureOn(entry.feature))
             .map(({ item }) => item);
 
         return { items };
-    }, [area, serverId, server, features]);
+    }, [area, serverId, server, featureOn]);
 }
 
 export interface ResourceTab {

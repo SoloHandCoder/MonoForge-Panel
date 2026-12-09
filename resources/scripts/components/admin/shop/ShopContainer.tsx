@@ -13,6 +13,7 @@ import { shopTabFromPath, shopTabs, type ShopTab } from '@/components/admin/shop
 import TebexShopTab from '@/components/admin/shop/TebexShopTab';
 import TrialsTab from '@/components/admin/shop/trials/TrialsTab';
 import TunnelsTab from '@/components/admin/shop/tunnels/TunnelsTab';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 const tabContent = {
     plans: () => <PlansTab />,
@@ -33,6 +34,8 @@ export default function ShopContainer() {
     const navigate = useNavigate();
     const location = useLocation();
     const tab = shopTabFromPath(location.pathname);
+    // The store's parts can be set up while they are switched off; the tab says players cannot use them.
+    const feature = shopTabs.find((item) => item.key === tab)?.feature;
 
     return (
         <AdminContentBlock
@@ -51,6 +54,7 @@ export default function ShopContainer() {
                     </SettingsTabButton>
                 ))}
             </div>
+            {feature && <FeatureOffNotice feature={feature} />}
             {tabContent[tab]()}
         </AdminContentBlock>
     );

@@ -27,6 +27,11 @@ use Pterodactyl\Tests\Integration\IntegrationTestCase;
 use Pterodactyl\Tests\Support\Fakes\FakeDaemonServer;
 
 uses(IntegrationTestCase::class);
+
+// The admin pages of a panel feature exist only while it is on (Admin > Settings > Features).
+beforeEach(function (): void {
+    config()->set('monoforge.shop.enabled', true);
+});
 uses(DatabaseTransactions::class);
 
 function admin(): User

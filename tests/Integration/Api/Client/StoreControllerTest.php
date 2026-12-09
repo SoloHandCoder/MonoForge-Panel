@@ -82,11 +82,12 @@ test('a closed store shows nothing and refuses quotes', function (): void {
     $plan = ($this->plan)();
     $user = User::factory()->create();
 
-    $this->actingAs($user)->getJson(route('api:client.store.catalog'))->assertOk()
-        ->assertJsonPath('enabled', false)
-        ->assertJsonCount(0, 'categories');
+    // The store switch is the "shop" panel feature: while it is off the store's API is not there.
+    $this->actingAs($user)->getJson(route('api:client.store.catalog'))
+        ->assertNotFound()
+        ->assertJsonPath('errors.0.code', 'FeatureDisabledException');
     $this->actingAs($user)->postJson(route('api:client.store.quote'), ['plan_id' => $plan->id, 'period_id' => $this->monthly->id, 'node_id' => $this->home->id])
-        ->assertStatus(400);
+        ->assertNotFound();
 });
 
 test('quotes a plan on a node with a period discount, the node multiplier and add-ons', function (): void {

@@ -7,8 +7,10 @@ namespace Pterodactyl\Services\Assistant;
 use InvalidArgumentException;
 use Pterodactyl\Contracts\Assistant\AssistantTool;
 use Pterodactyl\Contracts\Assistant\AuthorizesAssistantTool;
+use Pterodactyl\Contracts\Features\BelongsToFeature;
 use Pterodactyl\Enum\Permissions;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Services\Features\Features;
 use Throwable;
 
 /**
@@ -57,8 +59,9 @@ class ToolRegistry
 
     /**
      * The tools the context's user may use right now: none in the admin assistant for a
-     * non-root user or in the server assistant without `assistant.use` on the server, and
-     * never a AuthorizesAssistantTool whose allowed() says no.
+     * non-root user or in the server assistant without `assistant.use` on the server, never
+     * a tool of a panel feature that is switched off, and never a AuthorizesAssistantTool
+     * whose allowed() says no.
      *
      * @return list<AssistantTool>
      */
@@ -70,6 +73,10 @@ class ToolRegistry
 
         $tools = [];
         foreach ($this->tools[$scope] ?? [] as $tool) {
+            if ($tool instanceof BelongsToFeature && ! Features::on($tool->feature())) {
+                continue;
+            }
+
             if ($tool instanceof AuthorizesAssistantTool) {
                 try {
                     if (! $tool->allowed($ctx)) {

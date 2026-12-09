@@ -21,6 +21,7 @@ import Tooltip from '@/components/elements/tooltip/Tooltip';
 import { Alert, type AlertType } from '@/components/elements/alert';
 import { isObject } from '@/lib/objects';
 import { canReinstallServer, SKIPPED_INSTALL_SCRIPT_MESSAGE } from '@/lib/serverStatus';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 interface Props {
     server: AdminServer;
@@ -266,6 +267,7 @@ function ServerManageContent({ server }: Props) {
                     </Dialog.Trigger>
                 }
             />
+            <FeatureOffNotice feature='public-server-pages' className='mb-0' />
             <ServerPageDiscoveryCard serverId={attributes.id} />
         </div>
     );

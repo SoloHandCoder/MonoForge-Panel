@@ -24,6 +24,7 @@ import { useServerPermission } from '@/sdk/core';
 import BrowseTab from './BrowseTab';
 import InstalledTab from './InstalledTab';
 import ModpackProgressPanel from './ModpackProgressPanel';
+import { useFeature } from '@/features';
 
 type Tab = 'browse' | 'installed' | 'modpacks';
 
@@ -224,11 +225,13 @@ function PluginsContent({
     const canManage = useServerPermission('plugins.manage');
     const [tab, setTab] = useState<Tab>('browse');
     const progress = useModpackProgress(uuid);
+    // Modpacks switched off by an administrator lose their tab.
+    const modpacksOn = useFeature('modpacks');
     const panel = { uuid, environment, overrides, canManage };
     const tabs: { id: Tab; label: string }[] = [
         { id: 'browse', label: environment.platform.type === 'mod' ? 'Browse mods' : 'Browse plugins' },
         { id: 'installed', label: 'Installed' },
-        { id: 'modpacks', label: 'Modpacks' },
+        ...(modpacksOn ? [{ id: 'modpacks' as const, label: 'Modpacks' }] : []),
     ];
 
     return (
@@ -250,7 +253,7 @@ function PluginsContent({
             <div role='tabpanel' id={`plugins-panel-${tab}`} aria-labelledby={`plugins-tab-${tab}`}>
                 {tab === 'browse' && <BrowsePanel {...panel} />}
                 {tab === 'installed' && <InstalledTab {...panel} />}
-                {tab === 'modpacks' && <ModpacksPanel {...panel} progress={progress.data} />}
+                {tab === 'modpacks' && modpacksOn && <ModpacksPanel {...panel} progress={progress.data} />}
             </div>
         </>
     );

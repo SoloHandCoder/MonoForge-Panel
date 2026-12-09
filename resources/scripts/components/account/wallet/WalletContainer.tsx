@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Wallet } from 'lucide-react';
-import { Card, cn, ContentBox, Icon, PageContentBlock, PageHeading, ServerError, Spinner } from '@/sdk';
+import { Card, cn, ContentBox, Icon, PageContentBlock, PageHeading, ServerError, Spinner, useFeature } from '@/sdk';
 import { httpErrorToHuman } from '@/api/http';
 import { formatTokens, useWallet } from '@/api/account/wallet/queries';
 import TokenPacks from '@/components/store/TokenPacks';
@@ -15,6 +15,9 @@ import TokenLedgerTable from './TokenLedgerTable';
 export default function WalletContainer() {
     const [page, setPage] = useState(1);
     const { data, error, isFetching } = useWallet(page);
+    // Coupons and token packs an administrator switched off are not offered.
+    const couponsOn = useFeature('coupons');
+    const packsOn = useFeature('token-packs');
 
     if (error && !data) {
         return <ServerError message={httpErrorToHuman(error)} />;
@@ -27,7 +30,7 @@ export default function WalletContainer() {
                 title='Wallet'
                 description='Tokens pay for your servers and are taken automatically each billing period.'
             />
-            <div className='mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3'>
+            <div className={cn('mt-6 grid grid-cols-1 gap-6', packsOn && 'lg:grid-cols-3')}>
                 <div className='grid content-start gap-6'>
                     <Card className='animate-rise'>
                         <div className='flex items-center gap-2 text-sm text-muted-foreground'>
@@ -49,11 +52,13 @@ export default function WalletContainer() {
                             <Spinner size='small' />
                         )}
                     </Card>
-                    <RedeemCouponCard />
+                    {couponsOn && <RedeemCouponCard />}
                 </div>
-                <ContentBox title='Buy tokens' className='lg:col-span-2'>
-                    <TokenPacks />
-                </ContentBox>
+                {packsOn && (
+                    <ContentBox title='Buy tokens' className='lg:col-span-2'>
+                        <TokenPacks />
+                    </ContentBox>
+                )}
             </div>
             <ContentBox title='History' className='mt-8'>
                 {data ? (

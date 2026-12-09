@@ -238,8 +238,9 @@ test('refuses a price the player did not confirm, an egg the plan does not offer
 
     // Past the three-a-minute purchase limit.
     $this->travel(61)->seconds();
+    // The store switch is the "shop" panel feature: while it is off the store's API is not there.
     config(['monoforge.shop.enabled' => false]);
-    $this->actingAs($this->user)->postJson('/api/client/store/purchase', order())->assertForbidden();
+    $this->actingAs($this->user)->postJson('/api/client/store/purchase', order())->assertNotFound();
 
     expect($this->creation->inputs)->toBe([])->and(balance())->toBe(1000);
 });

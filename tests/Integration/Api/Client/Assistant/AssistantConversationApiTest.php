@@ -109,9 +109,10 @@ test('the assistant can be turned off', function (): void {
     config()->set('monoforge.ai.server_enabled', false);
     Http::fake();
 
+    // The server assistant switch is a panel feature: its routes are not there while it is off.
     $this->actingAs($user)->postJson("/api/client/servers/{$server->uuid}/assistant/conversations", ['message' => 'Hi'])
-        ->assertForbidden()
-        ->assertJsonPath('errors.0.detail', 'The AI assistant is turned off.');
+        ->assertNotFound()
+        ->assertJsonPath('errors.0.code', 'FeatureDisabledException');
     $this->actingAs($user)->getJson('/api/client/assistant')->assertOk()->assertJsonPath('enabled', true)->assertJsonPath('server_enabled', false);
 });
 

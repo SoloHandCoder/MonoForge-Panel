@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Log;
 use Pterodactyl\Enum\LegalDocument;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Share\ServerPage;
+use Pterodactyl\Services\Features\Features;
 use Pterodactyl\Services\Help\HelpArticles;
 use Pterodactyl\Services\Legal\LegalSettings;
-use Pterodactyl\Services\Status\StatusPageSettings;
 use Throwable;
 
 /**
@@ -54,12 +54,34 @@ Disallow: /
 
 TXT;
 
+    /** The robots.txt lines of each switchable feature's public pages, left out while it is off. */
+    private const array FEATURE_ROBOTS_LINES = [
+        'public-server-pages' => ['Allow: /s/'],
+        'server-discovery' => ['Allow: /servers$'],
+        'help-center' => ['Allow: /help$', 'Allow: /help/'],
+        'status-page' => ['Allow: /status$'],
+        'sitemap' => ['Allow: /sitemap.xml$'],
+    ];
+
     public function __construct(private CacheRepository $cache, private HelpArticles $help) {}
 
-    /** robots.txt, pointing at the sitemap of the configured panel address. */
+    /**
+     * robots.txt, pointing at the sitemap of the configured panel address. The pages of a feature
+     * that is switched off (and the sitemap line while the sitemap is) are left out, so they fall
+     * under `Disallow: /`.
+     */
     public function robots(): string
     {
-        return self::ROBOTS_RULES.'Sitemap: '.$this->root()."/sitemap.xml\n";
+        $off = [];
+        foreach (self::FEATURE_ROBOTS_LINES as $feature => $lines) {
+            if (! Features::on($feature)) {
+                $off = [...$off, ...$lines];
+            }
+        }
+
+        $rules = implode("\n", array_filter(explode("\n", self::ROBOTS_RULES), fn (string $line): bool => ! in_array($line, $off, true)));
+
+        return Features::on('sitemap') ? $rules.'Sitemap: '.$this->root()."/sitemap.xml\n" : $rules;
     }
 
     /**
@@ -105,14 +127,20 @@ TXT;
         $root = $this->root();
         $entries = [['loc' => $root.'/', 'lastmod' => null]];
 
-        if (StatusPageSettings::enabled()) {
+        // The public pages of a feature that is switched off are left out.
+        if (Features::on('status-page')) {
             $entries[] = ['loc' => $root.'/status', 'lastmod' => null];
         }
 
-        $entries[] = ['loc' => $root.'/servers', 'lastmod' => null];
-        $entries[] = ['loc' => $root.'/help', 'lastmod' => null];
-        foreach ($this->help->published('public') as $article) {
-            $entries[] = ['loc' => $root.'/help/'.$article['slug'], 'lastmod' => null];
+        if (Features::on('server-discovery')) {
+            $entries[] = ['loc' => $root.'/servers', 'lastmod' => null];
+        }
+
+        if (Features::on('help-center')) {
+            $entries[] = ['loc' => $root.'/help', 'lastmod' => null];
+            foreach ($this->help->published('public') as $article) {
+                $entries[] = ['loc' => $root.'/help/'.$article['slug'], 'lastmod' => null];
+            }
         }
 
         foreach (LegalDocument::cases() as $document) {
@@ -120,6 +148,10 @@ TXT;
             if (LegalSettings::externalUrl($document) === '') {
                 $entries[] = ['loc' => $root.$document->path(), 'lastmod' => LegalSettings::updatedAt($document)->toDateString()];
             }
+        }
+
+        if (! Features::on('public-server-pages')) {
+            return $entries;
         }
 
         ServerPage::query()

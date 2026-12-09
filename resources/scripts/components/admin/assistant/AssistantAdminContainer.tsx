@@ -8,6 +8,8 @@ import ProvidersTab from '@/components/admin/assistant/ProvidersTab';
 import SettingsTab from '@/components/admin/assistant/SettingsTab';
 import UsageTab from '@/components/admin/assistant/UsageTab';
 import SettingsTabButton from '@/components/admin/settings/SettingsTabButton';
+import { useFeature } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 const suggestions = [
     'Which servers are suspended?',
@@ -16,7 +18,7 @@ const suggestions = [
     'Show recent failed logins',
 ] as const;
 
-function ChatTab() {
+function ChatPanel() {
     const { data: settings } = useAssistantSettings();
     const { data: providers } = useAssistantProviders();
     const off = !!settings && (!settings.enabled || !settings.admin_enabled);
@@ -44,6 +46,19 @@ function ChatTab() {
             <AssistantChat scope={adminAssistantScope} suggestions={suggestions} blockedReason={blockedReason} />
         </div>
     );
+}
+
+function ChatTab() {
+    // Switched off under Settings > General > Features, the chat's API answers 404: nothing is loaded.
+    if (!useFeature('ai-admin-assistant')) {
+        return (
+            <Alert type='info' title='The admin assistant is turned off'>
+                Turn it on under Settings &gt; General &gt; Features to chat.
+            </Alert>
+        );
+    }
+
+    return <ChatPanel />;
 }
 
 const tabContent = {
@@ -80,6 +95,7 @@ export default function AssistantAdminContainer() {
                     </SettingsTabButton>
                 ))}
             </div>
+            <FeatureOffNotice feature='ai-assistant' />
             {tabContent[tab]()}
         </AdminContentBlock>
     );

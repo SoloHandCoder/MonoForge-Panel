@@ -123,6 +123,8 @@ export {
     useSiteSettings,
 } from './core';
 export { usePermissions } from '@/plugins/usePermissions';
+// Panel features an administrator can switch off (Admin > Settings > General > Features).
+export { useFeature, type FeatureKey } from '@/features';
 export { useExtensionCallback as useExtensionAction } from '@/extensions/context';
 
 export { SLOT_NAMES } from '@/extensions/registry';

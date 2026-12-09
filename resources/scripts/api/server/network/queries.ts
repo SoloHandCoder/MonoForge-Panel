@@ -26,6 +26,7 @@ import type {
 } from '@/api/generated';
 import { notifyHttpError } from '@/plugins/notifications';
 import { serverQueryFilters } from '@/api/server/queries';
+import { useFeature } from '@/features';
 
 export type ServerAllocation = ClientListServerAllocationsResponse['data'][number];
 
@@ -156,8 +157,14 @@ export type ServerMinecraftHostname = ClientGetServerMinecraftHostnameResponse;
 
 const minecraftHostnameInput = (uuid: string) => ({ path: { server_uuid: uuid } });
 
-export const useServerMinecraftHostname = (uuid: string) =>
-    useQuery({ ...clientGetServerMinecraftHostnameOptions(minecraftHostnameInput(uuid)), enabled: uuid.length > 0 });
+export const useServerMinecraftHostname = (uuid: string) => {
+    const featureOn = useFeature('minecraft-entrance');
+
+    return useQuery({
+        ...clientGetServerMinecraftHostnameOptions(minecraftHostnameInput(uuid)),
+        enabled: uuid.length > 0 && featureOn,
+    });
+};
 
 export const updateServerMinecraftHostnameInput = (
     uuid: string,

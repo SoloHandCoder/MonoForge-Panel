@@ -1,6 +1,7 @@
 /* oxlint-disable rules/design-tokens -- the page backdrop is the brand's fixed public-page look, as on /status and /legal */
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { useFeature } from '@/features';
 import { cn } from '@/lib/cn';
 import { Main } from '@/views/a11y';
 
@@ -8,6 +9,9 @@ export const DISCORD_URL = 'https://discord.gg/B3fd45pgvC';
 
 /** The public help pages' shell, in the violet sign-in look of /status and /legal. */
 export default function HelpLayout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+    const discoveryOn = useFeature('server-discovery');
+    const helpOn = useFeature('help-center');
+
     return (
         <div className='relative isolate min-h-screen bg-[radial-gradient(120%_120%_at_80%_0%,#241a44,#0e0d15_60%)] px-4 py-8 sm:py-12'>
             <div className={cn('mx-auto flex w-full flex-col gap-6', wide ? 'max-w-5xl' : 'max-w-3xl')}>
@@ -20,18 +24,22 @@ export default function HelpLayout({ children, wide = false }: { children: React
                         MonoForge
                     </a>
                     <nav aria-label='Public pages' className='flex flex-wrap items-center gap-2'>
-                        <Link
-                            to='/servers'
-                            className='rounded-full border border-border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground no-underline transition-colors hover:text-foreground'
-                        >
-                            Discover servers
-                        </Link>
-                        <Link
-                            to='/help'
-                            className='rounded-full border border-border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground no-underline transition-colors hover:text-foreground'
-                        >
-                            Help center
-                        </Link>
+                        {discoveryOn && (
+                            <Link
+                                to='/servers'
+                                className='rounded-full border border-border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground no-underline transition-colors hover:text-foreground'
+                            >
+                                Discover servers
+                            </Link>
+                        )}
+                        {helpOn && (
+                            <Link
+                                to='/help'
+                                className='rounded-full border border-border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground no-underline transition-colors hover:text-foreground'
+                            >
+                                Help center
+                            </Link>
+                        )}
                     </nav>
                 </header>
                 <Main>{children}</Main>

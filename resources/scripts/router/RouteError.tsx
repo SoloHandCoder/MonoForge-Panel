@@ -5,6 +5,7 @@ import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { httpErrorToHuman } from '@/api/http';
 import { endBootstrapSession } from '@/bootstrap';
 import { AccessDenied, NotFound, ServerError } from '@/components/elements/ScreenBlock';
+import { isFeatureDisabledError } from '@/features';
 import { parseRedirectSearch } from '@/router/redirect';
 
 const accessDeniedMessage = 'You do not have permission to access this page.';
@@ -39,6 +40,16 @@ function SignInRedirect() {
     return null;
 }
 
+/** The screen of a page whose panel feature is switched off. */
+export function FeatureTurnedOff() {
+    return (
+        <NotFound
+            title='Turned off'
+            message='This feature is turned off on this panel. Ask an administrator if you think it should be on.'
+        />
+    );
+}
+
 export default function RouteError({ error }: ErrorComponentProps) {
     const router = useRouter();
     const queryErrorResetBoundary = useQueryErrorResetBoundary();
@@ -47,6 +58,11 @@ export default function RouteError({ error }: ErrorComponentProps) {
     useEffect(() => {
         queryErrorResetBoundary.reset();
     }, [queryErrorResetBoundary]);
+
+    // A feature an administrator switched off: a page of its own or an API call that answered 404 for it.
+    if (isFeatureDisabledError(error)) {
+        return <FeatureTurnedOff />;
+    }
 
     switch (routeErrorStatus(error)) {
         case 401:

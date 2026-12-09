@@ -3,6 +3,7 @@ import { type AdminSettings, useAdminSettings } from '@/api/admin/settings/queri
 import AdminContentBlock from '@/components/admin/AdminContentBlock';
 import Spinner from '@/components/elements/Spinner';
 import AdvancedSettingsForm from '@/components/admin/settings/AdvancedSettingsForm';
+import FeatureSettings from '@/components/admin/settings/FeatureSettings';
 import GeneralSettingsForm from '@/components/admin/settings/GeneralSettingsForm';
 import HelpSettings from '@/components/admin/settings/HelpSettingsForm';
 import LegalSettings from '@/components/admin/settings/LegalSettingsForm';
@@ -17,6 +18,8 @@ import UpdateSettingsForm from '@/components/admin/settings/UpdateSettingsForm';
 import { httpErrorToHuman } from '@/api/http';
 import { ServerError } from '@/components/elements/ScreenBlock';
 import { Alert } from '@/components/elements/alert';
+import type { FeatureKey } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 type Tab =
     | 'general'
@@ -33,17 +36,18 @@ type SettingsSearch = {
     tab?: string;
 };
 
-const tabs: { key: Tab; label: string }[] = [
+/** A tab with a `feature` notes when that panel feature is switched off (see General > Features). */
+const tabs: { key: Tab; label: string; feature?: FeatureKey }[] = [
     { key: 'general', label: 'General' },
     { key: 'mail', label: 'Email' },
     { key: 'advanced', label: 'Advanced' },
     { key: 'login-providers', label: 'Login providers' },
     { key: 'registration', label: 'Registration' },
     { key: 'legal', label: 'Legal' },
-    { key: 'help', label: 'Help' },
-    { key: 'status', label: 'Status page' },
-    { key: 'plugins', label: 'Plugins' },
-    { key: 'templates', label: 'Templates' },
+    { key: 'help', label: 'Help', feature: 'help-center' },
+    { key: 'status', label: 'Status page', feature: 'status-page' },
+    { key: 'plugins', label: 'Plugins', feature: 'plugins' },
+    { key: 'templates', label: 'Templates', feature: 'permission-templates' },
 ];
 
 const tabPaths = {
@@ -119,6 +123,7 @@ function SettingsTabPanel({ tab, settings }: { tab: Tab; settings: AdminSettings
             {tab === 'general' && (
                 <>
                     <GeneralSettingsForm settings={settings} />
+                    <FeatureSettings />
                     <UpdateSettingsForm />
                 </>
             )}
@@ -140,6 +145,8 @@ export default function SettingsContainer() {
     const location = useLocation();
     const search = useSearch({ strict: false }) as SettingsSearch;
     const tab = parseTab(tabFromPath(location.pathname) ?? search.tab);
+    // A feature that is switched off can still be set up here; its tab says players cannot use it.
+    const feature = tabs.find((item) => item.key === tab)?.feature;
 
     const { data: settings, error, isFetching, refetch } = useAdminSettings();
 
@@ -186,6 +193,7 @@ export default function SettingsContainer() {
             </div>
             {settings ? (
                 <div aria-busy={isFetching}>
+                    {feature && <FeatureOffNotice feature={feature} />}
                     <SettingsTabPanel tab={tab} settings={settings} />
                 </div>
             ) : (

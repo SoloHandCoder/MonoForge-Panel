@@ -12,6 +12,7 @@ import {
 import { clientReportACrashFromTheConsole } from '@/api/generated/sdk.gen';
 import type { ClientGetCrashDoctorStatusResponse } from '@/api/generated';
 import { invalidateGeneratedOperations } from '@/api/mutationUtils';
+import { useFeature } from '@/features';
 
 export type CrashDoctorStatus = ClientGetCrashDoctorStatusResponse;
 
@@ -31,8 +32,11 @@ export const crashDoctorStatusQueryOptions = (server: string) =>
         staleTime: CRASH_DOCTOR_POLL_MS / 2,
     });
 
-export const useCrashDoctorStatus = (server: string, enabled: boolean) =>
-    useQuery({ ...crashDoctorStatusQueryOptions(server), enabled });
+export const useCrashDoctorStatus = (server: string, enabled: boolean) => {
+    const featureOn = useFeature('ai-crash-doctor');
+
+    return useQuery({ ...crashDoctorStatusQueryOptions(server), enabled: enabled && featureOn });
+};
 
 /** Tells the panel the console saw the server go offline without stopping first; returns the new status. */
 export const reportServerCrash = async (server: string, kind: ServerCrashKind): Promise<CrashDoctorStatus> =>

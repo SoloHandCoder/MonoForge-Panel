@@ -68,6 +68,7 @@ use Pterodactyl\Http\Controllers\Api\Admin\Servers\ToggleInstallController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\TransferController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\TransferProgressController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\AdvancedController;
+use Pterodactyl\Http\Controllers\Api\Admin\Settings\FeatureController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\GeneralController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\HelpController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\LegalController;
@@ -109,6 +110,11 @@ use Pterodactyl\Http\Middleware\Api\Admin\RequireSessionAuthentication;
 use Pterodactyl\Services\Help\HelpArticles;
 
 // Admin API (/api/admin), gated on the global root administrator flag.
+//
+// An administrator can set up a panel feature while it is switched off (Admin > Settings >
+// Features), so its configuration routes have no `feature:` middleware. Only admin actions that
+// use the feature or act on players stay behind it: the admin assistant chat, replying to or
+// updating a support ticket, and approving or rejecting a referral (which mints rewards).
 
 Route::get('/languages', LanguagesController::class)->name('api.admin.languages');
 
@@ -150,8 +156,8 @@ Route::prefix('/support')->name('api.admin.support')->group(function (): void {
 
     Route::get('/tickets', [SupportTicketController::class, 'index'])->name('.tickets');
     Route::get('/tickets/{ticket}', [SupportTicketController::class, 'show'])->whereNumber('ticket')->name('.tickets.view');
-    Route::patch('/tickets/{ticket}', [SupportTicketController::class, 'update'])->whereNumber('ticket')->name('.tickets.update');
-    Route::post('/tickets/{ticket}/messages', [SupportTicketController::class, 'reply'])->whereNumber('ticket')->middleware('throttle:support.staff-reply')->name('.tickets.reply');
+    Route::patch('/tickets/{ticket}', [SupportTicketController::class, 'update'])->whereNumber('ticket')->middleware('feature:support-tickets')->name('.tickets.update');
+    Route::post('/tickets/{ticket}/messages', [SupportTicketController::class, 'reply'])->whereNumber('ticket')->middleware(['feature:support-tickets', 'throttle:support.staff-reply'])->name('.tickets.reply');
     Route::get('/tickets/{ticket}/attachments/{attachment}', [SupportTicketController::class, 'attachment'])->whereNumber(['ticket', 'attachment'])->name('.tickets.attachment');
 
     Route::get('/canned-replies', [CannedReplyController::class, 'index'])->name('.canned-replies');
@@ -235,8 +241,8 @@ Route::prefix('/shop')->name('api.admin.shop')->group(function (): void {
     Route::get('/referrals/settings', [ReferralController::class, 'settings'])->name('.referrals.settings');
     Route::put('/referrals/settings', [ReferralController::class, 'updateSettings'])->name('.referrals.settings.update');
     // Approving lets a referral mint its rewards: a browser session only, never an API key.
-    Route::post('/referrals/{referral:id}/approve', [ReferralController::class, 'approve'])->middleware(RequireSessionAuthentication::class)->name('.referrals.approve');
-    Route::post('/referrals/{referral:id}/reject', [ReferralController::class, 'reject'])->middleware(RequireSessionAuthentication::class)->name('.referrals.reject');
+    Route::post('/referrals/{referral:id}/approve', [ReferralController::class, 'approve'])->middleware([RequireSessionAuthentication::class, 'feature:referrals'])->name('.referrals.approve');
+    Route::post('/referrals/{referral:id}/reject', [ReferralController::class, 'reject'])->middleware([RequireSessionAuthentication::class, 'feature:referrals'])->name('.referrals.reject');
 });
 
 /*
@@ -265,15 +271,18 @@ Route::prefix('/billing')->name('api.admin.billing')->group(function (): void {
 |
 */
 Route::prefix('/assistant')->name('api.admin.assistant')->middleware(RequireSessionAuthentication::class)->group(function (): void {
-    Route::get('/conversations', [AdminConversationController::class, 'index'])->name('.conversations')->withoutScopedBindings();
-    Route::post('/conversations', [AdminConversationController::class, 'store'])->middleware('throttle:20,1')->name('.conversations.store')->withoutScopedBindings();
-    Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('.conversations.view')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/messages', [AdminConversationController::class, 'message'])->middleware('throttle:30,1')->name('.conversations.message')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/tool-calls/{toolCall}/approve', [AdminConversationController::class, 'approve'])->name('.conversations.approve')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/tool-calls/{toolCall}/deny', [AdminConversationController::class, 'deny'])->name('.conversations.deny')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/stop', [AdminConversationController::class, 'stop'])->name('.conversations.stop')->withoutScopedBindings();
-    Route::put('/conversations/{conversation}/approval-mode', [AdminConversationController::class, 'approvalMode'])->name('.conversations.approval-mode')->withoutScopedBindings();
-    Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('.conversations.delete')->withoutScopedBindings();
+    // The admin chat uses the assistant, so it is there only while the admin assistant is on.
+    Route::middleware('feature:ai-admin-assistant')->group(function (): void {
+        Route::get('/conversations', [AdminConversationController::class, 'index'])->name('.conversations')->withoutScopedBindings();
+        Route::post('/conversations', [AdminConversationController::class, 'store'])->middleware('throttle:20,1')->name('.conversations.store')->withoutScopedBindings();
+        Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('.conversations.view')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/messages', [AdminConversationController::class, 'message'])->middleware('throttle:30,1')->name('.conversations.message')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/tool-calls/{toolCall}/approve', [AdminConversationController::class, 'approve'])->name('.conversations.approve')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/tool-calls/{toolCall}/deny', [AdminConversationController::class, 'deny'])->name('.conversations.deny')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/stop', [AdminConversationController::class, 'stop'])->name('.conversations.stop')->withoutScopedBindings();
+        Route::put('/conversations/{conversation}/approval-mode', [AdminConversationController::class, 'approvalMode'])->name('.conversations.approval-mode')->withoutScopedBindings();
+        Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('.conversations.delete')->withoutScopedBindings();
+    });
 
     Route::get('/providers', [AiProviderController::class, 'index'])->name('.providers');
     Route::post('/providers', [AiProviderController::class, 'store'])->name('.providers.store');
@@ -770,6 +779,10 @@ Route::prefix('/settings')->name('api.admin.settings')->group(function (): void 
     Route::post('/permission-templates', [PermissionTemplateController::class, 'store'])->name('.permission-templates.store');
     Route::put('/permission-templates/{permissionTemplate:id}', [PermissionTemplateController::class, 'update'])->name('.permission-templates.update');
     Route::delete('/permission-templates/{permissionTemplate:id}', [PermissionTemplateController::class, 'destroy'])->name('.permission-templates.delete');
+
+    // The panel feature switches (Admin > Settings > General > Features).
+    Route::get('/features', [FeatureController::class, 'index'])->name('.features');
+    Route::put('/features', [FeatureController::class, 'update'])->name('.features.update');
 });
 
 /*

@@ -28,6 +28,7 @@ import { httpErrorToHuman } from '@/api/http';
 import { hasGeneratedOperationId, hasPathParam } from '@/api/queryKeyGuards';
 import { retryUnlessClientError } from '@/api/queryRetry';
 import { notifyHttpError } from '@/plugins/notifications';
+import { useFeature } from '@/features';
 
 export type PluginSource = 'modrinth' | 'hangar' | 'curseforge';
 export type PluginProjectType = 'plugin' | 'mod' | 'modpack';
@@ -268,15 +269,19 @@ export const useRemoveInstalledPlugin = (uuid: string, overrides: PlatformOverri
 export const modpackRunning = (progress: ModpackProgress | undefined): boolean =>
     progress?.status === 'queued' || progress?.status === 'running';
 
-export const useModpackProgress = (uuid: string) =>
-    useQuery({
+export const useModpackProgress = (uuid: string) => {
+    // Not asked for while modpacks are switched off (the route answers 404 then).
+    const featureOn = useFeature('modpacks');
+
+    return useQuery({
         ...clientGetModpackInstallProgressOptions({ path: { server_uuid: uuid } }),
-        enabled: uuid.length > 0,
+        enabled: uuid.length > 0 && featureOn,
         retry: retryRead,
         select: (response) => response.attributes,
         // Polls every two seconds while an install runs, and not at all otherwise.
         refetchInterval: (query) => (modpackRunning(query.state.data?.attributes) ? 2000 : false),
     });
+};
 
 export const useInstallModpack = (uuid: string) => {
     const queryClient = useQueryClient();
