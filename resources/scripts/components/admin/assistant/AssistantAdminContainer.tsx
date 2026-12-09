@@ -9,6 +9,7 @@ import SettingsTab from '@/components/admin/assistant/SettingsTab';
 import UsageTab from '@/components/admin/assistant/UsageTab';
 import SettingsTabButton from '@/components/admin/settings/SettingsTabButton';
 import { useFeature } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 const suggestions = [
     'Which servers are suspended?',
@@ -94,6 +95,7 @@ export default function AssistantAdminContainer() {
                     </SettingsTabButton>
                 ))}
             </div>
+            <FeatureOffNotice feature='ai-assistant' />
             {tabContent[tab]()}
         </AdminContentBlock>
     );

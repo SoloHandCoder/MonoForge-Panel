@@ -5,8 +5,8 @@ import type { FeatureKey } from '@/features';
  * that renders ShopContainer, which shows the tab matching the path.
  *
  * "Token packs & Tebex" renders TebexShopTab.tsx (Task P) and "Tunnels" renders tunnels/TunnelsTab.tsx (Task V).
- * A tab with a `feature` hides while that panel feature is switched off; "Token packs & Tebex" always
- * shows, because Tebex payments keep arriving.
+ * A tab with a `feature` notes when that panel feature is switched off (it can still be set up);
+ * "Token packs & Tebex" notes it for its packs only, because Tebex payments keep arriving.
  */
 export const shopTabs = [
     { key: 'plans', label: 'Plans', path: '/panel/shop', feature: 'shop' },

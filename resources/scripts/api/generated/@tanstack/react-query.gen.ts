@@ -6176,7 +6176,7 @@ export const adminGetPanelFeaturesQueryKey = (options?: Options<AdminGetPanelFea
 /**
  * Get panel features
  *
- * Lists every panel feature that can be switched off, by group: whether its switch is on (`enabled`) and whether it is in effect (`active`: its switch and every feature it requires are on). A feature that is not active is hidden from every menu and page and its API answers 404 "This feature is turned off."; its data is kept.
+ * Lists every panel feature that can be switched off, by group: whether its switch is on (`enabled`) and whether it is in effect (`active`: its switch and every feature it requires are on). A feature that is not active is hidden from players and its player API answers 404 "This feature is turned off."; administrators can still set it up, and its data is kept.
  */
 export const adminGetPanelFeaturesOptions = (options?: Options<AdminGetPanelFeaturesData>) => queryOptions<AdminGetPanelFeaturesResponse, AxiosError<AdminGetPanelFeaturesError>, AdminGetPanelFeaturesResponse, ReturnType<typeof adminGetPanelFeaturesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

@@ -16,7 +16,7 @@ import NodeGatewaySettings from '@/components/admin/nodes/NodeGatewaySettings';
 import NodeMinecraftEntrance from '@/components/admin/nodes/NodeMinecraftEntrance';
 import NodePlayitSettings from '@/components/admin/nodes/NodePlayitSettings';
 import NodeShopSettings from '@/components/admin/nodes/NodeShopSettings';
-import { useFeature } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 interface Values extends NodeFormValues {
     resetSecret: boolean;
@@ -245,18 +245,18 @@ const NodeSettingsForm = () => {
 
 export default function NodeSettingsTab() {
     const { node } = useNodeDetail();
-    // Hosting features switched off in Settings > General > Features hide their cards (their API answers 404).
-    const gatewayOn = useFeature('game-gateway');
-    const entranceOn = useFeature('minecraft-entrance');
-    const tunnelsOn = useFeature('playit-tunnels');
 
     return (
         <>
             <NodeSettingsForm key={node.attributes.id} />
             <NodeShopSettings nodeId={node.attributes.id} />
-            {gatewayOn && <NodeGatewaySettings nodeId={node.attributes.id} />}
-            {entranceOn && <NodeMinecraftEntrance nodeId={node.attributes.id} />}
-            {tunnelsOn && <NodePlayitSettings nodeId={node.attributes.id} />}
+            {/* A hosting feature switched off can still be set up; its card says players cannot use it. */}
+            <FeatureOffNotice feature='game-gateway' className='mt-6 mb-0' />
+            <NodeGatewaySettings nodeId={node.attributes.id} />
+            <FeatureOffNotice feature='minecraft-entrance' className='mt-6 mb-0' />
+            <NodeMinecraftEntrance nodeId={node.attributes.id} />
+            <FeatureOffNotice feature='playit-tunnels' className='mt-6 mb-0' />
+            <NodePlayitSettings nodeId={node.attributes.id} />
         </>
     );
 }

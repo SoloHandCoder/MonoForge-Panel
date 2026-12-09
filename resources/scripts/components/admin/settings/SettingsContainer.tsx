@@ -18,7 +18,8 @@ import UpdateSettingsForm from '@/components/admin/settings/UpdateSettingsForm';
 import { httpErrorToHuman } from '@/api/http';
 import { ServerError } from '@/components/elements/ScreenBlock';
 import { Alert } from '@/components/elements/alert';
-import { type FeatureKey, useFeatureCheck } from '@/features';
+import type { FeatureKey } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 type Tab =
     | 'general'
@@ -35,7 +36,7 @@ type SettingsSearch = {
     tab?: string;
 };
 
-/** A tab with a `feature` hides while that panel feature is switched off (see General > Features). */
+/** A tab with a `feature` notes when that panel feature is switched off (see General > Features). */
 const tabs: { key: Tab; label: string; feature?: FeatureKey }[] = [
     { key: 'general', label: 'General' },
     { key: 'mail', label: 'Email' },
@@ -143,11 +144,9 @@ export default function SettingsContainer() {
     const navigate = useNavigate();
     const location = useLocation();
     const search = useSearch({ strict: false }) as SettingsSearch;
-    const available = useFeatureCheck();
-    const shown = tabs.filter((item) => available(item.feature));
-    const requested = parseTab(tabFromPath(location.pathname) ?? search.tab);
-    // A tab of a feature that is switched off falls back to General.
-    const tab = shown.some((item) => item.key === requested) ? requested : 'general';
+    const tab = parseTab(tabFromPath(location.pathname) ?? search.tab);
+    // A feature that is switched off can still be set up here; its tab says players cannot use it.
+    const feature = tabs.find((item) => item.key === tab)?.feature;
 
     const { data: settings, error, isFetching, refetch } = useAdminSettings();
 
@@ -176,7 +175,7 @@ export default function SettingsContainer() {
                 role='tablist'
                 aria-label='Settings sections'
             >
-                {shown.map((item) => (
+                {tabs.map((item) => (
                     <SettingsTabButton
                         key={item.key}
                         active={tab === item.key}
@@ -194,6 +193,7 @@ export default function SettingsContainer() {
             </div>
             {settings ? (
                 <div aria-busy={isFetching}>
+                    {feature && <FeatureOffNotice feature={feature} />}
                     <SettingsTabPanel tab={tab} settings={settings} />
                 </div>
             ) : (

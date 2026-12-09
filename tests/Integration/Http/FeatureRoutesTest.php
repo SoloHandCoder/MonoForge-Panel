@@ -6,6 +6,7 @@ namespace Pterodactyl\Tests\Pest\Integration\Http\FeatureRoutesTest;
 
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\TransientToken;
 use Pterodactyl\Enum\Permissions;
 use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\User;
@@ -40,10 +41,6 @@ function guardedRoutes(): array
             'POST api/client/account/permission-templates',
             'PUT api/client/account/permission-templates/{template}',
             'DELETE api/client/account/permission-templates/{template}',
-            'GET api/admin/settings/permission-templates',
-            'POST api/admin/settings/permission-templates',
-            'PUT api/admin/settings/permission-templates/{permissionTemplate}',
-            'DELETE api/admin/settings/permission-templates/{permissionTemplate}',
         ],
         'auto-sleep' => [
             "GET {$server}/sleep",
@@ -61,8 +58,6 @@ function guardedRoutes(): array
             "GET {$server}/plugins/install/{installJob}",
             "POST {$server}/plugins/modpack",
             "GET {$server}/plugins/modpack",
-            'GET api/admin/settings/plugins',
-            'PUT api/admin/settings/plugins',
         ],
         'modpacks' => [
             "POST {$server}/plugins/modpack",
@@ -82,64 +77,26 @@ function guardedRoutes(): array
             'GET api/client/store/catalog',
             'POST api/client/store/quote',
             'POST api/client/store/purchase',
-            'GET api/admin/shop/settings',
-            'PUT api/admin/shop/settings',
-            'GET api/admin/shop/options',
-            'GET api/admin/shop/categories',
-            'POST api/admin/shop/categories',
-            'PUT api/admin/shop/categories/order',
-            'PUT api/admin/shop/categories/{category}',
-            'DELETE api/admin/shop/categories/{category}',
-            'GET api/admin/shop/plans',
-            'GET api/admin/shop/plans/{plan}',
-            'POST api/admin/shop/plans',
-            'PUT api/admin/shop/plans/{plan}',
-            'DELETE api/admin/shop/plans/{plan}',
-            'GET api/admin/shop/periods',
-            'POST api/admin/shop/periods',
-            'PUT api/admin/shop/periods/{period}',
-            'DELETE api/admin/shop/periods/{period}',
-            'GET api/admin/shop/multipliers',
-            'POST api/admin/shop/multipliers',
-            'PUT api/admin/shop/multipliers/{multiplier}',
-            'DELETE api/admin/shop/multipliers/{multiplier}',
-            'GET api/admin/shop/nodes',
-            'PUT api/admin/shop/nodes/{node}',
-            'GET api/admin/shop/addons',
-            'POST api/admin/shop/addons',
-            'PUT api/admin/shop/addons/{addon}',
-            'DELETE api/admin/shop/addons/{addon}',
         ],
         'free-trials' => [
             'POST api/client/store/trial',
-            'GET api/admin/shop/trials',
-            'PUT api/admin/shop/trials',
         ],
         'coupons' => [
             'POST api/client/account/wallet/coupons',
-            'GET api/admin/shop/coupons',
-            'GET api/admin/shop/coupons/redemptions',
-            'POST api/admin/shop/coupons',
-            'PUT api/admin/shop/coupons/{coupon}',
-            'DELETE api/admin/shop/coupons/{coupon}',
         ],
         'token-packs' => [
             'GET api/client/store/tokens/packs',
             'POST api/client/store/tokens/checkout',
-            'GET api/admin/shop/token-packs',
-            'POST api/admin/shop/token-packs',
-            'PUT api/admin/shop/token-packs/{tokenPack}',
-            'DELETE api/admin/shop/token-packs/{tokenPack}',
         ],
         'referrals' => [
-            'GET api/client/account/referrals',
-            'GET api/admin/shop/referrals',
-            'GET api/admin/shop/referrals/settings',
-            'PUT api/admin/shop/referrals/settings',
             'POST api/admin/shop/referrals/{referral}/approve',
             'POST api/admin/shop/referrals/{referral}/reject',
+            'GET api/client/account/referrals',
         ],
         'support-tickets' => [
+            // Admin actions that reach players stay behind the switch.
+            'PATCH api/admin/support/tickets/{ticket}',
+            'POST api/admin/support/tickets/{ticket}/messages',
             'GET api/client/support/options',
             'GET api/client/support/tickets',
             'POST api/client/support/tickets',
@@ -147,35 +104,15 @@ function guardedRoutes(): array
             'POST api/client/support/tickets/{ticket}/messages',
             'POST api/client/support/tickets/{ticket}/close',
             'GET api/client/support/tickets/{ticket}/attachments/{attachment}',
-            'GET api/admin/support/summary',
-            'GET api/admin/support/options',
-            'GET api/admin/support/tickets',
-            'GET api/admin/support/tickets/{ticket}',
-            'PATCH api/admin/support/tickets/{ticket}',
-            'POST api/admin/support/tickets/{ticket}/messages',
-            'GET api/admin/support/tickets/{ticket}/attachments/{attachment}',
-            'GET api/admin/support/canned-replies',
-            'POST api/admin/support/canned-replies',
-            'PUT api/admin/support/canned-replies/{canned_reply}',
-            'DELETE api/admin/support/canned-replies/{canned_reply}',
-            'GET api/admin/support/categories',
-            'POST api/admin/support/categories',
-            'PUT api/admin/support/categories/{support_category}',
-            'DELETE api/admin/support/categories/{support_category}',
         ],
         'help-center' => [
             'GET help',
             'GET help/{article}',
             'GET api/public/help',
-            'GET api/admin/settings/help',
-            'PUT api/admin/settings/help/{article}',
-            'DELETE api/admin/settings/help/{article}',
         ],
         'status-page' => [
             'GET status',
             'GET api/public/status',
-            'GET api/admin/settings/status',
-            'PUT api/admin/settings/status',
         ],
         'public-server-pages' => [
             'GET s/{slug}',
@@ -187,12 +124,10 @@ function guardedRoutes(): array
             "PUT {$server}/page",
             "POST {$server}/page/banner",
             "DELETE {$server}/page/banner",
-            'GET api/admin/servers/{server}/page',
         ],
         'server-discovery' => [
             'GET servers',
             'GET api/public/servers',
-            'PUT api/admin/servers/{server}/page/discovery',
         ],
         'sitemap' => [
             'GET sitemap.xml',
@@ -200,14 +135,6 @@ function guardedRoutes(): array
         'ai-assistant' => [
             'GET api/client/assistant',
             'PUT api/client/assistant/pause',
-            'GET api/admin/assistant/providers',
-            'POST api/admin/assistant/providers',
-            'PUT api/admin/assistant/providers/{provider}',
-            'DELETE api/admin/assistant/providers/{provider}',
-            'POST api/admin/assistant/providers/{provider}/test',
-            'GET api/admin/assistant/settings',
-            'PUT api/admin/assistant/settings',
-            'GET api/admin/assistant/usage',
         ],
         'ai-server-assistant' => [
             "GET {$server}/assistant/conversations",
@@ -221,6 +148,7 @@ function guardedRoutes(): array
             "DELETE {$server}/assistant/conversations/{conversation}",
         ],
         'ai-admin-assistant' => [
+            // The admin chat uses the assistant; its configuration stays reachable.
             'GET api/admin/assistant/conversations',
             'POST api/admin/assistant/conversations',
             'GET api/admin/assistant/conversations/{conversation}',
@@ -239,41 +167,128 @@ function guardedRoutes(): array
         ],
         'playit-tunnels' => [
             'GET scripts/playit-switch-agent.sh',
-            'GET api/admin/nodes/{node}/playit',
-            'PUT api/admin/nodes/{node}/playit',
-            'POST api/admin/nodes/{node}/playit/test',
-            'GET api/admin/nodes/{node}/playit/switch',
-            'POST api/admin/nodes/{node}/playit/switch/reconcile',
-            'POST api/admin/nodes/{node}/playit/switch',
-            'POST api/admin/nodes/{node}/playit/switch/check',
-            'POST api/admin/nodes/{node}/playit/switch/token',
-            'POST api/admin/nodes/{node}/playit/switch/finish',
-            'POST api/admin/nodes/{node}/playit/switch/undo',
-            'POST api/admin/nodes/{node}/playit/old-tunnels/remove',
-            'POST api/admin/nodes/{node}/playit/old-tunnels/dismiss',
-            'GET api/admin/tunnels',
-            'POST api/admin/tunnels',
-            'POST api/admin/tunnels/import',
-            'GET api/admin/tunnels/unlinked',
-            'GET api/admin/tunnels/settings',
-            'PUT api/admin/tunnels/settings',
-            'POST api/admin/tunnels/{tunnel}/retry',
-            'POST api/admin/tunnels/{tunnel}/recreate',
         ],
         'game-gateway' => [
             'GET scripts/gateway.sh',
-            'GET api/admin/nodes/{node}/gateway',
-            'PUT api/admin/nodes/{node}/gateway',
-            'POST api/admin/nodes/{node}/gateway/check',
         ],
         'minecraft-entrance' => [
             'GET scripts/mc-router.sh',
             "GET {$server}/network/minecraft-hostname",
             "PUT {$server}/network/minecraft-hostname",
-            'GET api/admin/nodes/{node}/minecraft-entrance',
-            'PUT api/admin/nodes/{node}/minecraft-entrance',
-            'POST api/admin/nodes/{node}/minecraft-entrance/proxy-protocol',
         ],
+    ];
+}
+
+/**
+ * The admin configuration of switchable features: reachable while the feature is off, so an
+ * administrator can set it up before turning it on.
+ *
+ * @return list<string>
+ */
+function adminConfigRoutes(): array
+{
+    return [
+        'GET api/admin/settings/permission-templates',
+        'POST api/admin/settings/permission-templates',
+        'PUT api/admin/settings/permission-templates/{permissionTemplate}',
+        'DELETE api/admin/settings/permission-templates/{permissionTemplate}',
+        'GET api/admin/settings/plugins',
+        'PUT api/admin/settings/plugins',
+        'GET api/admin/shop/settings',
+        'PUT api/admin/shop/settings',
+        'GET api/admin/shop/options',
+        'GET api/admin/shop/categories',
+        'POST api/admin/shop/categories',
+        'PUT api/admin/shop/categories/order',
+        'PUT api/admin/shop/categories/{category}',
+        'DELETE api/admin/shop/categories/{category}',
+        'GET api/admin/shop/plans',
+        'GET api/admin/shop/plans/{plan}',
+        'POST api/admin/shop/plans',
+        'PUT api/admin/shop/plans/{plan}',
+        'DELETE api/admin/shop/plans/{plan}',
+        'GET api/admin/shop/periods',
+        'POST api/admin/shop/periods',
+        'PUT api/admin/shop/periods/{period}',
+        'DELETE api/admin/shop/periods/{period}',
+        'GET api/admin/shop/multipliers',
+        'POST api/admin/shop/multipliers',
+        'PUT api/admin/shop/multipliers/{multiplier}',
+        'DELETE api/admin/shop/multipliers/{multiplier}',
+        'GET api/admin/shop/nodes',
+        'PUT api/admin/shop/nodes/{node}',
+        'GET api/admin/shop/addons',
+        'POST api/admin/shop/addons',
+        'PUT api/admin/shop/addons/{addon}',
+        'DELETE api/admin/shop/addons/{addon}',
+        'GET api/admin/shop/trials',
+        'PUT api/admin/shop/trials',
+        'GET api/admin/shop/coupons',
+        'GET api/admin/shop/coupons/redemptions',
+        'POST api/admin/shop/coupons',
+        'PUT api/admin/shop/coupons/{coupon}',
+        'DELETE api/admin/shop/coupons/{coupon}',
+        'GET api/admin/shop/token-packs',
+        'POST api/admin/shop/token-packs',
+        'PUT api/admin/shop/token-packs/{tokenPack}',
+        'DELETE api/admin/shop/token-packs/{tokenPack}',
+        'GET api/admin/shop/referrals',
+        'GET api/admin/shop/referrals/settings',
+        'PUT api/admin/shop/referrals/settings',
+        'GET api/admin/support/summary',
+        'GET api/admin/support/options',
+        'GET api/admin/support/tickets',
+        'GET api/admin/support/tickets/{ticket}',
+        'GET api/admin/support/tickets/{ticket}/attachments/{attachment}',
+        'GET api/admin/support/canned-replies',
+        'POST api/admin/support/canned-replies',
+        'PUT api/admin/support/canned-replies/{canned_reply}',
+        'DELETE api/admin/support/canned-replies/{canned_reply}',
+        'GET api/admin/support/categories',
+        'POST api/admin/support/categories',
+        'PUT api/admin/support/categories/{support_category}',
+        'DELETE api/admin/support/categories/{support_category}',
+        'GET api/admin/settings/help',
+        'PUT api/admin/settings/help/{article}',
+        'DELETE api/admin/settings/help/{article}',
+        'GET api/admin/settings/status',
+        'PUT api/admin/settings/status',
+        'GET api/admin/servers/{server}/page',
+        'PUT api/admin/servers/{server}/page/discovery',
+        'GET api/admin/assistant/providers',
+        'POST api/admin/assistant/providers',
+        'PUT api/admin/assistant/providers/{provider}',
+        'DELETE api/admin/assistant/providers/{provider}',
+        'POST api/admin/assistant/providers/{provider}/test',
+        'GET api/admin/assistant/settings',
+        'PUT api/admin/assistant/settings',
+        'GET api/admin/assistant/usage',
+        'GET api/admin/nodes/{node}/playit',
+        'PUT api/admin/nodes/{node}/playit',
+        'POST api/admin/nodes/{node}/playit/test',
+        'GET api/admin/nodes/{node}/playit/switch',
+        'POST api/admin/nodes/{node}/playit/switch/reconcile',
+        'POST api/admin/nodes/{node}/playit/switch',
+        'POST api/admin/nodes/{node}/playit/switch/check',
+        'POST api/admin/nodes/{node}/playit/switch/token',
+        'POST api/admin/nodes/{node}/playit/switch/finish',
+        'POST api/admin/nodes/{node}/playit/switch/undo',
+        'POST api/admin/nodes/{node}/playit/old-tunnels/remove',
+        'POST api/admin/nodes/{node}/playit/old-tunnels/dismiss',
+        'GET api/admin/tunnels',
+        'POST api/admin/tunnels',
+        'POST api/admin/tunnels/import',
+        'GET api/admin/tunnels/unlinked',
+        'GET api/admin/tunnels/settings',
+        'PUT api/admin/tunnels/settings',
+        'POST api/admin/tunnels/{tunnel}/retry',
+        'POST api/admin/tunnels/{tunnel}/recreate',
+        'GET api/admin/nodes/{node}/gateway',
+        'PUT api/admin/nodes/{node}/gateway',
+        'POST api/admin/nodes/{node}/gateway/check',
+        'GET api/admin/nodes/{node}/minecraft-entrance',
+        'PUT api/admin/nodes/{node}/minecraft-entrance',
+        'POST api/admin/nodes/{node}/minecraft-entrance/proxy-protocol',
     ];
 }
 
@@ -336,6 +351,15 @@ test('feature middleware only names registered features, and every feature guard
     // the provider check), which read the same switch; AI web search is a tool, not a route.
     $own = ['sign-up', 'discord-login', 'google-login', 'ai-web-search'];
     expect(array_values(array_diff(FeatureRegistry::keys(), array_keys($used), $own)))->toBe([]);
+});
+
+test('the admin configuration of a feature stays reachable while it is off', function (): void {
+    $routes = routeFeatures();
+
+    foreach (adminConfigRoutes() as $route) {
+        expect(array_key_exists($route, $routes))->toBeTrue("the route {$route} does not exist")
+            ->and($routes[$route])->toBe([], "{$route} is admin configuration and must not depend on a feature");
+    }
 });
 
 test('routes outside a feature stay reachable: billing, wallet, Tebex payments and webhooks', function (): void {
@@ -401,16 +425,39 @@ test('a server route answers 404 while its feature is off, after the access chec
         ->assertJsonMissing(['code' => 'FeatureDisabledException']);
 });
 
-test('an admin route answers 404 while its feature is off', function (): void {
-    $admin = User::factory()->create(['root_admin' => true]);
+test('players are blocked while an administrator can still set the feature up', function (string $feature, string $player, string $admin): void {
+    // A panel session (some admin settings refuse API keys).
+    $user = User::factory()->create(['root_admin' => true])->withAccessToken(new TransientToken);
+    [$method, $uri] = explode(' ', $player, 2);
 
-    $this->actingAs($admin)->getJson('/api/admin/support/summary')->assertOk();
+    switchFeatures([$feature => false]);
 
-    switchFeatures(['support-tickets' => false]);
-
-    $this->actingAs($admin)->getJson('/api/admin/support/summary')
+    $this->actingAs(User::factory()->create())->json($method, $uri)
         ->assertNotFound()
         ->assertJsonPath('errors.0.code', 'FeatureDisabledException');
+    $this->actingAs($user)->getJson($admin)->assertOk();
+})->with([
+    'shop' => ['shop', 'GET /api/client/store/catalog', '/api/admin/shop/plans'],
+    'AI' => ['ai-assistant', 'GET /api/client/assistant', '/api/admin/assistant/settings'],
+    'trials' => ['free-trials', 'POST /api/client/store/trial', '/api/admin/shop/trials'],
+    'referrals' => ['referrals', 'GET /api/client/account/referrals', '/api/admin/shop/referrals/settings'],
+    'status page' => ['status-page', 'GET /api/public/status', '/api/admin/settings/status'],
+    'tunnels' => ['playit-tunnels', 'GET /scripts/playit-switch-agent.sh', '/api/admin/tunnels/settings'],
+    'support' => ['support-tickets', 'GET /api/client/support/tickets', '/api/admin/support/summary'],
+]);
+
+test('admin actions that reach players stay blocked while the feature is off', function (): void {
+    $admin = User::factory()->create(['root_admin' => true]);
+
+    switchFeatures(['support-tickets' => false, 'ai-assistant' => true, 'ai-admin-assistant' => false]);
+
+    $this->actingAs($admin)->postJson('/api/admin/support/tickets/1/messages', ['message' => 'Hi'])
+        ->assertNotFound()
+        ->assertJsonPath('errors.0.code', 'FeatureDisabledException');
+    $this->actingAs($admin)->getJson('/api/admin/assistant/conversations')
+        ->assertNotFound()
+        ->assertJsonPath('errors.0.code', 'FeatureDisabledException');
+    $this->actingAs($admin)->getJson('/api/admin/assistant/providers')->assertOk();
 });
 
 test('a public API route answers 404 while its feature is off', function (): void {
@@ -438,10 +485,10 @@ test('a feature that requires another is off while that one is', function (): vo
     expect(Features::on('free-trials'))->toBeFalse()
         ->and(Features::instance()->switchedOn(FeatureRegistry::get('free-trials')))->toBeTrue();
 
-    $this->actingAs(User::factory()->create(['root_admin' => true]))->getJson('/api/admin/shop/trials')->assertNotFound();
+    $player = User::factory()->create();
+    $this->actingAs($player)->postJson('/api/client/store/trial')->assertNotFound();
 
     switchFeatures(['shop' => true]);
 
     expect(Features::on('free-trials'))->toBeTrue();
-    $this->getJson('/api/admin/shop/trials')->assertOk();
 });

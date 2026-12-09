@@ -5,6 +5,7 @@ import CannedRepliesTab from '@/components/admin/support/CannedRepliesTab';
 import SupportCategoriesTab from '@/components/admin/support/SupportCategoriesTab';
 import { supportTabFromPath, supportTabs, type SupportTab } from '@/components/admin/support/supportTabs';
 import TicketsTab from '@/components/admin/support/TicketsTab';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 const tabContent = {
     tickets: () => <TicketsTab />,
@@ -39,6 +40,7 @@ export default function SupportAdminContainer() {
                     </SettingsTabButton>
                 ))}
             </div>
+            <FeatureOffNotice feature='support-tickets' />
             {tabContent[tab]()}
         </AdminContentBlock>
     );

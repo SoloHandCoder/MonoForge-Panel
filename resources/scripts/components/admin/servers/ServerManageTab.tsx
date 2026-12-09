@@ -21,7 +21,7 @@ import Tooltip from '@/components/elements/tooltip/Tooltip';
 import { Alert, type AlertType } from '@/components/elements/alert';
 import { isObject } from '@/lib/objects';
 import { canReinstallServer, SKIPPED_INSTALL_SCRIPT_MESSAGE } from '@/lib/serverStatus';
-import { useFeature } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 interface Props {
     server: AdminServer;
@@ -83,8 +83,6 @@ function ServerManageContent({ server }: Props) {
     const updateSuspension = useUpdateAdminServerSuspension();
     const { data: transfer } = useAdminServerTransferProgress(attributes.id);
     const { data: nodes } = useAdminNodes({ page: 1 });
-    // The public page card hides while public server pages are switched off (its API answers 404).
-    const pagesOn = useFeature('public-server-pages');
 
     const mutationOptions = (close: () => void) => ({ onSettled: close });
 
@@ -269,7 +267,8 @@ function ServerManageContent({ server }: Props) {
                     </Dialog.Trigger>
                 }
             />
-            {pagesOn && <ServerPageDiscoveryCard serverId={attributes.id} />}
+            <FeatureOffNotice feature='public-server-pages' className='mb-0' />
+            <ServerPageDiscoveryCard serverId={attributes.id} />
         </div>
     );
 }

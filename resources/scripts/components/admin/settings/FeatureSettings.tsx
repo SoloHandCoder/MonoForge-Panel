@@ -85,8 +85,9 @@ export function FeatureSettingsGroups({ groups }: { groups: readonly PanelFeatur
         <>
             <TitledGreyBox title='Features' className='mt-6'>
                 <p className='mb-4 text-sm text-muted-foreground'>
-                    A feature that is off disappears from every menu and page, and its API answers that it is turned
-                    off, even to API keys. Nothing is deleted: turning it back on restores everything.
+                    A feature that is off disappears from every player menu and page, and its API answers that it is
+                    turned off, even to API keys. Its admin pages stay, so you can set it up before turning it on.
+                    Nothing is deleted: turning it back on restores everything.
                 </p>
                 <div className='grid gap-6'>
                     {groups

@@ -3682,7 +3682,7 @@ export const adminUpdateGlobalPermissionTemplate = <ThrowOnError extends boolean
 /**
  * Get panel features
  *
- * Lists every panel feature that can be switched off, by group: whether its switch is on (`enabled`) and whether it is in effect (`active`: its switch and every feature it requires are on). A feature that is not active is hidden from every menu and page and its API answers 404 "This feature is turned off."; its data is kept.
+ * Lists every panel feature that can be switched off, by group: whether its switch is on (`enabled`) and whether it is in effect (`active`: its switch and every feature it requires are on). A feature that is not active is hidden from players and its player API answers 404 "This feature is turned off."; administrators can still set it up, and its data is kept.
  */
 export const adminGetPanelFeatures = <ThrowOnError extends boolean = true>(options?: Options<AdminGetPanelFeaturesData, ThrowOnError>): RequestResult<AdminGetPanelFeaturesResponses, AdminGetPanelFeaturesErrors, ThrowOnError> => (options?.client ?? client).get<AdminGetPanelFeaturesResponses, AdminGetPanelFeaturesErrors, ThrowOnError>({
     responseType: 'json',

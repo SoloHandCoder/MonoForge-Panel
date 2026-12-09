@@ -13,7 +13,7 @@ import { shopTabFromPath, shopTabs, type ShopTab } from '@/components/admin/shop
 import TebexShopTab from '@/components/admin/shop/TebexShopTab';
 import TrialsTab from '@/components/admin/shop/trials/TrialsTab';
 import TunnelsTab from '@/components/admin/shop/tunnels/TunnelsTab';
-import { useFeatureCheck } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 const tabContent = {
     plans: () => <PlansTab />,
@@ -33,8 +33,9 @@ const tabContent = {
 export default function ShopContainer() {
     const navigate = useNavigate();
     const location = useLocation();
-    const available = useFeatureCheck();
-    const tab = shopTabFromPath(location.pathname, available);
+    const tab = shopTabFromPath(location.pathname);
+    // The store's parts can be set up while they are switched off; the tab says players cannot use them.
+    const feature = shopTabs.find((item) => item.key === tab)?.feature;
 
     return (
         <AdminContentBlock
@@ -43,18 +44,17 @@ export default function ShopContainer() {
             description='What players can buy with tokens, what it costs, and how much the store may sell.'
         >
             <div className='mb-6 flex overflow-x-auto border-b border-border' role='tablist' aria-label='Shop sections'>
-                {shopTabs
-                    .filter((item) => available(item.feature))
-                    .map((item) => (
-                        <SettingsTabButton
-                            key={item.key}
-                            active={tab === item.key}
-                            onClick={() => navigate({ to: item.path, replace: true, viewTransition: false })}
-                        >
-                            {item.label}
-                        </SettingsTabButton>
-                    ))}
+                {shopTabs.map((item) => (
+                    <SettingsTabButton
+                        key={item.key}
+                        active={tab === item.key}
+                        onClick={() => navigate({ to: item.path, replace: true, viewTransition: false })}
+                    >
+                        {item.label}
+                    </SettingsTabButton>
+                ))}
             </div>
+            {feature && <FeatureOffNotice feature={feature} />}
             {tabContent[tab]()}
         </AdminContentBlock>
     );

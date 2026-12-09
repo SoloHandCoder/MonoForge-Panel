@@ -90,7 +90,7 @@ import { siteSettingsQueryOptions } from '@/api/settings/queries';
 import { storeCatalogQueryOptions } from '@/api/store/queries';
 import { publicHelpQueryOptions } from '@/api/help';
 import { getBootstrapExtensions, hasBootstrapSession } from '@/bootstrap';
-import { isFeatureOn, requireFeature } from '@/features';
+import { requireFeature } from '@/features';
 import { registerClassPrefixes } from '@/lib/cn';
 import AuthenticatedLayout from '@/router/layouts/AuthenticatedLayout';
 import RootLayout from '@/router/layouts/RootLayout';
@@ -1126,15 +1126,13 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'support',
-        staticData: { nav: { label: 'Support', icon: 'life-buoy', feature: 'support-tickets' } },
-        beforeLoad: requireFeature('support-tickets'),
+        staticData: { nav: { label: 'Support', icon: 'life-buoy' } },
         component: componentRoute(() => import('@/components/admin/support/SupportAdminContainer')),
     }),
     ...(['canned-replies', 'categories'] as const).map((tab) =>
         createRoute({
             getParentRoute: () => panelRoute,
             path: `support/${tab}`,
-            beforeLoad: requireFeature('support-tickets'),
             component: componentRoute(() => import('@/components/admin/support/SupportAdminContainer')),
         })
     ),
@@ -1142,7 +1140,6 @@ const panelChildren = [
         getParentRoute: () => panelRoute,
         path: 'support/$ticketId',
         params: ticketIdParam,
-        beforeLoad: requireFeature('support-tickets'),
         loader: ({ context, params }) => {
             void context.queryClient.prefetchQuery(adminSupportTicketQueryOptions(params.ticketId));
         },
@@ -1185,7 +1182,6 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/plugins',
-        beforeLoad: requireFeature('plugins'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1242,7 +1238,6 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/help',
-        beforeLoad: requireFeature('help-center'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1257,7 +1252,6 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/status',
-        beforeLoad: requireFeature('status-page'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1275,7 +1269,6 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/templates',
-        beforeLoad: requireFeature('permission-templates'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1427,11 +1420,6 @@ const panelChildren = [
         path: 'shop',
         staticData: { nav: { label: 'Shop', icon: 'store' } },
         loader: async ({ context }) => {
-            // While the store is off the page opens on its other tabs (Tebex payments always).
-            if (!isFeatureOn(await context.queryClient.ensureQueryData(siteSettingsQueryOptions()), 'shop')) {
-                return;
-            }
-
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminShopCategoriesQueryOptions(), revalidateIfStale: true }),
                 context.queryClient.ensureQueryData({ ...adminShopPlansQueryOptions(), revalidateIfStale: true }),
@@ -1462,7 +1450,6 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'shop/plans/new',
-        beforeLoad: requireFeature('shop'),
         validateSearch: (search: { category?: string | number | boolean | null }): { category?: number } => {
             const category = Number(search.category);
 
@@ -1474,7 +1461,6 @@ const panelChildren = [
         getParentRoute: () => panelRoute,
         path: 'shop/plans/$id',
         params: idParam,
-        beforeLoad: requireFeature('shop'),
         component: componentRoute(() => import('@/components/admin/shop/plans/PlanEditor')),
     }),
     // Phase 7 Task R: the revenue dashboard, filed under Billing beside the shop.
@@ -1493,15 +1479,13 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'assistant',
-        staticData: { nav: { label: 'AI Assistant', icon: 'bot', group: 'system', feature: 'ai-assistant' } },
-        beforeLoad: requireFeature('ai-assistant'),
+        staticData: { nav: { label: 'AI Assistant', icon: 'bot', group: 'system' } },
         component: componentRoute(() => import('@/components/admin/assistant/AssistantAdminContainer')),
     }),
     ...(['providers', 'settings', 'usage'] as const).map((tab) =>
         createRoute({
             getParentRoute: () => panelRoute,
             path: `assistant/${tab}`,
-            beforeLoad: requireFeature('ai-assistant'),
             component: componentRoute(() => import('@/components/admin/assistant/AssistantAdminContainer')),
         })
     ),

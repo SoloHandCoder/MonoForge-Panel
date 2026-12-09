@@ -10,10 +10,13 @@ use Pterodactyl\Enum\FeatureGroup;
 /**
  * Every panel feature an administrator can switch off (Admin > Settings > General > Features).
  *
- * A feature that is off is hidden and blocked: its routes answer 404 "This feature is turned
- * off." (even to API keys), its links and pages disappear from the SPA, its scheduled work
- * skips, the sitemap and robots.txt leave its public pages out and the AI assistant does not
- * offer its tools. Nothing is ever deleted, so switching it back on restores everything.
+ * A feature that is off is hidden and blocked for players: its client, public and base routes
+ * answer 404 "This feature is turned off." (even to API keys), its links and pages disappear
+ * from the SPA, its scheduled work skips, the sitemap and robots.txt leave its public pages out
+ * and the assistant does not offer its tools. Administrators keep its admin pages and admin API
+ * so they can set it up before turning it on; only admin actions that use the feature or reach
+ * players (the admin chat, ticket replies, referral reviews) are blocked. Nothing is ever deleted,
+ * so switching it back on restores everything.
  *
  * ADDING A FEATURE (the whole recipe):
  *
@@ -24,16 +27,18 @@ use Pterodactyl\Enum\FeatureGroup;
  *     and `offWarning` if switching it off affects live data (the admin confirms that text).
  *  2. Add the key to FEATURE_KEYS in resources/scripts/features.ts (a test fails if the two
  *     lists differ).
- *  3. Put `feature:<key>` on every route of the feature: client, admin, public and base routes
- *     (e.g. `->middleware('feature:<key>')` on its group). Several keys, `feature:a,b`, need all.
- *  4. In the UI: `feature: '<key>'` on its nav entries in routeTree.ts, `beforeLoad:
- *     requireFeature('<key>')` on its routes, and `useFeature('<key>')` around any other
- *     button, card or link to it.
+ *  3. Put `feature:<key>` on every player-facing route of the feature: client, public and base
+ *     routes (e.g. `->middleware('feature:<key>')` on its group), plus admin routes that act on
+ *     players. Its admin configuration routes stay open. Several keys, `feature:a,b`, need all.
+ *  4. In the UI: `feature: '<key>'` on its player nav entries in routeTree.ts, `beforeLoad:
+ *     requireFeature('<key>')` on its player routes, `useFeature('<key>')` around any other
+ *     button, card or link to it, and `<FeatureOffNotice feature='<key>' />` on its admin pages.
  *  5. Scheduled work: `->when(Features::check('<key>'))` on its schedule entries. Assistant
  *     tools: implement BelongsToFeature. Anything else that runs on its own (listeners, jobs,
  *     mails with links): `if (! Features::on('<key>')) return;`.
  *  6. Tests: the route middleware (tests/Integration/Http/FeatureRoutesTest.php lists the
- *     routes each feature guards), and the feature's own behaviour while it is off.
+ *     routes each feature guards and the admin configuration routes that stay open), and the
+ *     feature's own behaviour while it is off.
  */
 final class FeatureRegistry
 {

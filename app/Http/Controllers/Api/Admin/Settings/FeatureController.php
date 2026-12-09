@@ -50,7 +50,7 @@ class FeatureController extends AdminApiController
 
     public function __construct(private readonly Features $features) {}
 
-    #[Endpoint('Get panel features', 'Lists every panel feature that can be switched off, by group: whether its switch is on (`enabled`) and whether it is in effect (`active`: its switch and every feature it requires are on). A feature that is not active is hidden from every menu and page and its API answers 404 "This feature is turned off."; its data is kept.')]
+    #[Endpoint('Get panel features', 'Lists every panel feature that can be switched off, by group: whether its switch is on (`enabled`) and whether it is in effect (`active`: its switch and every feature it requires are on). A feature that is not active is hidden from players and its player API answers 404 "This feature is turned off."; administrators can still set it up, and its data is kept.')]
     #[ResponseField('groups', 'object[]', 'The groups in the order they are shown.')]
     #[ResponseField('groups[].key', 'string', 'The group key.', enum: ['players', 'servers', 'shop', 'community', 'ai', 'hosting'])]
     #[ResponseField('groups[].label', 'string', 'The group name.')]

@@ -35,7 +35,7 @@ import { Form, useAppForm } from '@/components/form';
 import { TextInput } from '@/components/form/controls';
 import { formatDate } from '@/lib/dates';
 import type { UiTone } from '@/themes/primitives';
-import { useFeature } from '@/features';
+import FeatureOffNotice from '@/components/admin/FeatureOffNotice';
 
 const emptyPacks: AdminTokenPack[] = [];
 // The pack list has no filter to clear.
@@ -484,9 +484,6 @@ function SettingsSection() {
  * payments it reported. Rendered inside the Shop tab (ShopContainer) at `/panel/shop/token-packs`.
  */
 export default function TebexShopTab() {
-    // Token packs switched off: players cannot buy, but payments made before still arrive here.
-    const packsOn = useFeature('token-packs');
-
     return (
         <div className='grid gap-6'>
             <p className='text-sm text-muted-foreground'>
@@ -494,7 +491,9 @@ export default function TebexShopTab() {
                 payment.
             </p>
             <SettingsSection />
-            {packsOn && <TokenPacksTable />}
+            {/* Token packs switched off: players cannot buy, but they can be set up and payments still arrive. */}
+            <FeatureOffNotice feature='token-packs' className='mb-0' />
+            <TokenPacksTable />
             <PaymentsList />
         </div>
     );
