@@ -1,3 +1,5 @@
+import type { FeatureKey } from '@/features';
+
 /** What the Discord/Google callback that redirected here reported, for this one page load. */
 export interface OAuthResult {
     status: 'error' | 'success' | 'checkpoint';
@@ -54,6 +56,8 @@ export interface SiteSettings {
     registration?: {
         enabled: boolean;
     };
+    /** The panel features an administrator can switch off, and whether each is on. */
+    features?: Partial<Record<FeatureKey, boolean>>;
     /** File limits the panel enforces: the largest file it serves for editing, in bytes. */
     files?: {
         maxEditSize: number;

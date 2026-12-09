@@ -27,6 +27,7 @@ import Portal from '@/components/elements/Portal';
 import { Orb } from '@/components/store/PurchaseOverlay';
 import { cn } from '@/lib/cn';
 import { lockPageScroll } from '@/lib/scrollLock';
+import { useFeature } from '@/features';
 
 type Tone = 'calm' | 'danger' | 'warning';
 
@@ -56,8 +57,9 @@ function useSlow(startedAt: number): boolean {
 function Actions({ onClose, primary = 'wallet' }: { onClose: () => void; primary?: 'wallet' | 'store' }) {
     const storeRef = useRef<HTMLAnchorElement>(null);
     const walletRef = useRef<HTMLButtonElement>(null);
+    const shopOn = useFeature('shop');
 
-    useEffect(() => (primary === 'store' ? storeRef : walletRef).current?.focus(), [primary]);
+    useEffect(() => (primary === 'store' && shopOn ? storeRef : walletRef).current?.focus(), [primary, shopOn]);
 
     const store = (
         <Link
@@ -89,6 +91,11 @@ function Actions({ onClose, primary = 'wallet' }: { onClose: () => void; primary
             Wallet
         </Button>
     );
+
+    // Without the store (switched off by an administrator) only the wallet is offered.
+    if (!shopOn) {
+        return <div className='mt-8 flex w-full max-w-sm flex-col gap-2 sm:flex-row'>{wallet}</div>;
+    }
 
     return (
         <div className='mt-8 flex w-full max-w-sm flex-col gap-2 sm:flex-row'>

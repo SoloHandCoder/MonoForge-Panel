@@ -12,6 +12,7 @@ import {
     setPermissionsSelected,
     SpinnerOverlay,
     useAppForm,
+    useFeature,
     type AppForm,
     type SubuserFormModel,
     type SubuserPermission,
@@ -244,6 +245,11 @@ function SaveAsTemplate({ model, selected }: { model: SubuserFormModel; selected
     const id = useId();
     const [name, setName] = useState('');
     const trimmed = name.trim();
+
+    // Permission templates switched off by an administrator cannot be saved.
+    if (!useFeature('permission-templates')) {
+        return null;
+    }
 
     return (
         <div className='mt-4 flex flex-col gap-2 sm:flex-row sm:items-end'>

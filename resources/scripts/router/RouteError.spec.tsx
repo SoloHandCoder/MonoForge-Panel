@@ -13,6 +13,7 @@ import { AxiosError, type AxiosResponse } from 'axios';
 import { afterEach, expect, it, vi } from 'vitest';
 import { hasBootstrapSession } from '@/bootstrap';
 import type * as ScreenBlock from '@/components/elements/ScreenBlock';
+import { RouteFeatureOff } from '@/features';
 import RouteError, { RouteAccessDenied } from './RouteError';
 
 vi.mock('@/components/elements/ScreenBlock', async (original) => ({
@@ -87,6 +88,22 @@ it('shows the not found screen for missing resources', async () => {
     });
 
     expect(await screen.findByText('The requested resource was not found.')).toBeVisible();
+});
+
+it('says a feature is turned off for its pages and for the API answer of a switched off feature', async () => {
+    mount(() => {
+        throw new RouteFeatureOff('shop');
+    });
+    expect(await screen.findByText('Turned off')).toBeVisible();
+    cleanup();
+
+    mount(() => {
+        throw new AxiosError('Request failed', undefined, undefined, undefined, {
+            status: 404,
+            data: { errors: [{ code: 'FeatureDisabledException', detail: 'This feature is turned off.' }] },
+        } as AxiosResponse);
+    });
+    expect(await screen.findByText('Turned off')).toBeVisible();
 });
 
 it('retries other failures by reloading the route', async () => {

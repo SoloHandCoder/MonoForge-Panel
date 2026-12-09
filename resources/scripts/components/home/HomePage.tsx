@@ -5,6 +5,7 @@ import { LEGAL_DOCUMENT_IDS, useLegalDocuments } from '@/api/legal';
 import { usePublicStorePlans, type PublicPlan } from '@/api/public/storePlans';
 import { useSiteSettings } from '@/api/settings/queries';
 import { LegalLink } from '@/components/legal/LegalLinks';
+import { useFeature } from '@/features';
 import { cn } from '@/lib/cn';
 import MonoForgeMark from '@/themes/classic/views/brand/MonoForgeMark';
 import { DISCORD_INVITE_URL } from '@/themes/classic/views/brand/links';
@@ -51,6 +52,8 @@ const NAV = [
 
 /** The plain top row: the wordmark, the sections, sign in and the one action. */
 function Header() {
+    const discoveryOn = useFeature('server-discovery');
+
     return (
         <header className='home-wrap flex h-18 items-center justify-between gap-6'>
             <a href='#top' className='flex items-center gap-2.5 text-lg font-semibold text-(--home-ink) no-underline'>
@@ -58,7 +61,7 @@ function Header() {
                 <span className='sr-only sm:not-sr-only'>MonoForge</span>
             </a>
             <nav aria-label='Homepage' className='hidden items-center gap-7 lg:flex'>
-                {NAV.map(([href, label]) => (
+                {NAV.filter(([href]) => discoveryOn || href !== '/servers').map(([href, label]) => (
                     <a key={href} href={href} className='home-link home-link--muted'>
                         {label}
                     </a>
@@ -113,6 +116,7 @@ const FAQ: { question: string; answer: ReactNode }[] = [
 /** The questions, every answer open: large questions on the left, the answer level with each. */
 function Faq() {
     const ref = useReveal<HTMLElement>();
+    const helpOn = useFeature('help-center');
 
     return (
         <section ref={ref} id='faq' data-reveal aria-labelledby='faq-title' className='home-section home-wrap'>
@@ -130,15 +134,17 @@ function Faq() {
                         </dd>
                     </div>
                 ))}
-                <div className='home-grid'>
-                    <p className='home-body col-span-12 lg:col-span-5 lg:col-start-8'>
-                        More questions? The{' '}
-                        <a href='/help' className='home-link underline'>
-                            help center
-                        </a>{' '}
-                        has a guide for every part of the panel.
-                    </p>
-                </div>
+                {helpOn && (
+                    <div className='home-grid'>
+                        <p className='home-body col-span-12 lg:col-span-5 lg:col-start-8'>
+                            More questions? The{' '}
+                            <a href='/help' className='home-link underline'>
+                                help center
+                            </a>{' '}
+                            has a guide for every part of the panel.
+                        </p>
+                    </div>
+                )}
             </dl>
         </section>
     );
@@ -156,6 +162,9 @@ function FooterColumn({ title, className, children }: { title: string; className
 /** The close and the footer on one turned-over field: the old promise once more, then the name at full width. */
 function Close() {
     const documents = useLegalDocuments();
+    const statusOn = useFeature('status-page');
+    const helpOn = useFeature('help-center');
+    const discoveryOn = useFeature('server-discovery');
 
     return (
         <div className='home-paper'>
@@ -200,17 +209,23 @@ function Close() {
                         <Link to='/auth/login' className='home-link home-link--muted'>
                             Sign in
                         </Link>
-                        <a href='/status' className='home-link home-link--muted'>
-                            Status
-                        </a>
-                        <a href='/help' className='home-link home-link--muted'>
-                            Help center
-                        </a>
+                        {statusOn && (
+                            <a href='/status' className='home-link home-link--muted'>
+                                Status
+                            </a>
+                        )}
+                        {helpOn && (
+                            <a href='/help' className='home-link home-link--muted'>
+                                Help center
+                            </a>
+                        )}
                     </FooterColumn>
                     <FooterColumn title='Players' className='col-span-6 md:col-span-3'>
-                        <a href='/servers' className='home-link home-link--muted'>
-                            Discover servers
-                        </a>
+                        {discoveryOn && (
+                            <a href='/servers' className='home-link home-link--muted'>
+                                Discover servers
+                            </a>
+                        )}
                         <a {...discordLink} className='home-link home-link--muted'>
                             Discord
                         </a>
@@ -311,6 +326,7 @@ function Plans({ plans }: { plans: ReturnType<typeof usePublicStorePlans> }) {
 export default function HomePage() {
     const plans = usePublicStorePlans();
     const categories = plans.data?.enabled ? plans.data.categories : [];
+    const discoveryOn = useFeature('server-discovery');
 
     useEffect(() => {
         setPageTitle(HOME_TITLE);
@@ -325,9 +341,11 @@ export default function HomePage() {
                     categories={categories}
                     primary={<GetStarted className='home-button'>Get started</GetStarted>}
                     secondary={
-                        <a href='/servers' className='home-button home-button--quiet'>
-                            Browse servers
-                        </a>
+                        discoveryOn ? (
+                            <a href='/servers' className='home-button home-button--quiet'>
+                                Browse servers
+                            </a>
+                        ) : null
                     }
                 />
                 <Plans plans={plans} />

@@ -38,7 +38,7 @@ import {
     Wallet,
     type LucideIcon,
 } from 'lucide-react';
-import { Avatar, Badge, cn, Icon, NamedIcon, PanelLink } from '@/sdk';
+import { Avatar, Badge, cn, Icon, NamedIcon, PanelLink, useFeature } from '@/sdk';
 import {
     Navigation,
     NavigationLink,
@@ -457,6 +457,8 @@ function AreaNav({ model }: { model: AppLayoutModel }) {
 /** The sidebar's content: the brand and search, every area's navigation, and the user. */
 export default function SidebarNav({ model }: { model: AppLayoutModel }) {
     const { brand, user } = model;
+    const helpOn = useFeature('help-center');
+    const discoveryOn = useFeature('server-discovery');
 
     return (
         <div className='flex min-h-full flex-col gap-2'>
@@ -481,14 +483,18 @@ export default function SidebarNav({ model }: { model: AppLayoutModel }) {
             </div>
             <div className='flex flex-col gap-0.5'>
                 {/* The public help center, outside the panel layout; a router link, so no full page load. */}
-                <PanelLink destination={{ to: '/help' }} className={sidebarItemClass}>
-                    <Icon icon={CircleHelp} className='size-4 shrink-0' aria-hidden />
-                    <span className='min-w-0 flex-1 truncate'>Help</span>
-                </PanelLink>
-                <PanelLink destination={{ to: '/servers' }} className={sidebarItemClass}>
-                    <Icon icon={Compass} className='size-4 shrink-0' aria-hidden />
-                    <span className='min-w-0 flex-1 truncate'>Discover servers</span>
-                </PanelLink>
+                {helpOn && (
+                    <PanelLink destination={{ to: '/help' }} className={sidebarItemClass}>
+                        <Icon icon={CircleHelp} className='size-4 shrink-0' aria-hidden />
+                        <span className='min-w-0 flex-1 truncate'>Help</span>
+                    </PanelLink>
+                )}
+                {discoveryOn && (
+                    <PanelLink destination={{ to: '/servers' }} className={sidebarItemClass}>
+                        <Icon icon={Compass} className='size-4 shrink-0' aria-hidden />
+                        <span className='min-w-0 flex-1 truncate'>Discover servers</span>
+                    </PanelLink>
+                )}
                 <a {...discordLinkProps} className={sidebarItemClass}>
                     <Icon icon={MessageCircle} className='size-4 shrink-0' aria-hidden />
                     <span className='min-w-0 flex-1 truncate'>Join our Discord</span>

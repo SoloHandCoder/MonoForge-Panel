@@ -28,6 +28,7 @@ import { implementViews } from '../registry';
 import { attempt } from './attempt';
 import { useLoadedServer } from './loadedServer';
 import { permissionGroupRows, replaceEditablePermissions } from './permissionSelection';
+import { useFeature } from '@/features';
 
 /** Shown instead of the invite button on a free trial server (the panel refuses it too). */
 const TRIAL_SUBUSERS_BLOCKED = 'A free trial server cannot have subusers. Keep this server to add users.';
@@ -252,8 +253,11 @@ function useSubuserFormModel({ subuser, onClose }: SubuserFormInput): SubuserFor
     const { mutateAsync: invite, isPending: inviting } = useCreateSubuser();
     const { mutateAsync: update, isPending: updating } = useUpdateSubuser();
     const { mutateAsync: createTemplate, isPending: savingTemplate } = useCreatePermissionTemplate();
-    const { data: friendList } = useQuery({ ...friendsQueryOptions(), enabled: !subuser });
-    const { data: templateList } = useQuery({ ...permissionTemplatesQueryOptions(), enabled: canEdit });
+    // Friends and templates switched off by an administrator are not offered (their API answers 404).
+    const friendsOn = useFeature('friends');
+    const templatesOn = useFeature('permission-templates');
+    const { data: friendList } = useQuery({ ...friendsQueryOptions(), enabled: !subuser && friendsOn });
+    const { data: templateList } = useQuery({ ...permissionTemplatesQueryOptions(), enabled: canEdit && templatesOn });
     const permissions = catalogue?.attributes.permissions;
 
     const { groups, editable } = useMemo(() => {

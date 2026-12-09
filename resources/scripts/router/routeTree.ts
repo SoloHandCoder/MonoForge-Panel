@@ -90,6 +90,7 @@ import { siteSettingsQueryOptions } from '@/api/settings/queries';
 import { storeCatalogQueryOptions } from '@/api/store/queries';
 import { publicHelpQueryOptions } from '@/api/help';
 import { getBootstrapExtensions, hasBootstrapSession } from '@/bootstrap';
+import { isFeatureOn, requireFeature } from '@/features';
 import { registerClassPrefixes } from '@/lib/cn';
 import AuthenticatedLayout from '@/router/layouts/AuthenticatedLayout';
 import RootLayout from '@/router/layouts/RootLayout';
@@ -199,6 +200,7 @@ const legalRoute = createRoute({
 const statusRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: 'status',
+    beforeLoad: requireFeature('status-page'),
     component: componentRoute(() => import('@/components/status/StatusPage')),
 });
 
@@ -207,6 +209,7 @@ const statusRoute = createRoute({
 const helpRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: 'help',
+    beforeLoad: requireFeature('help-center'),
     loader: ({ context }) => {
         void context.queryClient.prefetchQuery(publicHelpQueryOptions());
     },
@@ -216,6 +219,7 @@ const helpRoute = createRoute({
 const helpArticleRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: 'help/$slug',
+    beforeLoad: requireFeature('help-center'),
     loader: ({ context }) => {
         void context.queryClient.prefetchQuery(publicHelpQueryOptions());
     },
@@ -226,6 +230,7 @@ const helpArticleRoute = createRoute({
 const serverPageRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: 's/$slug',
+    beforeLoad: requireFeature('public-server-pages'),
     component: componentRoute(() => import('@/components/serverPage/PublicServerPage')),
 });
 
@@ -234,6 +239,7 @@ const serverPageRoute = createRoute({
 const serverDiscoveryRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: 'servers',
+    beforeLoad: requireFeature('server-discovery'),
     component: componentRoute(() => import('@/components/serverPage/ServerDiscoveryPage')),
 });
 
@@ -297,6 +303,7 @@ const dashboardRoute = createRoute({
 const storeRoute = createRoute({
     getParentRoute: () => authenticatedRoute,
     path: 'store',
+    beforeLoad: requireFeature('shop'),
     loader: ({ context }) => {
         void context.queryClient.prefetchQuery(storeCatalogQueryOptions());
     },
@@ -305,6 +312,7 @@ const storeRoute = createRoute({
 const storeCheckoutRoute = createRoute({
     getParentRoute: () => authenticatedRoute,
     path: 'store/$planId',
+    beforeLoad: requireFeature('shop'),
     loader: ({ context }) => {
         void context.queryClient.prefetchQuery(storeCatalogQueryOptions());
     },
@@ -368,7 +376,8 @@ const accountChildren = [
     createRoute({
         getParentRoute: () => accountRoute,
         path: 'friends',
-        staticData: { nav: { label: 'Friends', icon: 'users' } },
+        staticData: { nav: { label: 'Friends', icon: 'users', feature: 'friends' } },
+        beforeLoad: requireFeature('friends'),
         loader: async ({ context }) => {
             await context.queryClient.ensureQueryData({ ...friendsQueryOptions(), revalidateIfStale: true });
         },
@@ -377,7 +386,8 @@ const accountChildren = [
     createRoute({
         getParentRoute: () => accountRoute,
         path: 'templates',
-        staticData: { nav: { label: 'Permission Templates', icon: 'user-cog' } },
+        staticData: { nav: { label: 'Permission Templates', icon: 'user-cog', feature: 'permission-templates' } },
+        beforeLoad: requireFeature('permission-templates'),
         loader: async ({ context }) => {
             await context.queryClient.ensureQueryData({
                 ...permissionTemplatesQueryOptions(),
@@ -399,7 +409,8 @@ const accountChildren = [
     createRoute({
         getParentRoute: () => accountRoute,
         path: 'referrals',
-        staticData: { nav: { label: 'Referrals', icon: 'gift' } },
+        staticData: { nav: { label: 'Referrals', icon: 'gift', feature: 'referrals' } },
+        beforeLoad: requireFeature('referrals'),
         loader: async ({ context }) => {
             await context.queryClient.ensureQueryData({ ...referralsQueryOptions(), revalidateIfStale: true });
         },
@@ -409,7 +420,8 @@ const accountChildren = [
     createRoute({
         getParentRoute: () => accountRoute,
         path: 'support',
-        staticData: { nav: { label: 'Support', icon: 'life-buoy' } },
+        staticData: { nav: { label: 'Support', icon: 'life-buoy', feature: 'support-tickets' } },
+        beforeLoad: requireFeature('support-tickets'),
         loader: ({ context }) => {
             void context.queryClient.prefetchQuery(supportTicketsQueryOptions(1));
         },
@@ -419,6 +431,7 @@ const accountChildren = [
         getParentRoute: () => accountRoute,
         path: 'support/$ticketId',
         params: ticketIdParam,
+        beforeLoad: requireFeature('support-tickets'),
         loader: ({ context, params }) => {
             void context.queryClient.prefetchQuery(supportTicketQueryOptions(params.ticketId));
         },
@@ -484,16 +497,38 @@ const serverChildren = [
     createRoute({
         getParentRoute: () => serverRoute,
         path: 'plugins',
-        staticData: { nav: { label: 'Plugins & mods', permission: 'file.read', icon: 'puzzle', game: 'minecraft' } },
-        beforeLoad: requireServerPermission('file.read'),
+        staticData: {
+            nav: {
+                label: 'Plugins & mods',
+                permission: 'file.read',
+                icon: 'puzzle',
+                game: 'minecraft',
+                feature: 'plugins',
+            },
+        },
+        beforeLoad: async (options) => {
+            await requireFeature('plugins')(options);
+            requireServerPermission('file.read')(options);
+        },
         component: componentRoute(() => import('@/components/server/plugins/PluginsPage')),
     }),
     // Admin > Games: switch a Minecraft server between Vanilla, Paper, Fabric, Forge...
     createRoute({
         getParentRoute: () => serverRoute,
         path: 'versions',
-        staticData: { nav: { label: 'Versions', permission: 'file.read', icon: 'layers', game: 'minecraft' } },
-        beforeLoad: requireServerPermission('file.read'),
+        staticData: {
+            nav: {
+                label: 'Versions',
+                permission: 'file.read',
+                icon: 'layers',
+                game: 'minecraft',
+                feature: 'minecraft-versions',
+            },
+        },
+        beforeLoad: async (options) => {
+            await requireFeature('minecraft-versions')(options);
+            requireServerPermission('file.read')(options);
+        },
         component: componentRoute(() => import('@/components/server/minecraft/VersionsPage')),
     }),
     // Admin > Games: Terraria's world settings, edited through the startup variables.
@@ -621,12 +656,21 @@ const serverChildren = [
         getParentRoute: () => serverRoute,
         path: 'share',
         staticData: {
-            nav: { label: 'Public page', permission: 'share.manage', icon: 'share-2', group: 'access' },
+            nav: {
+                label: 'Public page',
+                permission: 'share.manage',
+                icon: 'share-2',
+                group: 'access',
+                feature: 'public-server-pages',
+            },
         },
-        beforeLoad: requireServerPermission('share.manage'),
+        beforeLoad: async (options) => {
+            await requireFeature('public-server-pages')(options);
+            requireServerPermission('share.manage')(options);
+        },
         component: componentRoute(() => import('@/components/server/share/ServerShareContainer')),
     }),
-    // Phase 4: the AI assistant. Its link also needs the assistant switched on (see useNavigation).
+    // Phase 4: the AI assistant. Its link also needs the server assistant switched on (see useNavigation).
     createRoute({
         getParentRoute: () => serverRoute,
         path: 'assistant',
@@ -636,11 +680,14 @@ const serverChildren = [
                 permission: 'assistant.use',
                 icon: 'bot',
                 group: 'overview',
-                feature: 'assistant',
+                feature: 'ai-server-assistant',
             },
         },
         validateSearch: parseAssistantSearch,
-        beforeLoad: requireServerPermission('assistant.use'),
+        beforeLoad: async (options) => {
+            await requireFeature('ai-server-assistant')(options);
+            requireServerPermission('assistant.use')(options);
+        },
         component: componentRoute(() => import('@/components/server/assistant/ServerAssistantContainer')),
     }),
     createRoute({
@@ -1079,13 +1126,15 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'support',
-        staticData: { nav: { label: 'Support', icon: 'life-buoy' } },
+        staticData: { nav: { label: 'Support', icon: 'life-buoy', feature: 'support-tickets' } },
+        beforeLoad: requireFeature('support-tickets'),
         component: componentRoute(() => import('@/components/admin/support/SupportAdminContainer')),
     }),
     ...(['canned-replies', 'categories'] as const).map((tab) =>
         createRoute({
             getParentRoute: () => panelRoute,
             path: `support/${tab}`,
+            beforeLoad: requireFeature('support-tickets'),
             component: componentRoute(() => import('@/components/admin/support/SupportAdminContainer')),
         })
     ),
@@ -1093,6 +1142,7 @@ const panelChildren = [
         getParentRoute: () => panelRoute,
         path: 'support/$ticketId',
         params: ticketIdParam,
+        beforeLoad: requireFeature('support-tickets'),
         loader: ({ context, params }) => {
             void context.queryClient.prefetchQuery(adminSupportTicketQueryOptions(params.ticketId));
         },
@@ -1135,6 +1185,7 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/plugins',
+        beforeLoad: requireFeature('plugins'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1191,6 +1242,7 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/help',
+        beforeLoad: requireFeature('help-center'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1205,6 +1257,7 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/status',
+        beforeLoad: requireFeature('status-page'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1222,6 +1275,7 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'settings/templates',
+        beforeLoad: requireFeature('permission-templates'),
         loader: async ({ context }) => {
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminSettingsQueryOptions(), revalidateIfStale: true }),
@@ -1373,6 +1427,11 @@ const panelChildren = [
         path: 'shop',
         staticData: { nav: { label: 'Shop', icon: 'store' } },
         loader: async ({ context }) => {
+            // While the store is off the page opens on its other tabs (Tebex payments always).
+            if (!isFeatureOn(await context.queryClient.ensureQueryData(siteSettingsQueryOptions()), 'shop')) {
+                return;
+            }
+
             await Promise.all([
                 context.queryClient.ensureQueryData({ ...adminShopCategoriesQueryOptions(), revalidateIfStale: true }),
                 context.queryClient.ensureQueryData({ ...adminShopPlansQueryOptions(), revalidateIfStale: true }),
@@ -1403,6 +1462,7 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'shop/plans/new',
+        beforeLoad: requireFeature('shop'),
         validateSearch: (search: { category?: string | number | boolean | null }): { category?: number } => {
             const category = Number(search.category);
 
@@ -1414,6 +1474,7 @@ const panelChildren = [
         getParentRoute: () => panelRoute,
         path: 'shop/plans/$id',
         params: idParam,
+        beforeLoad: requireFeature('shop'),
         component: componentRoute(() => import('@/components/admin/shop/plans/PlanEditor')),
     }),
     // Phase 7 Task R: the revenue dashboard, filed under Billing beside the shop.
@@ -1432,13 +1493,15 @@ const panelChildren = [
     createRoute({
         getParentRoute: () => panelRoute,
         path: 'assistant',
-        staticData: { nav: { label: 'AI Assistant', icon: 'bot', group: 'system' } },
+        staticData: { nav: { label: 'AI Assistant', icon: 'bot', group: 'system', feature: 'ai-assistant' } },
+        beforeLoad: requireFeature('ai-assistant'),
         component: componentRoute(() => import('@/components/admin/assistant/AssistantAdminContainer')),
     }),
     ...(['providers', 'settings', 'usage'] as const).map((tab) =>
         createRoute({
             getParentRoute: () => panelRoute,
             path: `assistant/${tab}`,
+            beforeLoad: requireFeature('ai-assistant'),
             component: componentRoute(() => import('@/components/admin/assistant/AssistantAdminContainer')),
         })
     ),

@@ -16,6 +16,7 @@ import NodeGatewaySettings from '@/components/admin/nodes/NodeGatewaySettings';
 import NodeMinecraftEntrance from '@/components/admin/nodes/NodeMinecraftEntrance';
 import NodePlayitSettings from '@/components/admin/nodes/NodePlayitSettings';
 import NodeShopSettings from '@/components/admin/nodes/NodeShopSettings';
+import { useFeature } from '@/features';
 
 interface Values extends NodeFormValues {
     resetSecret: boolean;
@@ -244,14 +245,18 @@ const NodeSettingsForm = () => {
 
 export default function NodeSettingsTab() {
     const { node } = useNodeDetail();
+    // Hosting features switched off in Settings > General > Features hide their cards (their API answers 404).
+    const gatewayOn = useFeature('game-gateway');
+    const entranceOn = useFeature('minecraft-entrance');
+    const tunnelsOn = useFeature('playit-tunnels');
 
     return (
         <>
             <NodeSettingsForm key={node.attributes.id} />
             <NodeShopSettings nodeId={node.attributes.id} />
-            <NodeGatewaySettings nodeId={node.attributes.id} />
-            <NodeMinecraftEntrance nodeId={node.attributes.id} />
-            <NodePlayitSettings nodeId={node.attributes.id} />
+            {gatewayOn && <NodeGatewaySettings nodeId={node.attributes.id} />}
+            {entranceOn && <NodeMinecraftEntrance nodeId={node.attributes.id} />}
+            {tunnelsOn && <NodePlayitSettings nodeId={node.attributes.id} />}
         </>
     );
 }

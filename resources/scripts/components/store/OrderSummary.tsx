@@ -10,6 +10,7 @@ import CouponField, { type CouponControl } from '@/components/store/CouponField'
 import { CapacityNotice } from '@/components/store/StoreNotices';
 import { everyDays, planResources, tokens } from '@/components/store/storeFormat';
 import type { CheckoutError } from '@/components/store/useCheckout';
+import { useFeature } from '@/features';
 import { cn } from '@/lib/cn';
 import { PanelLink } from '@/sdk/navigation';
 
@@ -107,6 +108,8 @@ export default function OrderSummary({
     coupon?: CouponControl;
 }) {
     const now = chargedNow(price);
+    // Coupons an administrator switched off take no code at checkout either.
+    const couponsOn = useFeature('coupons');
 
     return (
         <aside
@@ -125,7 +128,7 @@ export default function OrderSummary({
                     ))}
                 </dl>
             )}
-            {coupon && <CouponField coupon={coupon} />}
+            {coupon && couponsOn && <CouponField coupon={coupon} />}
             <Total price={price} />
             {price.soldOut && <CapacityNotice className='mt-4' />}
             {price.short && !price.soldOut && price.balance !== null && (

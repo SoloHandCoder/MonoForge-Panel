@@ -4,6 +4,7 @@ import { invalidateGeneratedOperations } from '@/api/mutationUtils';
 import { clientGetServerSleepStateOptions, clientWakeServerMutation } from '@/api/generated/@tanstack/react-query.gen';
 import type { ClientServerSleepAttributes } from '@/api/generated';
 import { notifyHttpError } from '@/plugins/notifications';
+import { useFeature } from '@/features';
 
 export type ServerSleepState = ClientServerSleepAttributes;
 
@@ -19,8 +20,12 @@ export const serverSleepQueryOptions = (uuid: string) =>
         select: (resource) => resource.attributes,
     });
 
-export const useServerSleep = (uuid: string): ServerSleepState | null =>
-    useQuery(serverSleepQueryOptions(uuid)).data ?? null;
+/** The sleep state; null (and not asked for) while auto-sleep is switched off. */
+export const useServerSleep = (uuid: string): ServerSleepState | null => {
+    const featureOn = useFeature('auto-sleep');
+
+    return useQuery({ ...serverSleepQueryOptions(uuid), enabled: featureOn }).data ?? null;
+};
 
 export const wakeServerInput = (uuid: string) => ({ path: { server_uuid: uuid } });
 

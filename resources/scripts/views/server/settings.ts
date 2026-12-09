@@ -7,6 +7,7 @@ import { usePermissions } from '@/plugins/usePermissions';
 import { implementViews } from '../registry';
 import { attempt } from './attempt';
 import { useLoadedServer } from './loadedServer';
+import { useFeature } from '@/features';
 
 export type ServerSettingsPageModel = Readonly<Record<never, never>>;
 
@@ -139,7 +140,9 @@ function useAutoSleepModel(): ServerAutoSleepModel {
         (enabled: boolean) => attempt(() => mutateAsync(updateAutoSleepInput(identifier, enabled))),
         [mutateAsync, identifier]
     );
-    const sleep = subscription?.status === 'active' ? subscription.sleep : null;
+    // Auto-sleep switched off by an administrator: the block renders nothing (as for a plan without it).
+    const featureOn = useFeature('auto-sleep');
+    const sleep = subscription?.status === 'active' && featureOn ? subscription.sleep : null;
 
     return useMemo(
         () => ({

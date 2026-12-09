@@ -17,6 +17,7 @@ import { navItemDestination, useNavigation, type NavArea, type NavigationModel, 
 import { implementViews } from './registry';
 import { runState, serverConflict, type ServerConflict, type ServerRunState } from './server/state';
 import { useTheme, type ThemeScheme, type ThemeSchemePreference } from './theme';
+import { useFeature } from '@/features';
 
 export interface LayoutBrand {
     /** The panel's name. */
@@ -288,8 +289,11 @@ function useAppLayoutModel(): AppLayoutModel {
     const { mutate, isPending } = useLogout();
     const area = useAppArea();
     const serverCount = useAccountServers({ page: 1 }).data?.meta.pagination.total ?? null;
+    // The store's link: only while the store feature is on (its catalog answers 404 otherwise) and open.
+    const shopOn = useFeature('shop');
     const storeEnabled =
-        useQuery({ ...storeCatalogQueryOptions(), select: (catalog) => catalog.enabled }).data ?? false;
+        useQuery({ ...storeCatalogQueryOptions(), select: (catalog) => catalog.enabled, enabled: shopOn }).data ??
+        false;
     const { notices, dismissNotice } = useAppNotices();
 
     return useMemo(
