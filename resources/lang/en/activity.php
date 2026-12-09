@@ -32,6 +32,7 @@ return [
             'oauth-linked' => 'Linked a :provider account',
             'oauth-unlinked' => 'Unlinked a :provider account',
             'password-set' => 'Set a password',
+            'alert-emails' => 'Turned crash alert emails :state',
         ],
         'api-key' => [
             'create' => 'Created new API key :identifier',
@@ -85,6 +86,11 @@ return [
         ],
         'crash-doctor' => [
             'diagnose' => 'Asked the AI crash doctor to check the server (:kind)',
+        ],
+        'alerts' => [
+            'discord-set' => 'Set the Discord webhook for crash alerts',
+            'discord-removed' => 'Removed the Discord webhook for crash alerts',
+            'discord-test' => 'Sent a test crash alert to Discord',
         ],
         'power' => [
             'start' => 'Started the server',

@@ -10,8 +10,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Contracts\Servers\ReadsServerStates;
 use Pterodactyl\Data\ServerState;
+use Pterodactyl\Models\Alerts\ServerAlertIncident;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\ServerCrash;
+use Pterodactyl\Services\Alerts\ServerAlerts;
 use Pterodactyl\Services\Assistant\AssistantSettings;
 
 /**
@@ -26,7 +28,11 @@ use Pterodactyl\Services\Assistant\AssistantSettings;
  *
  * A suspect is only recorded GRACE_SECONDS later, once Wings has reported the console's power
  * actions as activity, and only when nobody asked for a stop, restart or kill meanwhile. When
- * most servers of a node go down at once the node restarted, so none of them counts.
+ * most servers of a node go down at once the node restarted, so none of them counts as a crash;
+ * with crash alerts on, those still down after the grace went offline unexpectedly.
+ *
+ * It runs while the AI crash doctor or the crash alerts are on. The crash alerts also hear from
+ * it which servers with an open incident run steadily again ("back online").
  */
 class CrashDetector
 {
@@ -49,7 +55,14 @@ class CrashDetector
     public function __construct(
         private readonly ReadsServerStates $states,
         private readonly CrashRecorder $recorder,
+        private readonly ServerAlerts $alerts,
     ) {}
+
+    /** Whether anything uses the detector: the AI crash doctor or the crash alerts. */
+    public static function active(): bool
+    {
+        return AssistantSettings::crashDoctorAvailable() || ServerAlerts::enabled();
+    }
 
     public static function stateKey(Server $server): string
     {
@@ -68,14 +81,15 @@ class CrashDetector
      */
     public function run(): array
     {
-        if (! AssistantSettings::crashDoctorAvailable()) {
+        if (! self::active()) {
             return [];
         }
 
         $crashes = [];
-        $this->servers()->chunkById(self::BATCH, function (Collection $servers) use (&$crashes): void {
+        $open = $this->alerts->openServerIds();
+        $this->servers()->chunkById(self::BATCH, function (Collection $servers) use (&$crashes, $open): void {
             /** @var Collection<int, Server> $servers */
-            $this->compare($servers);
+            $this->compare($servers, $open);
 
             foreach ($servers as $server) {
                 $crash = $this->decide($server);
@@ -105,8 +119,9 @@ class CrashDetector
 
     /**
      * @param  Collection<int, Server>  $servers
+     * @param  array<int, true>  $open  servers with an open crash alert incident
      */
-    private function compare(Collection $servers): void
+    private function compare(Collection $servers, array $open): void
     {
         $now = CarbonImmutable::now();
         $readings = $this->states->read($servers);
@@ -126,6 +141,10 @@ class CrashDetector
             $previous = $this->previous($key);
             Cache::put($key, ['state' => $reading->state, 'uptime' => $reading->uptime, 'at' => $now->getTimestamp()], now()->addMinutes(self::STATE_MINUTES));
 
+            if (isset($open[$server->id]) && $reading->state === 'running' && $reading->uptime >= ServerAlerts::STABLE_SECONDS * 1000) {
+                $this->alerts->up($server);
+            }
+
             $kind = $this->suspect($server, $previous, $reading, $now);
             if ($kind !== null) {
                 $suspects[$server->node_id][] = [$server, $kind, $previous['at'] ?? $now->getTimestamp()];
@@ -134,7 +153,12 @@ class CrashDetector
 
         foreach ($suspects as $nodeId => $nodeSuspects) {
             if ($this->nodeRestarted($servers, $nodeId, count($nodeSuspects))) {
-                continue;
+                if (! ServerAlerts::enabled()) {
+                    continue;
+                }
+
+                // Not a crash, but downtime the owners hear about if it lasts past the grace.
+                $nodeSuspects = array_map(fn (array $suspect): array => [$suspect[0], ServerAlertIncident::KIND_OFFLINE, $suspect[2]], $nodeSuspects);
             }
 
             foreach ($nodeSuspects as [$server, $kind, $since]) {
@@ -205,6 +229,16 @@ class CrashDetector
 
         // A little before the last reading: the stop may have been sent just before it.
         if ($this->recorder->stopRequestedSince($server, CarbonImmutable::createFromTimestamp($suspect['since'])->subSeconds(30))) {
+            return null;
+        }
+
+        if ($suspect['kind'] === ServerAlertIncident::KIND_OFFLINE) {
+            // The node restarted: an alert only for a server that has not come back by now.
+            $state = $this->previous(self::stateKey($server))['state'] ?? null;
+            if (in_array($state, self::DOWN, true)) {
+                $this->alerts->down($server, ServerAlertIncident::KIND_OFFLINE);
+            }
+
             return null;
         }
 

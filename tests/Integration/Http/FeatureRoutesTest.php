@@ -73,6 +73,13 @@ function guardedRoutes(): array
             "GET {$server}/schedules/presets",
             "POST {$server}/schedules/presets",
         ],
+        'crash-alerts' => [
+            "GET {$server}/alerts",
+            "PUT {$server}/alerts",
+            "POST {$server}/alerts/test",
+            'GET api/client/account/alerts',
+            'PUT api/client/account/alerts',
+        ],
         'shop' => [
             'GET api/client/store/catalog',
             'POST api/client/store/quote',

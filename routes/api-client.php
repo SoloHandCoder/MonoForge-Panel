@@ -8,6 +8,7 @@ use Pterodactyl\Http\Controllers\Api\Client;
 use Pterodactyl\Http\Controllers\Api\Client\AccountController;
 use Pterodactyl\Http\Controllers\Api\Client\ActivityLogController;
 use Pterodactyl\Http\Controllers\Api\Client\ActivityLogFilterController;
+use Pterodactyl\Http\Controllers\Api\Client\AlertSettingsController;
 use Pterodactyl\Http\Controllers\Api\Client\ApiKeyController;
 use Pterodactyl\Http\Controllers\Api\Client\Assistant\AssistantController;
 use Pterodactyl\Http\Controllers\Api\Client\Assistant\AssistantPauseController;
@@ -39,6 +40,7 @@ use Pterodactyl\Http\Controllers\Api\Client\Servers\ResourceUtilizationControlle
 use Pterodactyl\Http\Controllers\Api\Client\Servers\ScheduleController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\SchedulePresetController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\ScheduleTaskController;
+use Pterodactyl\Http\Controllers\Api\Client\Servers\ServerAlertsController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\ServerController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\ServerPageController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\SettingsController;
@@ -145,6 +147,9 @@ Route::prefix('/account')->middleware(AccountSubject::class)->group(function ():
     Route::post('/wallet/coupons', [CouponController::class, 'store'])->middleware(['feature:coupons', 'throttle:coupon.redeem'])->name('api:client.account.wallet.coupons.redeem');
     // The referral link and its rewards (phase 7 Task C).
     Route::get('/referrals', [ReferralController::class, 'index'])->middleware('feature:referrals')->name('api:client.account.referrals');
+    // Whether crash and downtime alerts of the user's servers are emailed.
+    Route::get('/alerts', [AlertSettingsController::class, 'show'])->middleware('feature:crash-alerts')->name('api:client.account.alerts');
+    Route::put('/alerts', [AlertSettingsController::class, 'update'])->middleware('feature:crash-alerts')->name('api:client.account.alerts.update');
 
     Route::get('/api-keys', [ApiKeyController::class, 'index']);
     Route::post('/api-keys', [ApiKeyController::class, 'store']);
@@ -220,6 +225,12 @@ Route::group([
     // Pay-as-you-play: whether auto-sleep stopped the server, and waking it.
     Route::get('/sleep', [SleepController::class, 'show'])->middleware('feature:auto-sleep')->name('api:client:server.sleep');
     Route::post('/sleep/wake', [SleepController::class, 'wake'])->middleware(['feature:auto-sleep', 'throttle:6,1'])->name('api:client:server.sleep.wake');
+    // Crash and downtime alerts: the owner's Discord webhook for the server, and a test message.
+    Route::prefix('/alerts')->middleware('feature:crash-alerts')->group(function (): void {
+        Route::get('/', [ServerAlertsController::class, 'show'])->name('api:client:server.alerts');
+        Route::put('/', [ServerAlertsController::class, 'update'])->middleware('throttle:10,1')->name('api:client:server.alerts.update');
+        Route::post('/test', [ServerAlertsController::class, 'test'])->middleware('throttle:5,1')->name('api:client:server.alerts.test');
+    });
 
     Route::group(['prefix' => '/databases'], function (): void {
         Route::get('/', [DatabaseController::class, 'index']);
