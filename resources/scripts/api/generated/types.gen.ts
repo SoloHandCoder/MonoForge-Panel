@@ -1586,6 +1586,149 @@ export type ClientFriendListResource = {
     attributes: ClientFriendListAttributes;
 };
 
+export type ClientMinecraftPlayerChangeAttributes = {
+    /**
+     * The player list: whitelist, ops, bans or ip-bans.
+     */
+    list: 'whitelist' | 'ops' | 'bans' | 'ip-bans';
+    /**
+     * command: sent to the running server, which applies it at once and saves the list a moment later. file: the stopped server's list file was edited.
+     */
+    method: 'command' | 'file';
+    /**
+     * The player as the account is spelled, or null for an IP address.
+     */
+    name: string | null;
+    /**
+     * The player UUID, when the panel knows it.
+     */
+    uuid: string | null;
+};
+
+export type ClientMinecraftPlayerChangeResource = {
+    object: string;
+    attributes: ClientMinecraftPlayerChangeAttributes;
+};
+
+export type ClientMinecraftPlayersAttributes = {
+    /**
+     * The power state Wings reports: running, starting, stopping or offline.
+     */
+    state: string;
+    /**
+     * Whether changes are sent as console commands (the server runs) rather than file edits.
+     */
+    running: boolean;
+    /**
+     * Whether server.properties has online-mode on (players are looked up at Mojang); false for offline-mode servers.
+     */
+    online_mode: boolean;
+    /**
+     * Whether server.properties has the whitelist switched on.
+     */
+    whitelist_enabled: boolean;
+    online: {
+        /**
+         * Whether the game answered when asked who is online.
+         */
+        available: boolean;
+        /**
+         * The number of players online, or null when the game did not answer.
+         */
+        count: number | null;
+        /**
+         * The most players the server allows, or null.
+         */
+        max: number | null;
+        /**
+         * The names the game shares, which may be fewer than the count.
+         */
+        players: Array<string>;
+    };
+    /**
+     * The whitelisted players, by name.
+     */
+    whitelist: Array<{
+        /**
+         * The player UUID, or null when the file has none.
+         */
+        uuid: string | null;
+        name: string;
+    }>;
+    /**
+     * The operators, by name.
+     */
+    ops: Array<{
+        /**
+         * The player UUID, or null when the file has none.
+         */
+        uuid: string | null;
+        name: string;
+        /**
+         * The operator permission level, 1 to 4.
+         */
+        level: number;
+        bypasses_player_limit: boolean;
+    }>;
+    /**
+     * The banned players, by name.
+     */
+    bans: Array<{
+        /**
+         * The player UUID, or null when the file has none.
+         */
+        uuid: string | null;
+        name: string;
+        /**
+         * When the ban was made, as the server wrote it.
+         */
+        created: string | null;
+        /**
+         * Who made the ban, as the server wrote it.
+         */
+        source: string | null;
+        /**
+         * When the ban ends, or "forever".
+         */
+        expires: string | null;
+        /**
+         * The ban reason.
+         */
+        reason: string | null;
+    }>;
+    /**
+     * The banned IP addresses, or null without the players.manage permission.
+     */
+    ip_bans: Array<{
+        ip: string;
+        /**
+         * When the ban was made, as the server wrote it.
+         */
+        created: string | null;
+        /**
+         * Who made the ban, as the server wrote it.
+         */
+        source: string | null;
+        /**
+         * When the ban ends, or "forever".
+         */
+        expires: string | null;
+        /**
+         * The ban reason.
+         */
+        reason: string | null;
+    }> | null;
+    /**
+     * List files the panel could not read (shown as empty), such as one that is not valid JSON.
+     */
+    problems: Array<string>;
+};
+
+export type ClientMinecraftPlayersResource = {
+    object: string;
+    attributes: ClientMinecraftPlayersAttributes;
+};
+
 export type ClientMinecraftSoftwareAttributes = {
     current: {
         /**
@@ -2126,7 +2269,7 @@ export type ClientServerSubuserAttributes = {
     image: string;
     '2fa_enabled': boolean;
     created_at: string;
-    permissions: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'players.read' | 'players.manage' | string>;
 };
 
 export type ClientServerSubuserListResponse = {
@@ -4655,7 +4798,7 @@ export type AdminCreateGlobalPermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'players.read' | 'players.manage' | string>;
 };
 
 export type AdminUpdateGlobalPermissionTemplateRequest = {
@@ -4666,7 +4809,7 @@ export type AdminUpdateGlobalPermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'players.read' | 'players.manage' | string>;
 };
 
 export type AdminUpdatePanelFeaturesRequest = {
@@ -5701,7 +5844,7 @@ export type ClientCreatePermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'players.read' | 'players.manage' | string>;
 };
 
 export type ClientUpdatePermissionTemplateRequest = {
@@ -5712,7 +5855,7 @@ export type ClientUpdatePermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'players.read' | 'players.manage' | string>;
 };
 
 export type ClientCreateSshKeyRequest = {
@@ -6070,7 +6213,7 @@ export type ClientCreateServerSubuserRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'players.read' | 'players.manage' | string>;
     /**
      * The UUID of a friend of the authenticated user to invite instead of an email.
      */
@@ -6081,7 +6224,7 @@ export type ClientUpdateServerSubuserRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'players.read' | 'players.manage' | string>;
 };
 
 export type ClientCreateServerBackupRequest = {
@@ -6329,6 +6472,32 @@ export type ClientInstallMinecraftVersionRequest = {
      * A version id from the versions list.
      */
     version: string;
+};
+
+export type ClientKickAMinecraftPlayerRequest = {
+    /**
+     * The Minecraft name.
+     */
+    name: string;
+    /**
+     * The message the player sees, one line of up to 100 characters.
+     */
+    reason?: string;
+};
+
+export type ClientAddToAMinecraftPlayerListRequest = {
+    /**
+     * The Minecraft name, 1 to 16 letters, digits and underscores (not for ip-bans).
+     */
+    name?: string;
+    /**
+     * The IP address to ban (ip-bans only).
+     */
+    ip?: string;
+    /**
+     * The ban reason, one line of up to 100 characters (bans and ip-bans only).
+     */
+    reason?: string;
 };
 
 export type ClientRenameServerRequest = {
@@ -14267,6 +14436,20 @@ export type ClientListMinecraftVersionsSnapshotsQueryParameter = boolean;
 export type ClientListMinecraftVersionsServerUuidPathParameter = string;
 
 export type ClientListMinecraftVersionsSoftwarePathParameter = string;
+
+export type ClientGetMinecraftPlayersServerUuidPathParameter = string;
+
+export type ClientKickAMinecraftPlayerServerUuidPathParameter = string;
+
+export type ClientAddToAMinecraftPlayerListServerUuidPathParameter = string;
+
+export type ClientAddToAMinecraftPlayerListListPathParameter = string;
+
+export type ClientRemoveFromAMinecraftPlayerListServerUuidPathParameter = string;
+
+export type ClientRemoveFromAMinecraftPlayerListListPathParameter = string;
+
+export type ClientRemoveFromAMinecraftPlayerListEntryPathParameter = string;
 
 export type ClientRenameServerServerUuidPathParameter = string;
 
@@ -33423,6 +33606,194 @@ export type ClientListMinecraftVersionsResponses = {
 };
 
 export type ClientListMinecraftVersionsResponse = ClientListMinecraftVersionsResponses[keyof ClientListMinecraftVersionsResponses];
+
+export type ClientGetMinecraftPlayersData = {
+    body?: never;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientGetMinecraftPlayersServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/minecraft/players';
+};
+
+export type ClientGetMinecraftPlayersErrors = {
+    /**
+     * The server does not run Minecraft Java.
+     */
+    400: ErrorEnvelope;
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+};
+
+export type ClientGetMinecraftPlayersError = ClientGetMinecraftPlayersErrors[keyof ClientGetMinecraftPlayersErrors];
+
+export type ClientGetMinecraftPlayersResponses = {
+    /**
+     * Players returned.
+     */
+    200: ClientMinecraftPlayersResource;
+};
+
+export type ClientGetMinecraftPlayersResponse = ClientGetMinecraftPlayersResponses[keyof ClientGetMinecraftPlayersResponses];
+
+export type ClientKickAMinecraftPlayerData = {
+    body: ClientKickAMinecraftPlayerRequest;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientKickAMinecraftPlayerServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/minecraft/players/kick';
+};
+
+export type ClientKickAMinecraftPlayerErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * The server is not running.
+     */
+    409: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+
+export type ClientKickAMinecraftPlayerError = ClientKickAMinecraftPlayerErrors[keyof ClientKickAMinecraftPlayerErrors];
+
+export type ClientKickAMinecraftPlayerResponses = {
+    /**
+     * Kick sent.
+     */
+    204: void;
+};
+
+export type ClientKickAMinecraftPlayerResponse = ClientKickAMinecraftPlayerResponses[keyof ClientKickAMinecraftPlayerResponses];
+
+export type ClientAddToAMinecraftPlayerListData = {
+    body?: ClientAddToAMinecraftPlayerListRequest;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientAddToAMinecraftPlayerListServerUuidPathParameter;
+        /**
+         * The player list: whitelist, ops, bans or ip-bans.
+         */
+        list: ClientAddToAMinecraftPlayerListListPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/minecraft/players/{list}';
+};
+
+export type ClientAddToAMinecraftPlayerListErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * The server is starting or stopping.
+     */
+    409: ErrorEnvelope;
+    /**
+     * No account has that name, or it is already on the list.
+     */
+    422: ValidationErrorEnvelope;
+};
+
+export type ClientAddToAMinecraftPlayerListError = ClientAddToAMinecraftPlayerListErrors[keyof ClientAddToAMinecraftPlayerListErrors];
+
+export type ClientAddToAMinecraftPlayerListResponses = {
+    /**
+     * Added.
+     */
+    200: ClientMinecraftPlayerChangeResource;
+};
+
+export type ClientAddToAMinecraftPlayerListResponse = ClientAddToAMinecraftPlayerListResponses[keyof ClientAddToAMinecraftPlayerListResponses];
+
+export type ClientRemoveFromAMinecraftPlayerListData = {
+    body?: never;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientRemoveFromAMinecraftPlayerListServerUuidPathParameter;
+        /**
+         * The player list: whitelist, ops, bans or ip-bans.
+         */
+        list: ClientRemoveFromAMinecraftPlayerListListPathParameter;
+        /**
+         * The Minecraft name, or the IP address for ip-bans.
+         */
+        entry: ClientRemoveFromAMinecraftPlayerListEntryPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/minecraft/players/{list}/{entry}';
+};
+
+export type ClientRemoveFromAMinecraftPlayerListErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * Not on the list.
+     */
+    404: ErrorEnvelope;
+    /**
+     * The server is starting or stopping.
+     */
+    409: ErrorEnvelope;
+};
+
+export type ClientRemoveFromAMinecraftPlayerListError = ClientRemoveFromAMinecraftPlayerListErrors[keyof ClientRemoveFromAMinecraftPlayerListErrors];
+
+export type ClientRemoveFromAMinecraftPlayerListResponses = {
+    /**
+     * Removed.
+     */
+    200: ClientMinecraftPlayerChangeResource;
+};
+
+export type ClientRemoveFromAMinecraftPlayerListResponse = ClientRemoveFromAMinecraftPlayerListResponses[keyof ClientRemoveFromAMinecraftPlayerListResponses];
 
 export type ClientRenameServerData = {
     body: ClientRenameServerRequest;

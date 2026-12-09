@@ -6,7 +6,7 @@ import type { SiteSettings } from "./api/settings/types.js";
  * in the order of app/Services/Features/FeatureRegistry.php, which describes them and how to add
  * one. A test fails when the two lists differ.
  */
-export declare const FEATURE_KEYS: readonly ["sign-up", "discord-login", "google-login", "friends", "permission-templates", "auto-sleep", "plugins", "modpacks", "minecraft-versions", "schedule-presets", "shop", "free-trials", "coupons", "token-packs", "referrals", "support-tickets", "help-center", "status-page", "public-server-pages", "server-discovery", "sitemap", "ai-assistant", "ai-server-assistant", "ai-admin-assistant", "ai-crash-doctor", "ai-web-search", "playit-tunnels", "game-gateway", "minecraft-entrance"];
+export declare const FEATURE_KEYS: readonly ["sign-up", "discord-login", "google-login", "friends", "permission-templates", "auto-sleep", "plugins", "modpacks", "minecraft-versions", "minecraft-players", "schedule-presets", "shop", "free-trials", "coupons", "token-packs", "referrals", "support-tickets", "help-center", "status-page", "public-server-pages", "server-discovery", "sitemap", "ai-assistant", "ai-server-assistant", "ai-admin-assistant", "ai-crash-doctor", "ai-web-search", "playit-tunnels", "game-gateway", "minecraft-entrance"];
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 /** The error code the API answers with (404) for a route of a feature that is off. */
 export declare const FEATURE_DISABLED_CODE = "FeatureDisabledException";
