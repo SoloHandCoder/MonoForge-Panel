@@ -34,6 +34,7 @@ export default function ConsolePage({ model, active, className }: ViewProps<'pag
                     <View name='server.graphs' />
                 </aside>
             </div>
+            <View name='server.usageHistory' active={active} className='mb-4' />
             <Slot name='server.console.after' data={model.server} />
             {model.features.map((name) => (
                 <View key={name} name={name} />

@@ -1246,5 +1246,22 @@
             "file": "views/server/console/Terminal.tsx",
             "export": "default"
         }
+    },
+    "server.usageHistory": {
+        "kind": "block",
+        "context": "server",
+        "slots": [],
+        "fixtures": [
+            "day",
+            "noPlayers",
+            "empty",
+            "loading",
+            "failed",
+            "unavailable"
+        ],
+        "classic": {
+            "file": "views/server/console/UsageHistory.tsx",
+            "export": "default"
+        }
     }
 }

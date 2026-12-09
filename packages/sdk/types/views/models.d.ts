@@ -18,4 +18,5 @@ export type * from "./server/schedules.js";
 export type * from "./server/settings.js";
 export type * from "./server/startup.js";
 export type * from "./server/state.js";
+export type * from "./server/usageHistory.js";
 export type * from "./server/users.js";

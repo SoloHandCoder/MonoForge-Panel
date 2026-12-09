@@ -18,4 +18,5 @@ export type * from './server/schedules';
 export type * from './server/settings';
 export type * from './server/startup';
 export type * from './server/state';
+export type * from './server/usageHistory';
 export type * from './server/users';

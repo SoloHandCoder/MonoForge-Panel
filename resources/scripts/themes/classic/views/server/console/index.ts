@@ -3,6 +3,7 @@ export { default as Terminal } from './Terminal';
 export { default as Power } from './Power';
 export { default as Stats } from './Stats';
 export { default as Graphs } from './Graphs';
+export { default as UsageHistory } from './UsageHistory';
 export { default as EulaPrompt } from './prompts/EulaPrompt';
 export { default as JavaVersionPrompt } from './prompts/JavaVersionPrompt';
 export { default as GslTokenPrompt } from './prompts/GslTokenPrompt';
