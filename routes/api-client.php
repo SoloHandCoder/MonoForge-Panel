@@ -45,6 +45,7 @@ use Pterodactyl\Http\Controllers\Api\Client\Servers\SettingsController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\SleepController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\StartupController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\SubuserController;
+use Pterodactyl\Http\Controllers\Api\Client\Servers\UsageHistoryController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\WebsocketController;
 use Pterodactyl\Http\Controllers\Api\Client\SSHKeyController;
 use Pterodactyl\Http\Controllers\Api\Client\Store\TokenPackController;
@@ -220,6 +221,8 @@ Route::group([
     // Pay-as-you-play: whether auto-sleep stopped the server, and waking it.
     Route::get('/sleep', [SleepController::class, 'show'])->middleware('feature:auto-sleep')->name('api:client:server.sleep');
     Route::post('/sleep/wake', [SleepController::class, 'wake'])->middleware(['feature:auto-sleep', 'throttle:6,1'])->name('api:client:server.sleep.wake');
+    // The usage history graphs on the console page.
+    Route::get('/usage-history', UsageHistoryController::class)->middleware('feature:usage-history')->name('api:client:server.usage-history');
 
     Route::group(['prefix' => '/databases'], function (): void {
         Route::get('/', [DatabaseController::class, 'index']);

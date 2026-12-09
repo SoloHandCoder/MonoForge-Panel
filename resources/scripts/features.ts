@@ -21,6 +21,7 @@ export const FEATURE_KEYS = [
     'modpacks',
     'minecraft-versions',
     'schedule-presets',
+    'usage-history',
     'shop',
     'free-trials',
     'coupons',

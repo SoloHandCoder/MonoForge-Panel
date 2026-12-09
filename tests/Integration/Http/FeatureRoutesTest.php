@@ -73,6 +73,9 @@ function guardedRoutes(): array
             "GET {$server}/schedules/presets",
             "POST {$server}/schedules/presets",
         ],
+        'usage-history' => [
+            "GET {$server}/usage-history",
+        ],
         'shop' => [
             'GET api/client/store/catalog',
             'POST api/client/store/quote',

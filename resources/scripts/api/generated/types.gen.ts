@@ -2139,6 +2139,63 @@ export type ClientServerSubuserResource = {
     attributes: ClientServerSubuserAttributes;
 };
 
+export type ClientServerUsageHistoryAttributes = {
+    /**
+     * The range the points cover.
+     */
+    range: '24h' | '7d' | '30d';
+    /**
+     * The seconds each point covers, starting at its `at`.
+     */
+    bucket_seconds: number;
+    /**
+     * The start of the range (ISO 8601).
+     */
+    from: string;
+    /**
+     * The end of the range, now (ISO 8601).
+     */
+    to: string;
+    /**
+     * The points that have samples, oldest first.
+     */
+    points: Array<{
+        /**
+         * The start of the stretch the point covers (ISO 8601).
+         */
+        at: string;
+        /**
+         * Average CPU load in percent of one core.
+         */
+        cpu: number;
+        /**
+         * Average memory use in bytes.
+         */
+        memory_bytes: number;
+        /**
+         * Disk use in bytes at the end of the stretch.
+         */
+        disk_bytes: number;
+        /**
+         * Average bytes received per second while running.
+         */
+        network_rx_bytes_per_second: number;
+        /**
+         * Average bytes sent per second while running.
+         */
+        network_tx_bytes_per_second: number;
+        /**
+         * The most players online, or null when the game cannot be asked.
+         */
+        players: number | null;
+    }>;
+};
+
+export type ClientServerUsageHistoryResource = {
+    object: string;
+    attributes: ClientServerUsageHistoryAttributes;
+};
+
 export type ClientSignedUrlAttributes = {
     url: string;
 };
@@ -13941,6 +13998,13 @@ export type ClientSendPowerActionServerUuidPathParameter = string;
 export type ClientGetServerSleepStateServerUuidPathParameter = string;
 
 export type ClientWakeServerServerUuidPathParameter = string;
+
+/**
+ * The time to cover: `24h` (the default), `7d` or `30d`.
+ */
+export type ClientGetServerUsageHistoryRangeQueryParameter = '24h' | '7d' | '30d';
+
+export type ClientGetServerUsageHistoryServerUuidPathParameter = string;
 
 /**
  * Comma-separated relationships to include. Supports "password" when the user can view database passwords.
@@ -29691,6 +29755,53 @@ export type ClientWakeServerResponses = {
 };
 
 export type ClientWakeServerResponse = ClientWakeServerResponses[keyof ClientWakeServerResponses];
+
+export type ClientGetServerUsageHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientGetServerUsageHistoryServerUuidPathParameter;
+    };
+    query?: {
+        /**
+         * The time to cover: `24h` (the default), `7d` or `30d`.
+         */
+        range?: ClientGetServerUsageHistoryRangeQueryParameter;
+    };
+    url: '/api/client/servers/{server_uuid}/usage-history';
+};
+
+export type ClientGetServerUsageHistoryErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+
+export type ClientGetServerUsageHistoryError = ClientGetServerUsageHistoryErrors[keyof ClientGetServerUsageHistoryErrors];
+
+export type ClientGetServerUsageHistoryResponses = {
+    /**
+     * Usage history returned.
+     */
+    200: ClientServerUsageHistoryResource;
+};
+
+export type ClientGetServerUsageHistoryResponse = ClientGetServerUsageHistoryResponses[keyof ClientGetServerUsageHistoryResponses];
 
 export type ClientListServerDatabasesData = {
     body?: never;
