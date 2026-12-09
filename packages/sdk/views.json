@@ -707,6 +707,22 @@
             "export": "default"
         }
     },
+    "server.alerts": {
+        "kind": "block",
+        "context": "server",
+        "slots": [],
+        "fixtures": [
+            "default",
+            "noWebhook",
+            "emailOff",
+            "loading",
+            "denied"
+        ],
+        "classic": {
+            "file": "views/server/settings/ServerAlerts.tsx",
+            "export": "default"
+        }
+    },
     "server.allocations": {
         "kind": "block",
         "context": "server",

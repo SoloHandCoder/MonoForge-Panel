@@ -1557,6 +1557,7 @@ the view's layers; a page's **engine slots** are rendered around it by the engin
 | `dashboard.serverCard.identity` | app | `ServerCardModel` | `model: ServerCardModel`, `server: Server` | `dashboard.serverRow.name.after` |  |
 | `dashboard.serverCard.metrics` | app | `ServerCardModel` | `model: ServerCardModel`, `server: Server` |  |  |
 | `dashboard.serverList` | app | `ServerListModel` |  | `dashboard.before` `dashboard.after` `dashboard.serverRow.before` `dashboard.serverRow.metrics.after` `dashboard.serverRow.after` | servers, empty, loading |
+| `server.alerts` | server | `ServerAlertsModel` |  |  | default, noWebhook, emailOff, loading, denied |
 | `server.allocations` | server | `ServerAllocationsModel` |  |  | allocations, playit, entrance, full, unmanaged, readOnly, empty, loading |
 | `server.autoSleep` | server | `ServerAutoSleepModel` |  |  | default, off, sleeping, unsupported, denied |
 | `server.backups` | server | `BackupListModel` |  |  | backups, empty, full, noLimit, paged, pastEnd, readOnly |

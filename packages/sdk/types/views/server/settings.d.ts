@@ -50,6 +50,25 @@ export interface ServerAutoSleepModel {
     /** Resolves whether the switch was saved; a failure has already been reported. */
     readonly setEnabled: (enabled: boolean) => Promise<boolean>;
 }
+export interface ServerAlertsModel {
+    /** The viewer owns the server and crash alerts are on; the block renders nothing otherwise. */
+    readonly allowed: boolean;
+    /** The settings have not loaded yet. */
+    readonly loading: boolean;
+    /** Alerts are also emailed (the owner's choice for all their servers). */
+    readonly email: boolean;
+    readonly webhookSet: boolean;
+    /** What identifies the saved webhook (its host and the end of its ID, never the token). */
+    readonly webhookHint: string | null;
+    readonly saving: boolean;
+    readonly testing: boolean;
+    /** Resolves whether the switch was saved; a failure has already been reported. */
+    readonly setEmail: (email: boolean) => Promise<boolean>;
+    /** Saves the webhook URL, or removes it with null; resolves whether it was saved. */
+    readonly saveWebhook: (url: string | null) => Promise<boolean>;
+    /** Posts a test alert to the URL given, or to the saved webhook with null. */
+    readonly testWebhook: (url: string | null) => Promise<boolean>;
+}
 declare module '../registry' {
     interface ViewModels {
         'page.server.settings': ServerSettingsPageModel;
@@ -58,5 +77,6 @@ declare module '../registry' {
         'server.rename': ServerRenameModel;
         'server.reinstall': ServerReinstallModel;
         'server.autoSleep': ServerAutoSleepModel;
+        'server.alerts': ServerAlertsModel;
     }
 }
