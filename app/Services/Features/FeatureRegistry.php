@@ -291,6 +291,14 @@ final class FeatureRegistry
                 setting: 'monoforge:status:enabled',
             ),
             new FeatureDefinition(
+                key: 'maintenance-notices',
+                label: 'Maintenance notices',
+                description: 'Planned maintenance windows: a countdown banner for affected players, the status page and in-game warnings.',
+                group: FeatureGroup::Community,
+                default: true,
+                setting: $own('maintenance-notices'),
+            ),
+            new FeatureDefinition(
                 key: 'public-server-pages',
                 label: 'Public server pages',
                 description: 'Shareable server pages at /s/<name> with votes and a wake button.',

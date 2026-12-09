@@ -8,11 +8,15 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Pterodactyl\Models\Announcement;
 use Pterodactyl\Models\UserNotice;
+use Pterodactyl\Services\Maintenance\MaintenanceNotices;
 
 /**
- * The notices the panel shows above its pages: the active announcements, and the user's unread notices.
+ * The notices the panel shows above its pages: the active announcements, the user's unread
+ * notices, and the planned maintenance that affects the user.
  *
- * @extends ClientResource<array{announcements: Collection<int, Announcement>, notices: Collection<int, UserNotice>}>
+ * @phpstan-import-type MaintenanceBanner from MaintenanceNotices
+ *
+ * @extends ClientResource<array{announcements: Collection<int, Announcement>, notices: Collection<int, UserNotice>, maintenance: list<MaintenanceBanner>}>
  */
 class NoticeFeedResource extends ClientResource
 {
@@ -46,6 +50,7 @@ class NoticeFeedResource extends ClientResource
                 'kind' => $notice->kind,
                 'created_at' => $this->formatTimestamp($notice->created_at),
             ])->values()->all(),
+            'maintenance' => $this->resource['maintenance'],
         ];
     }
 }

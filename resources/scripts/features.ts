@@ -33,6 +33,7 @@ export const FEATURE_KEYS = [
     'support-tickets',
     'help-center',
     'status-page',
+    'maintenance-notices',
     'public-server-pages',
     'server-discovery',
     'sitemap',

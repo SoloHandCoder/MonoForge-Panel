@@ -10,20 +10,24 @@ use Pterodactyl\Enum\NoticeLevel;
 use Pterodactyl\Models\Announcement;
 use Pterodactyl\Models\Status\StatusCheck;
 use Pterodactyl\Models\Status\StatusDay;
+use Pterodactyl\Services\Maintenance\MaintenanceNotices;
 use Pterodactyl\Support\LockedCache;
 
 /**
  * What the public status page shows, built from the recorded checks and cached for 30
  * seconds so viewers never reach Wings. Nodes appear by display name only: no ID, FQDN,
- * address or panel name of a node is in it.
+ * address or panel name of a node is in it. Planned maintenance is listed, and while a window
+ * is in progress the panel or the nodes it takes down show `maintenance` instead of an outage.
+ *
+ * @phpstan-import-type StatusMaintenance from MaintenanceNotices
  *
  * @phpstan-type StatusDayRow array{date: string, uptime: float|null, response_ms: int|null}
- * @phpstan-type StatusComponent array{name: string, status: 'operational'|'outage'|'unknown', uptime: float|null, days: list<StatusDayRow>}
+ * @phpstan-type StatusComponent array{name: string, status: 'operational'|'outage'|'maintenance'|'unknown', uptime: float|null, days: list<StatusDayRow>}
  * @phpstan-type StatusIncident array{id: int, title: string, body: string, level: string, started_at: string|null}
- * @phpstan-type StatusPanel array{name: string, status: 'operational'|'outage'|'unknown', uptime: float|null, days: list<StatusDayRow>, response_ms: int|null}
- * @phpstan-type StatusPayload array{state: 'operational'|'partial_outage'|'major_outage', checked_at: string|null, panel: StatusPanel, nodes: list<StatusComponent>, incidents: list<StatusIncident>}
+ * @phpstan-type StatusPanel array{name: string, status: 'operational'|'outage'|'maintenance'|'unknown', uptime: float|null, days: list<StatusDayRow>, response_ms: int|null}
+ * @phpstan-type StatusPayload array{state: 'operational'|'partial_outage'|'major_outage', checked_at: string|null, panel: StatusPanel, nodes: list<StatusComponent>, incidents: list<StatusIncident>, maintenance: list<StatusMaintenance>}
  */
-final class PublicStatusService
+final readonly class PublicStatusService
 {
     public const string CACHE_KEY = 'status:public';
 
@@ -34,6 +38,8 @@ final class PublicStatusService
 
     /** With no check this recent the checks have stopped, and a target's state is unknown. */
     public const int STALE_MINUTES = 5;
+
+    public function __construct(private MaintenanceNotices $maintenance) {}
 
     /** @return StatusPayload */
     public function payload(): array
@@ -71,17 +77,24 @@ final class PublicStatusService
             $days[$row->target][$row->date->toDateString()] = $row;
         }
 
+        $underway = $this->maintenance->inProgress();
         $panelCheck = $latest[StatusCheck::PANEL] ?? null;
         $panel = [
-            ...$this->component('Panel', $panelCheck, $days[StatusCheck::PANEL] ?? [], $first),
+            ...$this->component('Panel', $panelCheck, $days[StatusCheck::PANEL] ?? [], $first, $underway['panel']),
             'response_ms' => $panelCheck?->response_ms,
         ];
 
-        $components = array_map(function (array $row) use ($latest, $days, $first): array {
+        $components = array_map(function (array $row) use ($latest, $days, $first, $underway): array {
             $target = StatusCheck::nodeTarget($row['node']->id);
+            $inMaintenance = $underway['panel'] || isset($underway['nodes'][$row['node']->id]);
 
-            return $this->component($row['name'], $latest[$target] ?? null, $days[$target] ?? [], $first);
+            return $this->component($row['name'], $latest[$target] ?? null, $days[$target] ?? [], $first, $inMaintenance);
         }, $nodes);
+
+        $nodeNames = [];
+        foreach ($nodes as $row) {
+            $nodeNames[$row['node']->id] = $row['name'];
+        }
 
         return [
             'state' => $this->state($panel['status'], array_column($components, 'status')),
@@ -89,6 +102,7 @@ final class PublicStatusService
             'panel' => $panel,
             'nodes' => $components,
             'incidents' => $this->incidents(),
+            'maintenance' => $this->maintenance->forStatusPage($nodeNames),
         ];
     }
 
@@ -96,7 +110,7 @@ final class PublicStatusService
      * @param  array<string, StatusDay>  $days  by date
      * @return StatusComponent
      */
-    private function component(string $name, ?StatusCheck $latest, array $days, CarbonImmutable $first): array
+    private function component(string $name, ?StatusCheck $latest, array $days, CarbonImmutable $first, bool $inMaintenance = false): array
     {
         $bars = [];
         for ($i = 0; $i < self::DAYS; $i++) {
@@ -115,6 +129,7 @@ final class PublicStatusService
         return [
             'name' => $name,
             'status' => match (true) {
+                $inMaintenance => 'maintenance',
                 ! $latest instanceof StatusCheck => 'unknown',
                 $latest->ok => 'operational',
                 default => 'outage',
@@ -131,14 +146,14 @@ final class PublicStatusService
 
     /**
      * The panel down is a major outage, and so is every node down; one node down is partial.
-     * A target whose checks stopped is left out.
+     * A target whose checks stopped, or that is down for planned maintenance, is left out.
      *
      * @param  list<string>  $nodes
      * @return 'operational'|'partial_outage'|'major_outage'
      */
     private function state(string $panel, array $nodes): string
     {
-        $known = array_values(array_filter($nodes, fn (string $status): bool => $status !== 'unknown'));
+        $known = array_values(array_filter($nodes, fn (string $status): bool => $status !== 'unknown' && $status !== 'maintenance'));
         $down = count(array_filter($known, fn (string $status): bool => $status === 'outage'));
 
         return match (true) {

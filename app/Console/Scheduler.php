@@ -15,6 +15,7 @@ use Pterodactyl\Console\Commands\Billing\PruneAntiAbuseHashesCommand;
 use Pterodactyl\Console\Commands\Billing\PruneTebexPayloadsCommand;
 use Pterodactyl\Console\Commands\Maintenance\CleanServiceBackupFilesCommand;
 use Pterodactyl\Console\Commands\Maintenance\PruneOrphanedBackupsCommand;
+use Pterodactyl\Console\Commands\Maintenance\WarnMaintenanceCommand;
 use Pterodactyl\Console\Commands\MonoForge\RefreshServerDiscoveryCommand;
 use Pterodactyl\Console\Commands\MonoForge\RobotsCommand;
 use Pterodactyl\Console\Commands\MonoForge\UpdateCommand;
@@ -39,6 +40,7 @@ use Pterodactyl\Models\Status\StatusCheck;
 use Pterodactyl\Models\Status\StatusDay;
 use Pterodactyl\Services\Assistant\CrashDoctor\CrashDetector;
 use Pterodactyl\Services\Features\Features;
+use Pterodactyl\Services\Maintenance\MaintenanceWarnings;
 use Ramsey\Uuid\Uuid;
 
 final class Scheduler
@@ -90,6 +92,11 @@ final class Scheduler
         // a minute, and the checks and their daily sums dropped after 90 days.
         $schedule->command(CheckStatusCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(Features::check('status-page'));
         $schedule->command(PruneCommand::class, ['--model' => [StatusCheck::class, StatusDay::class]])->daily()->withoutOverlapping()->onOneServer();
+
+        // Planned maintenance: the in-game warnings 30, 10 and 1 minutes before a window starts. The
+        // command only starts while a window with warnings is that close (one indexed query here);
+        // it claims each warning once and a queued job sends it to the running servers.
+        $schedule->command(WarnMaintenanceCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(Features::check('maintenance-notices'))->when(MaintenanceWarnings::pending(...));
 
         // Public server page votes only matter while they block the next one (24 hours).
         $schedule->command(PruneCommand::class, ['--model' => [ServerPageVote::class, ServerPageSlugHold::class]])->daily()->withoutOverlapping()->onOneServer();
