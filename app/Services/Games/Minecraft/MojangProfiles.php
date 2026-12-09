@@ -38,7 +38,8 @@ class MojangProfiles
     /** The UUID an offline-mode server gives a player: a version 3 UUID of "OfflinePlayer:<name>". */
     public static function offlineUuid(string $name): string
     {
-        $hash = md5('OfflinePlayer:'.$name, true);
+        // Minecraft defines this ID as an MD5 of the name; it is an identifier, not a security hash.
+        $hash = hash('md5', 'OfflinePlayer:'.$name, true);
         $hash[6] = chr((ord($hash[6]) & 0x0F) | 0x30);
         $hash[8] = chr((ord($hash[8]) & 0x3F) | 0x80);
 

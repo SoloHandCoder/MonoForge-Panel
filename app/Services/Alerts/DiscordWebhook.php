@@ -74,9 +74,7 @@ class DiscordWebhook
      */
     public function send(string $url, array $payload): void
     {
-        if (! self::valid($url)) {
-            throw new DiscordWebhookException('The Discord webhook URL is not valid any more. Set it again.', rejected: true);
-        }
+        throw_unless(self::valid($url), DiscordWebhookException::invalidUrl());
 
         $ips = $this->urls->resolve($url);
         throw_if($ips === null, DiscordWebhookException::class, 'Discord could not be reached safely, so the message was not sent.');

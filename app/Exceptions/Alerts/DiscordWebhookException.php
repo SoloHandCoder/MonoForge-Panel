@@ -12,12 +12,18 @@ use RuntimeException;
  */
 final class DiscordWebhookException extends RuntimeException
 {
+    public function __construct(string $message, public readonly bool $rejected = false)
+    {
+        parent::__construct($message);
+    }
+
     /**
      * @param  bool  $rejected  Discord answered and refused it (a deleted webhook, a bad token), so
      *                          retrying will not help; otherwise Discord could not be reached
      */
-    public function __construct(string $message, public readonly bool $rejected = false)
+    /** A saved webhook URL that is no longer accepted: the owner has to set it again. */
+    public static function invalidUrl(): self
     {
-        parent::__construct($message);
+        return new self('The Discord webhook URL is not valid any more. Set it again.', rejected: true);
     }
 }
