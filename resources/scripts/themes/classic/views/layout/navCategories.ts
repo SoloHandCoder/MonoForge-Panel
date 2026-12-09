@@ -100,6 +100,8 @@ export const SERVER_NAV: NavCategoryScheme = {
         versions: 'configuration',
         world: 'configuration',
         users: 'access',
+        // Who may play (whitelist, operators, bans) sits beside who may manage the server.
+        players: 'access',
         // The root admin's "Open Admin Area" link.
         admin: 'admin',
     },
