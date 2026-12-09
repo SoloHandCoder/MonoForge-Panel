@@ -53,6 +53,9 @@ return [
         'coupon' => [
             'redeem' => 'Redeemed the coupon :code for :tokens tokens',
         ],
+        'gift' => [
+            'send' => 'Sent :username a gift of :tokens tokens',
+        ],
         'friend' => [
             'request' => 'Sent a friend request to :identifier',
             'accept' => 'Became friends with :username',
@@ -415,6 +418,9 @@ return [
             ],
             'referrals' => [
                 'update' => 'Updated the referral settings (on: :enabled, reward :reward tokens, cap :cap a month, hold :hold days)',
+            ],
+            'gifts' => [
+                'update' => 'Updated the gift settings (at most :max tokens a gift, :daily tokens and :gifts gifts a day, accounts :age days old)',
             ],
         ],
         'referral' => [

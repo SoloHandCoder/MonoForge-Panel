@@ -21,7 +21,9 @@ use Pterodactyl\Enum\FeatureGroup;
  * ADDING A FEATURE (the whole recipe):
  *
  *  1. Add one entry to definitions() below: a kebab-case key, a label, a one-line description,
- *     its group and its default (new features default to on). Leave `setting` to the default
+ *     its group and its default (new features default to on; one the owner must set up first,
+ *     such as one that moves tokens, may start off and is listed in FeatureSettingsTest's
+ *     defaults test). Leave `setting` to the default
  *     "monoforge:features:<key>" unless the feature already has an on/off setting, which it
  *     then reuses so there is exactly one switch. Add `requires` if it needs another feature
  *     and `offWarning` if switching it off affects live data (the admin confirms that text).
@@ -262,6 +264,15 @@ final class FeatureRegistry
                 default: false,
                 setting: 'monoforge:referrals:enabled',
                 offWarning: 'Referral links stop counting new sign-ups. Rewards that are waiting are paid once referrals are back on.',
+            ),
+            new FeatureDefinition(
+                key: 'token-gifts',
+                label: 'Gift tokens',
+                description: 'Players send tokens from their wallet to a friend or another player, within the limits under Shop > Gifts.',
+                group: FeatureGroup::Shop,
+                default: false,
+                setting: $own('token-gifts'),
+                offWarning: 'Players can no longer send gifts. Gifts already sent stay in both wallets and in the gift log.',
             ),
 
             // Community

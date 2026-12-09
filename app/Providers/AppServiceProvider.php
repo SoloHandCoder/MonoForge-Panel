@@ -308,6 +308,13 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by('coupon-redeem:'.($user instanceof User ? $user->id : (string) $request->ip()));
         });
 
+        // Sending gift tokens: 10 a minute per user, so nobody can probe many usernames.
+        RateLimiter::for('gift.send', function (Request $request): Limit {
+            $user = $request->user();
+
+            return Limit::perMinute(10)->by('gift-send:'.($user instanceof User ? $user->id : (string) $request->ip()));
+        });
+
         RateLimiter::for('store.purchase', function (Request $request): Limit {
             $user = $request->user();
 
