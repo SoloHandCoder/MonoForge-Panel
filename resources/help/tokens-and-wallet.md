@@ -2,7 +2,7 @@
 title: Tokens and the Wallet
 category: Tokens and billing
 order: 30
-summary: How tokens work, buying token packs through Tebex, what the return screen tells you, and redeeming coupons.
+summary: How tokens work, buying token packs through Tebex, what the return screen tells you, redeeming coupons and sending gifts.
 ---
 # Tokens and the Wallet
 
@@ -42,6 +42,15 @@ When you come back from Tebex, the wallet tells you where your payment stands:
 
 - A **free-tokens coupon** goes in **Redeem a coupon** on the Wallet page and adds its tokens straight away.
 - A **discount coupon** goes in at the store checkout instead. See [Buying a server](/help/buying-a-server).
+
+## Gifts
+
+When the panel offers gifts, **Send a gift** on the Wallet page sends tokens from your wallet to another player:
+
+1. Type their username (your friends are suggested), the tokens and, if you like, a short message.
+2. Choose **Send gift** and confirm. The player gets a notice with your message, and the gift shows in both histories.
+
+Gifts have limits: how many tokens one gift may be, and how many tokens and gifts you can send (and a player can receive) in any 24 hours. A new account can send gifts after a few days. **Gifts are final**: they cannot be undone, taken back or refunded.
 
 ## Refunds
 

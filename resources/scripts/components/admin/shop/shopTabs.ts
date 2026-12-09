@@ -20,6 +20,7 @@ export const shopTabs = [
     { key: 'tunnels', label: 'Tunnels', path: '/panel/shop/tunnels', feature: 'playit-tunnels' },
     { key: 'coupons', label: 'Coupons', path: '/panel/shop/coupons', feature: 'coupons' },
     { key: 'referrals', label: 'Referrals', path: '/panel/shop/referrals', feature: 'referrals' },
+    { key: 'gifts', label: 'Gifts', path: '/panel/shop/gifts', feature: 'token-gifts' },
 ] as const satisfies readonly { key: string; label: string; path: string; feature: FeatureKey | undefined }[];
 
 export type ShopTab = (typeof shopTabs)[number]['key'];

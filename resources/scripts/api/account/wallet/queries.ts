@@ -15,7 +15,8 @@ export type TokenTransactionType =
     | 'admin_adjust'
     | 'correction'
     | 'coupon'
-    | 'referral';
+    | 'referral'
+    | 'gift';
 
 /** One row of a user's token ledger. */
 export type TokenTransaction = ClientTokenTransactionAttributes;
@@ -36,6 +37,7 @@ export const tokenTransactionLabels = {
     correction: 'Correction',
     coupon: 'Coupon',
     referral: 'Referral',
+    gift: 'Gift',
 } satisfies Record<TokenTransactionType, string>;
 
 /** Whole tokens with thousands separators, e.g. "1,500". */
