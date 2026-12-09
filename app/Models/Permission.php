@@ -162,6 +162,15 @@ class Permission extends Model
                 'manage' => 'Switch the Minecraft software and version — replaces the server jar (code that runs on the server) and, for Forge and NeoForge, reinstalls the server. The world is kept. Seeing the versions needs the file read permission.',
             ],
         ],
+
+        // The Worlds page: download a world as a .zip, or upload one to replace or add a world.
+        'world' => [
+            'description' => 'Download and upload Minecraft and Terraria worlds as .zip files.',
+            'keys' => [
+                'download' => 'Download a world as a .zip file. This gives a full copy of the world.',
+                'upload' => 'Upload a world .zip to replace a world or add one. Stops the server while the world is swapped in; the old world is backed up first when the user may create backups, or kept as a copy unless they confirm deleting it.',
+            ],
+        ],
     ];
 
     /**

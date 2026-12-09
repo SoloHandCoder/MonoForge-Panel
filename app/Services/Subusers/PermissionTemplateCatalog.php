@@ -76,6 +76,8 @@ final readonly class PermissionTemplateCatalog
                 Permissions::BackupCreate->value,
                 Permissions::BackupDownload->value,
                 Permissions::BackupRestore->value,
+                Permissions::WorldDownload->value,
+                Permissions::WorldUpload->value,
             ],
             // Only Co-owner may install plugins: plugins.manage adds code and overwrites files.
             'co-owner' => array_values(array_filter($keys, fn (string $key): bool => ! $this->reservedForOwner($key))),

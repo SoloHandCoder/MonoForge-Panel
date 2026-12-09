@@ -147,12 +147,15 @@ final readonly class FilesClient
 
     /**
      * @param  array<mixed>  $files
+     * @param  array{format?: string, name?: string}  $options  wings-rs only: the archive format (such as "zip")
+     *                                                          and its name, relative to the root; Pterodactyl Wings
+     *                                                          ignores both and names a .tar.gz itself
      * @return DaemonFileObject
      */
-    public function compressFiles(?string $root, array $files): array
+    public function compressFiles(?string $root, array $files, array $options = []): array
     {
         $response = $this->connection->request('POST', "/api/servers/{$this->uuid}/files/compress", [
-            'json' => ['root' => $root ?? '/', 'files' => $files],
+            'json' => ['root' => $root ?? '/', 'files' => $files, ...$options],
             'timeout' => self::ARCHIVE_TIMEOUT,
         ]);
         $data = $this->connection->decode($response, $this->fileRules('data'));

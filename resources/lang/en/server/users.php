@@ -35,5 +35,7 @@ return [
         'share_manage' => 'Allows a user to publish, edit and unpublish the public page of this server.',
         'plugins_manage' => 'Install plugins, mods and modpacks — can add code and overwrite files on this server.',
         'versions_manage' => 'Switch the Minecraft software and version — replaces the server jar and can reinstall the server.',
+        'world_download' => 'Download a world as a .zip file — a full copy of the world.',
+        'world_upload' => 'Upload a world .zip to replace or add a world — stops the server while the world is swapped in.',
     ],
 ];

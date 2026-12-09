@@ -73,6 +73,13 @@ function guardedRoutes(): array
             "GET {$server}/schedules/presets",
             "POST {$server}/schedules/presets",
         ],
+        'world-transfer' => [
+            "GET {$server}/worlds",
+            "POST {$server}/worlds/download",
+            "POST {$server}/worlds/upload",
+            "POST {$server}/worlds/import",
+            "GET {$server}/worlds/transfers/{transfer}",
+        ],
         'shop' => [
             'GET api/client/store/catalog',
             'POST api/client/store/quote',

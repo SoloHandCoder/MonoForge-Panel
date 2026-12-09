@@ -1935,7 +1935,7 @@ export type ClientServerSubuserAttributes = {
     image: string;
     '2fa_enabled': boolean;
     created_at: string;
-    permissions: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'world.download' | 'world.upload' | string>;
 };
 export type ClientServerSubuserListResponse = {
     object: string;
@@ -2095,6 +2095,101 @@ export type ClientUserAttributes = {
 export type ClientUserResource = {
     object: string;
     attributes: ClientUserAttributes;
+};
+export type ClientWorldListAttributes = {
+    /**
+     * minecraft or terraria.
+     */
+    game: 'minecraft' | 'terraria';
+    /**
+     * Where the worlds are, relative to the server root: empty for Minecraft, the worlds folder for Terraria.
+     */
+    directory: string;
+    /**
+     * The world the server loads, or null when the panel cannot tell.
+     */
+    current: string | null;
+    worlds: Array<{
+        /**
+         * The world: its folder (Minecraft) or its .wld file without the extension (Terraria).
+         */
+        name: string;
+        current: boolean;
+        /**
+         * The folders or files that make up the world, such as world, world_nether and world_the_end.
+         */
+        files: Array<string>;
+        /**
+         * When the world folder or file last changed.
+         */
+        modified: string | null;
+        /**
+         * The size of a Terraria world file in bytes; null for folders.
+         */
+        size: number | null;
+    }>;
+    /**
+     * The largest .zip this server takes, in bytes.
+     */
+    max_upload_size: number;
+    /**
+     * Whether an upload backs the server up first: the user may create backups and a backup slot is free.
+     */
+    can_back_up: boolean;
+    /**
+     * The transfer running on the server now, or null.
+     */
+    transfer: {
+        id: string;
+        type: string;
+        status: string;
+        /**
+         * What it is doing: compress, check, backup, stop, swap or done.
+         */
+        step: string | null;
+        message: string | null;
+        world: string;
+        file_name: string | null;
+        backup: string | null;
+        download_url: string | null;
+    } | null;
+};
+export type ClientWorldListResource = {
+    object: string;
+    attributes: ClientWorldListAttributes;
+};
+export type ClientWorldTransferAttributes = {
+    id: string;
+    type: string;
+    status: string;
+    step: string | null;
+    message: string | null;
+    world: string;
+    file_name: string | null;
+    backup: string | null;
+    download_url: string | null;
+};
+export type ClientWorldTransferResource = {
+    object: string;
+    attributes: ClientWorldTransferAttributes;
+};
+export type ClientWorldUploadAttributes = {
+    /**
+     * The upload ID for the import.
+     */
+    id: string;
+    /**
+     * The signed upload URL, with the target folder in it.
+     */
+    url: string;
+    /**
+     * The largest .zip it takes, in bytes.
+     */
+    max_size: number;
+};
+export type ClientWorldUploadResource = {
+    object: string;
+    attributes: ClientWorldUploadAttributes;
 };
 export type ErrorEnvelope = {
     errors: Array<{
@@ -4340,7 +4435,7 @@ export type AdminCreateGlobalPermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'world.download' | 'world.upload' | string>;
 };
 export type AdminUpdateGlobalPermissionTemplateRequest = {
     /**
@@ -4350,7 +4445,7 @@ export type AdminUpdateGlobalPermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'world.download' | 'world.upload' | string>;
 };
 export type AdminUpdatePanelFeaturesRequest = {
     /**
@@ -5344,7 +5439,7 @@ export type ClientCreatePermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'world.download' | 'world.upload' | string>;
 };
 export type ClientUpdatePermissionTemplateRequest = {
     /**
@@ -5354,7 +5449,7 @@ export type ClientUpdatePermissionTemplateRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'world.download' | 'world.upload' | string>;
 };
 export type ClientCreateSshKeyRequest = {
     /**
@@ -5689,7 +5784,7 @@ export type ClientCreateServerSubuserRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'world.download' | 'world.upload' | string>;
     /**
      * The UUID of a friend of the authenticated user to invite instead of an email.
      */
@@ -5699,7 +5794,7 @@ export type ClientUpdateServerSubuserRequest = {
     /**
      * Permissions granted to the user.
      */
-    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | string>;
+    permissions?: Array<'websocket.connect' | 'control.console' | 'control.start' | 'control.stop' | 'control.restart' | 'user.create' | 'user.read' | 'user.update' | 'user.delete' | 'file.create' | 'file.read' | 'file.read-content' | 'file.update' | 'file.delete' | 'file.archive' | 'file.sftp' | 'backup.create' | 'backup.read' | 'backup.delete' | 'backup.download' | 'backup.restore' | 'allocation.read' | 'allocation.create' | 'allocation.update' | 'allocation.delete' | 'startup.read' | 'startup.update' | 'startup.docker-image' | 'database.create' | 'database.read' | 'database.update' | 'database.delete' | 'database.view_password' | 'schedule.create' | 'schedule.read' | 'schedule.update' | 'schedule.delete' | 'settings.rename' | 'settings.reinstall' | 'activity.read' | 'assistant.use' | 'share.manage' | 'plugins.manage' | 'versions.manage' | 'world.download' | 'world.upload' | string>;
 };
 export type ClientCreateServerBackupRequest = {
     /**
@@ -5930,6 +6025,34 @@ export type ClientInstallMinecraftVersionRequest = {
      * A version id from the versions list.
      */
     version: string;
+};
+export type ClientDownloadWorldRequest = {
+    /**
+     * The world, by name from the world list.
+     */
+    world: string;
+};
+export type ClientImportUploadedWorldRequest = {
+    /**
+     * The upload ID from the upload URL endpoint.
+     */
+    upload: string;
+    /**
+     * replace or add.
+     */
+    mode: string;
+    /**
+     * replace: the world to replace, by name from the world list. add: the name of the new world (letters, digits, spaces, dots, dashes and underscores, up to 48).
+     */
+    world: string;
+    /**
+     * replace only: keep the old world as a copy named "<world>-old-<time>" instead of deleting it.
+     */
+    keep_old?: boolean;
+    /**
+     * replace only: delete the old world even though no backup can be made.
+     */
+    confirm_without_backup?: boolean;
 };
 export type ClientRenameServerRequest = {
     /**
@@ -13162,6 +13285,12 @@ export type ClientGetMinecraftVersionInstallProgressInstallJobPathParameter = st
 export type ClientListMinecraftVersionsSnapshotsQueryParameter = boolean;
 export type ClientListMinecraftVersionsServerUuidPathParameter = string;
 export type ClientListMinecraftVersionsSoftwarePathParameter = string;
+export type ClientListWorldsServerUuidPathParameter = string;
+export type ClientDownloadWorldServerUuidPathParameter = string;
+export type ClientGetWorldUploadUrlServerUuidPathParameter = string;
+export type ClientImportUploadedWorldServerUuidPathParameter = string;
+export type ClientGetWorldTransferServerUuidPathParameter = string;
+export type ClientGetWorldTransferTransferPathParameter = string;
 export type ClientRenameServerServerUuidPathParameter = string;
 export type ClientReinstallServerServerUuidPathParameter = string;
 export type ClientSetServerDockerImageServerUuidPathParameter = string;
@@ -29929,6 +30058,199 @@ export type ClientListMinecraftVersionsResponses = {
     200: ClientListMinecraftVersionsResponseBody;
 };
 export type ClientListMinecraftVersionsResponse = ClientListMinecraftVersionsResponses[keyof ClientListMinecraftVersionsResponses];
+export type ClientListWorldsData = {
+    body?: never;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientListWorldsServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/worlds';
+};
+export type ClientListWorldsErrors = {
+    /**
+     * The server does not run Minecraft or Terraria.
+     */
+    400: ErrorEnvelope;
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+};
+export type ClientListWorldsError = ClientListWorldsErrors[keyof ClientListWorldsErrors];
+export type ClientListWorldsResponses = {
+    /**
+     * Worlds returned.
+     */
+    200: ClientWorldListResource;
+};
+export type ClientListWorldsResponse = ClientListWorldsResponses[keyof ClientListWorldsResponses];
+export type ClientDownloadWorldData = {
+    body: ClientDownloadWorldRequest;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientDownloadWorldServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/worlds/download';
+};
+export type ClientDownloadWorldErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * No such world.
+     */
+    404: ErrorEnvelope;
+    /**
+     * Another transfer is running.
+     */
+    409: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type ClientDownloadWorldError = ClientDownloadWorldErrors[keyof ClientDownloadWorldErrors];
+export type ClientDownloadWorldResponses = {
+    /**
+     * Download queued.
+     */
+    202: ClientWorldTransferResource;
+};
+export type ClientDownloadWorldResponse = ClientDownloadWorldResponses[keyof ClientDownloadWorldResponses];
+export type ClientGetWorldUploadUrlData = {
+    body?: never;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientGetWorldUploadUrlServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/worlds/upload';
+};
+export type ClientGetWorldUploadUrlErrors = {
+    /**
+     * The server does not run Minecraft or Terraria.
+     */
+    400: ErrorEnvelope;
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+};
+export type ClientGetWorldUploadUrlError = ClientGetWorldUploadUrlErrors[keyof ClientGetWorldUploadUrlErrors];
+export type ClientGetWorldUploadUrlResponses = {
+    /**
+     * Upload URL returned.
+     */
+    200: ClientWorldUploadResource;
+};
+export type ClientGetWorldUploadUrlResponse = ClientGetWorldUploadUrlResponses[keyof ClientGetWorldUploadUrlResponses];
+export type ClientImportUploadedWorldData = {
+    body: ClientImportUploadedWorldRequest;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientImportUploadedWorldServerUuidPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/worlds/import';
+};
+export type ClientImportUploadedWorldErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * Another transfer is running.
+     */
+    409: ErrorEnvelope;
+    /**
+     * The old world would be deleted without a backup or a confirmation.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type ClientImportUploadedWorldError = ClientImportUploadedWorldErrors[keyof ClientImportUploadedWorldErrors];
+export type ClientImportUploadedWorldResponses = {
+    /**
+     * Import queued.
+     */
+    202: ClientWorldTransferResource;
+};
+export type ClientImportUploadedWorldResponse = ClientImportUploadedWorldResponses[keyof ClientImportUploadedWorldResponses];
+export type ClientGetWorldTransferData = {
+    body?: never;
+    path: {
+        /**
+         * The server UUID.
+         */
+        server_uuid: ClientGetWorldTransferServerUuidPathParameter;
+        /**
+         * The world transfer ID a world download or upload returned.
+         */
+        transfer: ClientGetWorldTransferTransferPathParameter;
+    };
+    query?: never;
+    url: '/api/client/servers/{server_uuid}/worlds/transfers/{transfer}';
+};
+export type ClientGetWorldTransferErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * No such transfer on this server.
+     */
+    404: ErrorEnvelope;
+};
+export type ClientGetWorldTransferError = ClientGetWorldTransferErrors[keyof ClientGetWorldTransferErrors];
+export type ClientGetWorldTransferResponses = {
+    /**
+     * Transfer returned.
+     */
+    200: ClientWorldTransferResource;
+};
+export type ClientGetWorldTransferResponse = ClientGetWorldTransferResponses[keyof ClientGetWorldTransferResponses];
 export type ClientRenameServerData = {
     body: ClientRenameServerRequest;
     path: {

@@ -177,4 +177,8 @@ enum Permissions: string
 
     // Switching a Minecraft server's software and version from the Versions page.
     case VersionsManage = 'versions.manage';
+
+    // Downloading and uploading worlds from the Worlds page.
+    case WorldDownload = 'world.download';
+    case WorldUpload = 'world.upload';
 }

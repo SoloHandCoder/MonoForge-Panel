@@ -180,6 +180,15 @@ final class FeatureRegistry
                 default: true,
                 setting: $own('schedule-presets'),
             ),
+            new FeatureDefinition(
+                key: 'world-transfer',
+                label: 'World upload and download',
+                description: 'Players download a Minecraft or Terraria world as a .zip and upload one to replace or add a world.',
+                group: FeatureGroup::Servers,
+                default: true,
+                setting: $own('world-transfer'),
+                offWarning: 'Players can no longer upload or download worlds. A transfer that already started finishes, and its temporary files are still cleaned up.',
+            ),
 
             // Shop and tokens
             new FeatureDefinition(
