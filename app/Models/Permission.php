@@ -162,6 +162,15 @@ class Permission extends Model
                 'manage' => 'Switch the Minecraft software and version — replaces the server jar (code that runs on the server) and, for Forge and NeoForge, reinstalls the server. The world is kept. Seeing the versions needs the file read permission.',
             ],
         ],
+
+        // The Minecraft Players page.
+        'players' => [
+            'description' => 'See and manage who may play on a Minecraft server: the players online, the whitelist, operators and bans.',
+            'keys' => [
+                'read' => 'See the players online, the whitelist, the operators and the banned players.',
+                'manage' => 'Add and remove players on the whitelist, make players operators (who can run any command in the game), ban, unban and kick players, and see and change the IP bans.',
+            ],
+        ],
     ];
 
     /**

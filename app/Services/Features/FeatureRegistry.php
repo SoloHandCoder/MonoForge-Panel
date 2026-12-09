@@ -173,6 +173,14 @@ final class FeatureRegistry
                 setting: $own('minecraft-versions'),
             ),
             new FeatureDefinition(
+                key: 'minecraft-players',
+                label: 'Minecraft players',
+                description: 'The Players page on Minecraft servers: who is online, the whitelist, operators and bans.',
+                group: FeatureGroup::Servers,
+                default: true,
+                setting: $own('minecraft-players'),
+            ),
+            new FeatureDefinition(
                 key: 'schedule-presets',
                 label: 'Schedule quick setup',
                 description: 'Ready-made schedules (restarts, backups, messages) on the Schedules page.',

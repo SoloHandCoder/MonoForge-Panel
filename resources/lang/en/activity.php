@@ -192,6 +192,17 @@ return [
             'update' => 'Updated :old to :file (:version)',
             'remove' => 'Removed :file',
         ],
+        'players' => [
+            'whitelist-add' => 'Added :name to the whitelist',
+            'whitelist-remove' => 'Removed :name from the whitelist',
+            'op' => 'Made :name an operator',
+            'deop' => 'Removed :name from the operators',
+            'ban' => 'Banned :name',
+            'pardon' => 'Unbanned :name',
+            'ban-ip' => 'Banned an IP address',
+            'pardon-ip' => 'Lifted an IP address ban',
+            'kick' => 'Kicked :name',
+        ],
         'version' => [
             'install' => 'Switched the server to :software :version',
             'failed' => 'Could not switch the server to :software :version: :reason',

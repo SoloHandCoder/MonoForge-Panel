@@ -531,6 +531,26 @@ const serverChildren = [
         },
         component: componentRoute(() => import('@/components/server/minecraft/VersionsPage')),
     }),
+    // Admin > Games: who is online, the whitelist, operators and bans of a Minecraft server.
+    // Seeing it needs players.read; changing the lists needs players.manage, which the page checks.
+    createRoute({
+        getParentRoute: () => serverRoute,
+        path: 'players',
+        staticData: {
+            nav: {
+                label: 'Players',
+                permission: 'players.read',
+                icon: 'user-check',
+                game: 'minecraft',
+                feature: 'minecraft-players',
+            },
+        },
+        beforeLoad: async (options) => {
+            await requireFeature('minecraft-players')(options);
+            requireServerPermission('players.read')(options);
+        },
+        component: componentRoute(() => import('@/components/server/minecraft/PlayersPage')),
+    }),
     // Admin > Games: Terraria's world settings, edited through the startup variables.
     createRoute({
         getParentRoute: () => serverRoute,
