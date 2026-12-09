@@ -139,8 +139,15 @@ test('a feature with a setting of its own keeps exactly one switch', function ()
 });
 
 test('features without a stored switch use their defaults', function (): void {
+    // New features that give tokens away start off, so the owner sets their amounts first.
+    $offUntilSetUp = ['daily-rewards'];
+    foreach ($offUntilSetUp as $key) {
+        expect(FeatureRegistry::get($key)->default)->toBeFalse()
+            ->and(Features::on($key))->toBeFalse();
+    }
+
     foreach (FeatureRegistry::all() as $definition) {
-        if (! $definition->reusesSetting()) {
+        if (! $definition->reusesSetting() && ! in_array($definition->key, $offUntilSetUp, true)) {
             expect($definition->default)->toBeTrue("{$definition->key} exists today, so it is on by default");
         }
     }

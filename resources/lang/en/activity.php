@@ -53,6 +53,9 @@ return [
         'coupon' => [
             'redeem' => 'Redeemed the coupon :code for :tokens tokens',
         ],
+        'daily-reward' => [
+            'claim' => 'Claimed the daily reward of :tokens tokens (day :streak of the streak)',
+        ],
         'friend' => [
             'request' => 'Sent a friend request to :identifier',
             'accept' => 'Became friends with :username',
@@ -415,6 +418,9 @@ return [
             ],
             'referrals' => [
                 'update' => 'Updated the referral settings (on: :enabled, reward :reward tokens, cap :cap a month, hold :hold days)',
+            ],
+            'daily-rewards' => [
+                'update' => 'Updated the daily rewards (:tokens tokens a day, :bonus bonus tokens every :days days)',
             ],
         ],
         'referral' => [

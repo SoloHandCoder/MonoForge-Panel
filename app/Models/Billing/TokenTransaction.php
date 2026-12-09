@@ -70,6 +70,9 @@ class TokenTransaction extends Model
     /** A referral reward, or taking one back (phase 7). */
     public const string TYPE_REFERRAL = 'referral';
 
+    /** A daily reward, with its streak bonus on the days that have one. */
+    public const string TYPE_DAILY_REWARD = 'daily_reward';
+
     /** @var list<string> */
     public const array TYPES = [
         self::TYPE_PURCHASE,
@@ -82,6 +85,7 @@ class TokenTransaction extends Model
         self::TYPE_CORRECTION,
         self::TYPE_COUPON,
         self::TYPE_REFERRAL,
+        self::TYPE_DAILY_REWARD,
     ];
 
     public const null UPDATED_AT = null;

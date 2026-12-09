@@ -15,6 +15,7 @@ use Pterodactyl\Http\Controllers\Api\Client\Assistant\AssistantPauseController;
 use Pterodactyl\Http\Controllers\Api\Client\Assistant\ConversationController as AssistantConversationController;
 use Pterodactyl\Http\Controllers\Api\Client\ClientController;
 use Pterodactyl\Http\Controllers\Api\Client\CouponController;
+use Pterodactyl\Http\Controllers\Api\Client\DailyRewardController;
 use Pterodactyl\Http\Controllers\Api\Client\ExtensionProgressController;
 use Pterodactyl\Http\Controllers\Api\Client\FriendController;
 use Pterodactyl\Http\Controllers\Api\Client\LegalAcceptanceController;
@@ -148,6 +149,9 @@ Route::prefix('/account')->middleware(AccountSubject::class)->group(function ():
     Route::get('/wallet/purchases/{checkout}', TokenPurchaseController::class)->name('api:client.account.wallet.purchase');
     // Free-tokens coupons (phase 7 Task C); discount coupons go with the store purchase.
     Route::post('/wallet/coupons', [CouponController::class, 'store'])->middleware(['feature:coupons', 'throttle:coupon.redeem'])->name('api:client.account.wallet.coupons.redeem');
+    // Free tokens once a day with a streak bonus (Task D); one claim a day, so a tight throttle is plenty.
+    Route::get('/daily-reward', [DailyRewardController::class, 'show'])->middleware('feature:daily-rewards')->name('api:client.account.daily-reward');
+    Route::post('/daily-reward', [DailyRewardController::class, 'store'])->middleware(['feature:daily-rewards', 'throttle:10,1'])->name('api:client.account.daily-reward.claim');
     // The referral link and its rewards (phase 7 Task C).
     Route::get('/referrals', [ReferralController::class, 'index'])->middleware('feature:referrals')->name('api:client.account.referrals');
     // Whether crash and downtime alerts of the user's servers are emailed.
