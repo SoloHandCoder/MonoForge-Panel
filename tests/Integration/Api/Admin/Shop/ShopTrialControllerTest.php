@@ -19,6 +19,9 @@ use Pterodactyl\Tests\Integration\Api\Admin\AdminApiIntegrationTestCase;
 uses(AdminApiIntegrationTestCase::class);
 
 beforeEach(function (): void {
+    // The admin pages of a panel feature exist only while it is on (Admin > Settings > Features).
+    config()->set('monoforge.shop.enabled', true);
+    config()->set('monoforge.shop.trials.enabled', true);
     CarbonImmutable::setTestNow('2026-11-20 12:00:00');
     $category = ShopCategory::query()->forceCreate(['name' => 'Minecraft', 'slug' => 'minecraft-'.uniqid(), 'sort' => 0, 'visible' => true])->id;
     $this->plan = ShopPlan::query()->forceCreate([
@@ -98,7 +101,7 @@ test('reading needs the shop read permission and changing needs the update permi
 
     // Reading the shop is not enough to change it.
     Gate::define(Permissions::AdminShopRead->value, fn (User $actor): bool => $actor->is($user));
-    $this->putJson(route('api.admin.shop.trials.update'), ['enabled' => true, 'plan_ids' => [], 'hours' => 48, 'max_concurrent' => 1, 'require_verified' => true])->assertForbidden();
+    $this->putJson(route('api.admin.shop.trials.update'), ['enabled' => false, 'plan_ids' => [], 'hours' => 48, 'max_concurrent' => 1, 'require_verified' => true])->assertForbidden();
 
-    expect(TrialSettings::enabled())->toBeFalse();
+    expect(TrialSettings::enabled())->toBeTrue();
 });

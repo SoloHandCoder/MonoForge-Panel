@@ -14,6 +14,7 @@ use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
 use Pterodactyl\Models\EggVariable;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Share\ServerPage;
+use Pterodactyl\Services\Features\Features;
 use Pterodactyl\Services\Query\QueryStatus;
 use Pterodactyl\Services\Query\ServerQuery;
 use Pterodactyl\Services\Tunnels\TunnelService;
@@ -173,7 +174,8 @@ final readonly class PublicServerPages
             'address' => $address,
             'join_url' => $address === null ? null : $this->joinUrl($game, $server->name, $address),
             'votes' => $page->votes,
-            'can_wake' => $page->allow_wake && $status === 'sleeping',
+            // No wake button while auto-sleep is switched off (its route answers 404 then).
+            'can_wake' => $page->allow_wake && $status === 'sleeping' && Features::on('auto-sleep'),
             'theme' => ServerPageTheme::for($page),
             'sections' => self::sections($page),
             'links' => ['discord' => ServerPageLinks::discord($page->discord_url), 'website' => ServerPageLinks::website($page->website_url)],

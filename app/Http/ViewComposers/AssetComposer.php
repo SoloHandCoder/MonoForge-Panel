@@ -15,6 +15,7 @@ use Pterodactyl\Services\Auth\OAuth\OAuthRegistration;
 use Pterodactyl\Services\Captcha\CaptchaSettings;
 use Pterodactyl\Services\Extensions\ExtensionHeadTags;
 use Pterodactyl\Services\Extensions\ExtensionRepository;
+use Pterodactyl\Services\Features\Features;
 use Pterodactyl\Services\Helpers\AssetHashService;
 use Pterodactyl\Services\Legal\LegalSettings;
 use Pterodactyl\Services\Themes\ThemeResolver;
@@ -31,6 +32,7 @@ class AssetComposer
         private readonly ExtensionHeadTags $extensionHeadTags,
         private readonly ThemeResolver $themes,
         private readonly Request $request,
+        private readonly Features $features,
     ) {}
 
     /**
@@ -63,6 +65,8 @@ class AssetComposer
             'registration' => [
                 'enabled' => config()->boolean('monoforge.auth.registration.enabled'),
             ],
+            // Every panel feature and whether it is on: the SPA hides the links and pages of those that are off.
+            'features' => $this->features->states(),
             // The largest file the panel serves for editing, so the editor refuses bigger ones up front.
             'files' => [
                 'maxEditSize' => config()->integer('pterodactyl.files.max_edit_size'),

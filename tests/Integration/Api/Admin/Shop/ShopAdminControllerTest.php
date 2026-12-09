@@ -15,6 +15,11 @@ use Pterodactyl\Tests\Integration\Api\Admin\AdminApiIntegrationTestCase;
 
 uses(AdminApiIntegrationTestCase::class);
 
+// The admin pages of a panel feature exist only while it is on (Admin > Settings > Features).
+beforeEach(function (): void {
+    config()->set('monoforge.shop.enabled', true);
+});
+
 function shopCategory(array $attributes = []): ShopCategory
 {
     static $count = 0;

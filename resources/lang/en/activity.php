@@ -202,6 +202,9 @@ return [
         ],
     ],
     'admin' => [
+        'feature' => [
+            'update' => 'Turned :state the ":feature" feature',
+        ],
         'support' => [
             'reply' => 'Replied to support ticket #:ticket',
             'note' => 'Added an internal note to support ticket #:ticket',

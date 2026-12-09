@@ -143,11 +143,15 @@ test('the status is off without a crash while the assistant or the crash doctor 
     crash($server);
     config()->set($key, false);
 
-    $this->actingAs($user)->getJson("/api/client/servers/{$server->uuid}/crash-doctor")->assertOk()->assertExactJson(['enabled' => false, 'crash' => null]);
-    $this->actingAs($user)->getJson('/api/client/assistant')->assertOk()->assertJsonPath('crash_doctor_enabled', false);
+    // Each switch is a panel feature the crash doctor needs, so its routes are not there while one is off.
+    $this->actingAs($user)->getJson("/api/client/servers/{$server->uuid}/crash-doctor")
+        ->assertNotFound()
+        ->assertJsonPath('errors.0.code', 'FeatureDisabledException');
+    $assistant = $this->actingAs($user)->getJson('/api/client/assistant');
+    $key === 'monoforge.ai.enabled' ? $assistant->assertNotFound() : $assistant->assertOk()->assertJsonPath('crash_doctor_enabled', false);
     $this->actingAs($user)->postJson("/api/client/servers/{$server->uuid}/crash-doctor/diagnose", ['crash_id' => null])
-        ->assertForbidden();
-    $this->actingAs($user)->postJson("/api/client/servers/{$server->uuid}/crash-doctor/report", ['kind' => 'crashed'])->assertForbidden();
+        ->assertNotFound();
+    $this->actingAs($user)->postJson("/api/client/servers/{$server->uuid}/crash-doctor/report", ['kind' => 'crashed'])->assertNotFound();
 })->with(['monoforge.ai.crash_doctor_enabled', 'monoforge.ai.server_enabled', 'monoforge.ai.enabled']);
 
 test('a subuser without assistant.use cannot use the crash doctor', function (): void {

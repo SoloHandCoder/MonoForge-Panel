@@ -33,6 +33,7 @@ use Pterodactyl\Models\Share\ServerPageSlugHold;
 use Pterodactyl\Models\Share\ServerPageVote;
 use Pterodactyl\Models\Status\StatusCheck;
 use Pterodactyl\Models\Status\StatusDay;
+use Pterodactyl\Services\Features\Features;
 use Ramsey\Uuid\Uuid;
 
 final class Scheduler
@@ -56,39 +57,43 @@ final class Scheduler
         }
 
         // Shop billing: renewals, suspensions, warnings and deletions after the grace period. Every
-        // step is safe to repeat, so a missed or overlapping run only delays it.
+        // step is safe to repeat, so a missed or overlapping run only delays it. It runs while the
+        // store is switched off too: servers already bought keep renewing.
         $schedule->command(ProcessSubscriptionsCommand::class)->everyFiveMinutes()->withoutOverlapping(30)->onOneServer();
         // Pay-as-you-play: one batched Wings read and one player query per running auto-sleep
         // server a minute; idle servers are stopped and sleeping ones that were started noticed.
-        $schedule->command(AutoSleepCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer();
+        // Scheduled work of a panel feature that is switched off skips (`->when(Features::check())`);
+        // pruning old data always runs.
+        $schedule->command(AutoSleepCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(Features::check('auto-sleep'));
 
         // Tebex webhook bodies carry the buyer's personal details; keep them 90 days.
         $schedule->command(PruneTebexPayloadsCommand::class)->daily()->withoutOverlapping()->onOneServer();
         // Referral rewards whose hold has passed: one indexed query an hour, usually nothing to pay.
-        $schedule->command(PayReferralsCommand::class)->hourly()->withoutOverlapping(30)->onOneServer();
+        // While referrals are off the rewards wait, and are paid once they are back on.
+        $schedule->command(PayReferralsCommand::class)->hourly()->withoutOverlapping(30)->onOneServer()->when(Features::check('referrals'));
         // The network and linked-account hashes against trial, coupon and referral abuse: 12 months.
         $schedule->command(PruneAntiAbuseHashesCommand::class)->daily()->withoutOverlapping()->onOneServer();
         // Token checkouts no payment was ever linked to, after 30 days (abandoned baskets).
         $schedule->command(PruneCommand::class, ['--model' => [TebexCheckout::class]])->daily()->withoutOverlapping()->onOneServer();
 
         // Link tunnels made in the playit.gg dashboard, retry failed ones and pick up addresses for pending ones.
-        $schedule->command(SyncTunnelsCommand::class)->everyTenMinutes()->withoutOverlapping(30)->onOneServer();
+        $schedule->command(SyncTunnelsCommand::class)->everyTenMinutes()->withoutOverlapping(30)->onOneServer()->when(Features::check('playit-tunnels'));
         // The old agent key of a node switched to a self-managed agent: 30 days after the switch.
         $schedule->command(PruneOldPlayitSecretsCommand::class)->daily()->withoutOverlapping()->onOneServer();
 
         // The public status page: one cheap reachability check of the panel and each shown node
         // a minute, and the checks and their daily sums dropped after 90 days.
-        $schedule->command(CheckStatusCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer();
+        $schedule->command(CheckStatusCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(Features::check('status-page'));
         $schedule->command(PruneCommand::class, ['--model' => [StatusCheck::class, StatusDay::class]])->daily()->withoutOverlapping()->onOneServer();
 
         // Public server page votes only matter while they block the next one (24 hours).
         $schedule->command(PruneCommand::class, ['--model' => [ServerPageVote::class, ServerPageSlugHold::class]])->daily()->withoutOverlapping()->onOneServer();
         // The status the server discovery page shows for listed pages nobody opened lately, a few
         // pages a run so the game servers and the host are never asked all at once.
-        $schedule->command(RefreshServerDiscoveryCommand::class)->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+        $schedule->command(RefreshServerDiscoveryCommand::class)->everyFiveMinutes()->withoutOverlapping(10)->onOneServer()->when(Features::check('server-discovery'));
         // The AI crash doctor: compare the servers' states each minute (cached Wings readings, one
         // pool per node) and record crashes; crashes go after 30 days.
-        $schedule->command(DetectCrashesCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer();
+        $schedule->command(DetectCrashesCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(Features::check('ai-crash-doctor'));
         $schedule->command(PruneCommand::class, ['--model' => [ServerCrash::class]])->daily()->withoutOverlapping()->onOneServer();
         // Friend requests nobody answered within 30 days.
         $schedule->command(PruneCommand::class, ['--model' => [FriendRequest::class]])->daily()->withoutOverlapping()->onOneServer();

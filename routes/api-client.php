@@ -79,15 +79,15 @@ Route::get('/extension-progress/{extension}/{job}', [ExtensionProgressController
 Route::get('/resources', ServerResourcesController::class)->name('api:client.resources');
 
 // The AI assistant: whether it is on, and the user's free AI tokens and balance (phase 4).
-Route::get('/assistant', AssistantController::class)->name('api:client.assistant');
-Route::put('/assistant/pause', AssistantPauseController::class)->name('api:client.assistant.pause');
+Route::get('/assistant', AssistantController::class)->middleware('feature:ai-assistant')->name('api:client.assistant');
+Route::put('/assistant/pause', AssistantPauseController::class)->middleware('feature:ai-assistant')->name('api:client.assistant.pause');
 
 Route::get('/notices', [NoticeController::class, 'index'])->name('api:client.notices');
 Route::post('/notices/{notice}/read', [NoticeController::class, 'read'])->whereNumber('notice')->name('api:client.notices.read');
 
 // Support tickets (phase 6 Task K). Tickets are looked up among the user's own, so another
 // user's ticket is not found.
-Route::prefix('/support')->name('api:client.support')->group(function (): void {
+Route::prefix('/support')->name('api:client.support')->middleware('feature:support-tickets')->group(function (): void {
     Route::get('/options', [SupportTicketController::class, 'options'])->name('.options');
     Route::get('/tickets', [SupportTicketController::class, 'index'])->name('.tickets');
     Route::post('/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:support.ticket')->name('.tickets.store');
@@ -98,17 +98,19 @@ Route::prefix('/support')->name('api:client.support')->group(function (): void {
 });
 
 // The store: catalog, quotes and buying a server.
-Route::get('/store/catalog', [StoreController::class, 'catalog'])->name('api:client.store.catalog');
-Route::post('/store/quote', [StoreController::class, 'quote'])->name('api:client.store.quote');
-Route::post('/store/purchase', [StorePurchaseController::class, 'store'])->middleware('throttle:store.purchase')->name('api:client.store.purchase');
+Route::middleware('feature:shop')->group(function (): void {
+    Route::get('/store/catalog', [StoreController::class, 'catalog'])->name('api:client.store.catalog');
+    Route::post('/store/quote', [StoreController::class, 'quote'])->name('api:client.store.quote');
+    Route::post('/store/purchase', [StorePurchaseController::class, 'store'])->middleware('throttle:store.purchase')->name('api:client.store.purchase');
+});
 // The one free trial server of a player: browser sessions only, behind the captcha.
 Route::post('/store/trial', [StoreTrialController::class, 'store'])
-    ->middleware([RequireSessionAuthentication::class, 'captcha:trial', 'throttle:store.purchase'])
+    ->middleware(['feature:free-trials', RequireSessionAuthentication::class, 'captcha:trial', 'throttle:store.purchase'])
     ->name('api:client.store.trial');
 // Buying tokens through Tebex.
-Route::get('/store/tokens/packs', [TokenPackController::class, 'index'])->name('api:client.store.tokens.packs');
+Route::get('/store/tokens/packs', [TokenPackController::class, 'index'])->middleware('feature:token-packs')->name('api:client.store.tokens.packs');
 Route::post('/store/tokens/checkout', [TokenPackController::class, 'checkout'])
-    ->middleware('throttle:10,1')
+    ->middleware(['feature:token-packs', 'throttle:10,1'])
     ->name('api:client.store.tokens.checkout');
 // Shop billing of the user's servers. Outside the server group: a suspended server's renewal must still work.
 Route::get('/subscriptions', [SubscriptionController::class, 'index'])->name('api:client.subscriptions');
@@ -140,16 +142,16 @@ Route::prefix('/account')->middleware(AccountSubject::class)->group(function ():
     // The return page after a Tebex token checkout follows the user's own checkout (phase 5 Task T).
     Route::get('/wallet/purchases/{checkout}', TokenPurchaseController::class)->name('api:client.account.wallet.purchase');
     // Free-tokens coupons (phase 7 Task C); discount coupons go with the store purchase.
-    Route::post('/wallet/coupons', [CouponController::class, 'store'])->middleware('throttle:coupon.redeem')->name('api:client.account.wallet.coupons.redeem');
+    Route::post('/wallet/coupons', [CouponController::class, 'store'])->middleware(['feature:coupons', 'throttle:coupon.redeem'])->name('api:client.account.wallet.coupons.redeem');
     // The referral link and its rewards (phase 7 Task C).
-    Route::get('/referrals', [ReferralController::class, 'index'])->name('api:client.account.referrals');
+    Route::get('/referrals', [ReferralController::class, 'index'])->middleware('feature:referrals')->name('api:client.account.referrals');
 
     Route::get('/api-keys', [ApiKeyController::class, 'index']);
     Route::post('/api-keys', [ApiKeyController::class, 'store']);
     Route::delete('/api-keys/{identifier}', [ApiKeyController::class, 'delete']);
 
     // Friends, whom a subuser invite can pick (phase 6 Task F). Requests never show whether a name exists.
-    Route::prefix('/friends')->group(function (): void {
+    Route::prefix('/friends')->middleware('feature:friends')->group(function (): void {
         Route::get('/', [FriendController::class, 'index'])->name('api:client.account.friends');
         Route::post('/requests', [FriendController::class, 'store'])
             ->middleware('throttle:friend.request')
@@ -161,7 +163,7 @@ Route::prefix('/account')->middleware(AccountSubject::class)->group(function ():
     });
 
     // Subuser permission templates: built-in, global and the user's own.
-    Route::prefix('/permission-templates')->group(function (): void {
+    Route::prefix('/permission-templates')->middleware('feature:permission-templates')->group(function (): void {
         Route::get('/', [PermissionTemplateController::class, 'index'])->name('api:client.account.permission-templates');
         Route::post('/', [PermissionTemplateController::class, 'store'])->name('api:client.account.permission-templates.store');
         Route::put('/{template}', [PermissionTemplateController::class, 'update'])->whereNumber('template')->name('api:client.account.permission-templates.update');
@@ -216,8 +218,8 @@ Route::group([
     Route::post('/command', [CommandController::class, 'index']);
     Route::post('/power', [PowerController::class, 'index']);
     // Pay-as-you-play: whether auto-sleep stopped the server, and waking it.
-    Route::get('/sleep', [SleepController::class, 'show'])->name('api:client:server.sleep');
-    Route::post('/sleep/wake', [SleepController::class, 'wake'])->middleware('throttle:6,1')->name('api:client:server.sleep.wake');
+    Route::get('/sleep', [SleepController::class, 'show'])->middleware('feature:auto-sleep')->name('api:client:server.sleep');
+    Route::post('/sleep/wake', [SleepController::class, 'wake'])->middleware(['feature:auto-sleep', 'throttle:6,1'])->name('api:client:server.sleep.wake');
 
     Route::group(['prefix' => '/databases'], function (): void {
         Route::get('/', [DatabaseController::class, 'index']);
@@ -250,8 +252,8 @@ Route::group([
         Route::middleware([ResourceLimit::Schedule->middleware()])
             ->post('/', [ScheduleController::class, 'store']);
         // Quick setup presets: registered before /{schedule} so the word is not taken for an id.
-        Route::get('/presets', [SchedulePresetController::class, 'index']);
-        Route::middleware([ResourceLimit::Schedule->middleware()])
+        Route::get('/presets', [SchedulePresetController::class, 'index'])->middleware('feature:schedule-presets');
+        Route::middleware(['feature:schedule-presets', ResourceLimit::Schedule->middleware()])
             ->post('/presets', [SchedulePresetController::class, 'store']);
         Route::get('/{schedule}', [ScheduleController::class, 'view']);
         Route::post('/{schedule}', [ScheduleController::class, 'update']);
@@ -265,8 +267,8 @@ Route::group([
 
     Route::group(['prefix' => '/network'], function (): void {
         Route::get('/allocations', [NetworkAllocationController::class, 'index']);
-        Route::get('/minecraft-hostname', [MinecraftHostnameController::class, 'show']);
-        Route::put('/minecraft-hostname', [MinecraftHostnameController::class, 'update']);
+        Route::get('/minecraft-hostname', [MinecraftHostnameController::class, 'show'])->middleware('feature:minecraft-entrance');
+        Route::put('/minecraft-hostname', [MinecraftHostnameController::class, 'update'])->middleware('feature:minecraft-entrance');
         Route::middleware([ResourceLimit::Allocation->middleware()])
             ->post('/allocations', [NetworkAllocationController::class, 'store']);
         Route::post('/allocations/{allocation}', [NetworkAllocationController::class, 'update']);
@@ -301,7 +303,7 @@ Route::group([
 
     // The server AI assistant (phase 4). Conversations belong to the user who started them;
     // ResourceBelongsToServer checks that, so bindings are not scoped through the server.
-    Route::prefix('/assistant/conversations')->group(function (): void {
+    Route::prefix('/assistant/conversations')->middleware('feature:ai-server-assistant')->group(function (): void {
         Route::get('/', [AssistantConversationController::class, 'index'])->name('api:client:server.assistant')->withoutScopedBindings();
         Route::post('/', [AssistantConversationController::class, 'store'])->middleware('throttle:20,1')->withoutScopedBindings();
         Route::get('/{conversation}', [AssistantConversationController::class, 'show'])->withoutScopedBindings();
@@ -316,7 +318,7 @@ Route::group([
     });
 
     // Phase 6: the shareable public page at /s/{slug}.
-    Route::group(['prefix' => '/page'], function (): void {
+    Route::group(['prefix' => '/page', 'middleware' => 'feature:public-server-pages'], function (): void {
         Route::get('/', [ServerPageController::class, 'show']);
         Route::put('/', [ServerPageController::class, 'update']);
         Route::middleware('throttle:10,1')->post('/banner', [ServerPageController::class, 'uploadBanner']);
@@ -324,7 +326,7 @@ Route::group([
     });
 
     // The AI crash doctor (phase 6): the crash notice, a crash the console saw, and the diagnosis.
-    Route::prefix('/crash-doctor')->group(function (): void {
+    Route::prefix('/crash-doctor')->middleware('feature:ai-crash-doctor')->group(function (): void {
         Route::get('/', [CrashDoctorController::class, 'show']);
         Route::post('/report', [CrashDoctorController::class, 'report'])->middleware('throttle:6,1');
         Route::post('/diagnose', [CrashDoctorController::class, 'diagnose'])->middleware('throttle:20,1');
@@ -332,7 +334,7 @@ Route::group([
     });
 
     // Phase 6: one-click plugins, mods and Modrinth modpacks.
-    Route::prefix('/plugins')->group(function (): void {
+    Route::prefix('/plugins')->middleware('feature:plugins')->group(function (): void {
         Route::get('/', [PluginController::class, 'environment'])->name('api:client:server.plugins');
         Route::middleware('throttle:plugins.browse')->group(function (): void {
             Route::get('/search', [PluginController::class, 'search']);
@@ -343,14 +345,14 @@ Route::group([
             Route::post('/install', [PluginController::class, 'install']);
             Route::post('/installed/update', [PluginController::class, 'update']);
             Route::post('/installed/remove', [PluginController::class, 'remove']);
-            Route::post('/modpack', [ModpackController::class, 'store']);
+            Route::post('/modpack', [ModpackController::class, 'store'])->middleware('feature:modpacks');
         });
-        Route::get('/modpack', [ModpackController::class, 'progress']);
+        Route::get('/modpack', [ModpackController::class, 'progress'])->middleware('feature:modpacks');
         Route::get('/install/{installJob}', [PluginController::class, 'installProgress']);
     });
 
     // Admin > Games: the Minecraft Versions page (switch Vanilla, Paper, Fabric, Forge...).
-    Route::prefix('/minecraft/versions')->group(function (): void {
+    Route::prefix('/minecraft/versions')->middleware('feature:minecraft-versions')->group(function (): void {
         Route::get('/', [MinecraftVersionController::class, 'index'])->name('api:client:server.minecraft.versions');
         Route::post('/install', [MinecraftVersionController::class, 'install'])->middleware('throttle:versions.install');
         Route::get('/install/{installJob}', [MinecraftVersionController::class, 'progress']);

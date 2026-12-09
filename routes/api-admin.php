@@ -68,6 +68,7 @@ use Pterodactyl\Http\Controllers\Api\Admin\Servers\ToggleInstallController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\TransferController;
 use Pterodactyl\Http\Controllers\Api\Admin\Servers\TransferProgressController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\AdvancedController;
+use Pterodactyl\Http\Controllers\Api\Admin\Settings\FeatureController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\GeneralController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\HelpController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\LegalController;
@@ -144,7 +145,7 @@ Route::prefix('/announcements')->name('api.admin.announcements')->group(function
 | Endpoint: /api/admin/support
 |
 */
-Route::prefix('/support')->name('api.admin.support')->group(function (): void {
+Route::prefix('/support')->name('api.admin.support')->middleware('feature:support-tickets')->group(function (): void {
     Route::get('/summary', [SupportTicketController::class, 'summary'])->name('.summary');
     Route::get('/options', [SupportTicketController::class, 'options'])->name('.options');
 
@@ -176,42 +177,50 @@ Route::prefix('/support')->name('api.admin.support')->group(function (): void {
 |
 */
 Route::prefix('/shop')->name('api.admin.shop')->group(function (): void {
-    Route::get('/settings', [ShopSettingsController::class, 'index'])->name('.settings');
-    Route::put('/settings', [ShopSettingsController::class, 'update'])->name('.settings.update');
-    Route::get('/options', [ShopSettingsController::class, 'options'])->name('.options');
+    // The store itself. Billing of servers already bought (Admin > Servers) and the Tebex
+    // settings and payments stay reachable while it is off: payments keep arriving.
+    Route::middleware('feature:shop')->group(function (): void {
+        Route::get('/settings', [ShopSettingsController::class, 'index'])->name('.settings');
+        Route::put('/settings', [ShopSettingsController::class, 'update'])->name('.settings.update');
+        Route::get('/options', [ShopSettingsController::class, 'options'])->name('.options');
 
-    Route::get('/categories', [ShopCategoryController::class, 'index'])->name('.categories');
-    Route::post('/categories', [ShopCategoryController::class, 'store'])->name('.categories.store');
-    Route::put('/categories/order', [ShopCategoryController::class, 'reorder'])->name('.categories.reorder');
-    Route::put('/categories/{category:id}', [ShopCategoryController::class, 'update'])->name('.categories.update');
-    Route::delete('/categories/{category:id}', [ShopCategoryController::class, 'destroy'])->name('.categories.delete');
+        Route::get('/categories', [ShopCategoryController::class, 'index'])->name('.categories');
+        Route::post('/categories', [ShopCategoryController::class, 'store'])->name('.categories.store');
+        Route::put('/categories/order', [ShopCategoryController::class, 'reorder'])->name('.categories.reorder');
+        Route::put('/categories/{category:id}', [ShopCategoryController::class, 'update'])->name('.categories.update');
+        Route::delete('/categories/{category:id}', [ShopCategoryController::class, 'destroy'])->name('.categories.delete');
 
-    Route::get('/plans', [ShopPlanController::class, 'index'])->name('.plans');
-    Route::get('/plans/{plan:id}', [ShopPlanController::class, 'show'])->name('.plans.view');
-    Route::post('/plans', [ShopPlanController::class, 'store'])->name('.plans.store');
-    Route::put('/plans/{plan:id}', [ShopPlanController::class, 'update'])->name('.plans.update');
-    Route::delete('/plans/{plan:id}', [ShopPlanController::class, 'destroy'])->name('.plans.delete');
+        Route::get('/plans', [ShopPlanController::class, 'index'])->name('.plans');
+        Route::get('/plans/{plan:id}', [ShopPlanController::class, 'show'])->name('.plans.view');
+        Route::post('/plans', [ShopPlanController::class, 'store'])->name('.plans.store');
+        Route::put('/plans/{plan:id}', [ShopPlanController::class, 'update'])->name('.plans.update');
+        Route::delete('/plans/{plan:id}', [ShopPlanController::class, 'destroy'])->name('.plans.delete');
 
-    Route::get('/periods', [ShopPeriodController::class, 'index'])->name('.periods');
-    Route::post('/periods', [ShopPeriodController::class, 'store'])->name('.periods.store');
-    Route::put('/periods/{period:id}', [ShopPeriodController::class, 'update'])->name('.periods.update');
-    Route::delete('/periods/{period:id}', [ShopPeriodController::class, 'destroy'])->name('.periods.delete');
+        Route::get('/periods', [ShopPeriodController::class, 'index'])->name('.periods');
+        Route::post('/periods', [ShopPeriodController::class, 'store'])->name('.periods.store');
+        Route::put('/periods/{period:id}', [ShopPeriodController::class, 'update'])->name('.periods.update');
+        Route::delete('/periods/{period:id}', [ShopPeriodController::class, 'destroy'])->name('.periods.delete');
 
-    Route::get('/multipliers', [ShopMultiplierController::class, 'index'])->name('.multipliers');
-    Route::post('/multipliers', [ShopMultiplierController::class, 'store'])->name('.multipliers.store');
-    Route::put('/multipliers/{multiplier:id}', [ShopMultiplierController::class, 'update'])->name('.multipliers.update');
-    Route::delete('/multipliers/{multiplier:id}', [ShopMultiplierController::class, 'destroy'])->name('.multipliers.delete');
+        Route::get('/multipliers', [ShopMultiplierController::class, 'index'])->name('.multipliers');
+        Route::post('/multipliers', [ShopMultiplierController::class, 'store'])->name('.multipliers.store');
+        Route::put('/multipliers/{multiplier:id}', [ShopMultiplierController::class, 'update'])->name('.multipliers.update');
+        Route::delete('/multipliers/{multiplier:id}', [ShopMultiplierController::class, 'destroy'])->name('.multipliers.delete');
+    });
 
-    Route::get('/trials', [ShopTrialController::class, 'index'])->name('.trials');
-    Route::put('/trials', [ShopTrialController::class, 'update'])->name('.trials.update');
+    Route::middleware('feature:free-trials')->group(function (): void {
+        Route::get('/trials', [ShopTrialController::class, 'index'])->name('.trials');
+        Route::put('/trials', [ShopTrialController::class, 'update'])->name('.trials.update');
+    });
 
-    Route::get('/nodes', [ShopNodeController::class, 'index'])->name('.nodes');
-    Route::put('/nodes/{node:id}', [ShopNodeController::class, 'update'])->name('.nodes.update');
+    Route::middleware('feature:shop')->group(function (): void {
+        Route::get('/nodes', [ShopNodeController::class, 'index'])->name('.nodes');
+        Route::put('/nodes/{node:id}', [ShopNodeController::class, 'update'])->name('.nodes.update');
 
-    Route::get('/addons', [ShopAddonController::class, 'index'])->name('.addons');
-    Route::post('/addons', [ShopAddonController::class, 'store'])->name('.addons.store');
-    Route::put('/addons/{addon:id}', [ShopAddonController::class, 'update'])->name('.addons.update');
-    Route::delete('/addons/{addon:id}', [ShopAddonController::class, 'destroy'])->name('.addons.delete');
+        Route::get('/addons', [ShopAddonController::class, 'index'])->name('.addons');
+        Route::post('/addons', [ShopAddonController::class, 'store'])->name('.addons.store');
+        Route::put('/addons/{addon:id}', [ShopAddonController::class, 'update'])->name('.addons.update');
+        Route::delete('/addons/{addon:id}', [ShopAddonController::class, 'destroy'])->name('.addons.delete');
+    });
 
     Route::get('/tebex', [TebexSettingsController::class, 'index'])->name('.tebex');
     Route::put('/tebex', [TebexSettingsController::class, 'update'])->name('.tebex.update');
@@ -219,24 +228,30 @@ Route::prefix('/shop')->name('api.admin.shop')->group(function (): void {
     // Crediting a flagged payment mints tokens: a browser session only, never an API key.
     Route::post('/tebex/payments/{payment:id}/approve', [TebexPaymentController::class, 'approve'])->middleware(RequireSessionAuthentication::class)->name('.tebex.payments.approve');
 
-    Route::get('/token-packs', [TokenPackController::class, 'index'])->name('.token-packs');
-    Route::post('/token-packs', [TokenPackController::class, 'store'])->name('.token-packs.store');
-    Route::put('/token-packs/{tokenPack:id}', [TokenPackController::class, 'update'])->name('.token-packs.update');
-    Route::delete('/token-packs/{tokenPack:id}', [TokenPackController::class, 'destroy'])->name('.token-packs.delete');
+    Route::middleware('feature:token-packs')->group(function (): void {
+        Route::get('/token-packs', [TokenPackController::class, 'index'])->name('.token-packs');
+        Route::post('/token-packs', [TokenPackController::class, 'store'])->name('.token-packs.store');
+        Route::put('/token-packs/{tokenPack:id}', [TokenPackController::class, 'update'])->name('.token-packs.update');
+        Route::delete('/token-packs/{tokenPack:id}', [TokenPackController::class, 'destroy'])->name('.token-packs.delete');
+    });
 
     // Coupons and referrals (phase 7 Task C).
-    Route::get('/coupons', [CouponController::class, 'index'])->name('.coupons');
-    Route::get('/coupons/redemptions', [CouponController::class, 'redemptions'])->name('.coupons.redemptions');
-    Route::post('/coupons', [CouponController::class, 'store'])->name('.coupons.store');
-    Route::put('/coupons/{coupon:id}', [CouponController::class, 'update'])->name('.coupons.update');
-    Route::delete('/coupons/{coupon:id}', [CouponController::class, 'destroy'])->name('.coupons.delete');
+    Route::middleware('feature:coupons')->group(function (): void {
+        Route::get('/coupons', [CouponController::class, 'index'])->name('.coupons');
+        Route::get('/coupons/redemptions', [CouponController::class, 'redemptions'])->name('.coupons.redemptions');
+        Route::post('/coupons', [CouponController::class, 'store'])->name('.coupons.store');
+        Route::put('/coupons/{coupon:id}', [CouponController::class, 'update'])->name('.coupons.update');
+        Route::delete('/coupons/{coupon:id}', [CouponController::class, 'destroy'])->name('.coupons.delete');
+    });
 
-    Route::get('/referrals', [ReferralController::class, 'index'])->name('.referrals');
-    Route::get('/referrals/settings', [ReferralController::class, 'settings'])->name('.referrals.settings');
-    Route::put('/referrals/settings', [ReferralController::class, 'updateSettings'])->name('.referrals.settings.update');
-    // Approving lets a referral mint its rewards: a browser session only, never an API key.
-    Route::post('/referrals/{referral:id}/approve', [ReferralController::class, 'approve'])->middleware(RequireSessionAuthentication::class)->name('.referrals.approve');
-    Route::post('/referrals/{referral:id}/reject', [ReferralController::class, 'reject'])->middleware(RequireSessionAuthentication::class)->name('.referrals.reject');
+    Route::middleware('feature:referrals')->group(function (): void {
+        Route::get('/referrals', [ReferralController::class, 'index'])->name('.referrals');
+        Route::get('/referrals/settings', [ReferralController::class, 'settings'])->name('.referrals.settings');
+        Route::put('/referrals/settings', [ReferralController::class, 'updateSettings'])->name('.referrals.settings.update');
+        // Approving lets a referral mint its rewards: a browser session only, never an API key.
+        Route::post('/referrals/{referral:id}/approve', [ReferralController::class, 'approve'])->middleware(RequireSessionAuthentication::class)->name('.referrals.approve');
+        Route::post('/referrals/{referral:id}/reject', [ReferralController::class, 'reject'])->middleware(RequireSessionAuthentication::class)->name('.referrals.reject');
+    });
 });
 
 /*
@@ -264,16 +279,18 @@ Route::prefix('/billing')->name('api.admin.billing')->group(function (): void {
 | The admin chat, providers (keys are write-only), settings and usage. Panel sessions only.
 |
 */
-Route::prefix('/assistant')->name('api.admin.assistant')->middleware(RequireSessionAuthentication::class)->group(function (): void {
-    Route::get('/conversations', [AdminConversationController::class, 'index'])->name('.conversations')->withoutScopedBindings();
-    Route::post('/conversations', [AdminConversationController::class, 'store'])->middleware('throttle:20,1')->name('.conversations.store')->withoutScopedBindings();
-    Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('.conversations.view')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/messages', [AdminConversationController::class, 'message'])->middleware('throttle:30,1')->name('.conversations.message')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/tool-calls/{toolCall}/approve', [AdminConversationController::class, 'approve'])->name('.conversations.approve')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/tool-calls/{toolCall}/deny', [AdminConversationController::class, 'deny'])->name('.conversations.deny')->withoutScopedBindings();
-    Route::post('/conversations/{conversation}/stop', [AdminConversationController::class, 'stop'])->name('.conversations.stop')->withoutScopedBindings();
-    Route::put('/conversations/{conversation}/approval-mode', [AdminConversationController::class, 'approvalMode'])->name('.conversations.approval-mode')->withoutScopedBindings();
-    Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('.conversations.delete')->withoutScopedBindings();
+Route::prefix('/assistant')->name('api.admin.assistant')->middleware([RequireSessionAuthentication::class, 'feature:ai-assistant'])->group(function (): void {
+    Route::middleware('feature:ai-admin-assistant')->group(function (): void {
+        Route::get('/conversations', [AdminConversationController::class, 'index'])->name('.conversations')->withoutScopedBindings();
+        Route::post('/conversations', [AdminConversationController::class, 'store'])->middleware('throttle:20,1')->name('.conversations.store')->withoutScopedBindings();
+        Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('.conversations.view')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/messages', [AdminConversationController::class, 'message'])->middleware('throttle:30,1')->name('.conversations.message')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/tool-calls/{toolCall}/approve', [AdminConversationController::class, 'approve'])->name('.conversations.approve')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/tool-calls/{toolCall}/deny', [AdminConversationController::class, 'deny'])->name('.conversations.deny')->withoutScopedBindings();
+        Route::post('/conversations/{conversation}/stop', [AdminConversationController::class, 'stop'])->name('.conversations.stop')->withoutScopedBindings();
+        Route::put('/conversations/{conversation}/approval-mode', [AdminConversationController::class, 'approvalMode'])->name('.conversations.approval-mode')->withoutScopedBindings();
+        Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('.conversations.delete')->withoutScopedBindings();
+    });
 
     Route::get('/providers', [AiProviderController::class, 'index'])->name('.providers');
     Route::post('/providers', [AiProviderController::class, 'store'])->name('.providers.store');
@@ -370,18 +387,24 @@ Route::prefix('/nodes/{node:id}')->name('api.admin.nodes')->group(function (): v
     Route::get('/system-information', SystemInformationController::class)->name('.system-information');
     Route::post('/deploy-token', DeployTokenController::class)->middleware(RequireSessionAuthentication::class)->name('.deploy-token');
     Route::get('/utilization', UtilizationController::class)->name('.utilization');
-    Route::get('/playit', [PlayitController::class, 'show'])->name('.playit');
-    Route::put('/playit', [PlayitController::class, 'update'])->name('.playit.update');
-    Route::post('/playit/test', [PlayitController::class, 'test'])->name('.playit.test');
-    Route::get('/gateway', [GatewayController::class, 'show'])->name('.gateway');
-    Route::put('/gateway', [GatewayController::class, 'update'])->name('.gateway.update');
-    Route::post('/gateway/check', [GatewayController::class, 'check'])->name('.gateway.check');
-    Route::get('/minecraft-entrance', [MinecraftEntranceController::class, 'show'])->name('.minecraft-entrance');
-    Route::put('/minecraft-entrance', [MinecraftEntranceController::class, 'update'])->name('.minecraft-entrance.update');
-    Route::post('/minecraft-entrance/proxy-protocol', [MinecraftEntranceController::class, 'applyProxyProtocol'])->name('.minecraft-entrance.proxy-protocol');
+    Route::middleware('feature:playit-tunnels')->group(function (): void {
+        Route::get('/playit', [PlayitController::class, 'show'])->name('.playit');
+        Route::put('/playit', [PlayitController::class, 'update'])->name('.playit.update');
+        Route::post('/playit/test', [PlayitController::class, 'test'])->name('.playit.test');
+    });
+    Route::middleware('feature:game-gateway')->group(function (): void {
+        Route::get('/gateway', [GatewayController::class, 'show'])->name('.gateway');
+        Route::put('/gateway', [GatewayController::class, 'update'])->name('.gateway.update');
+        Route::post('/gateway/check', [GatewayController::class, 'check'])->name('.gateway.check');
+    });
+    Route::middleware('feature:minecraft-entrance')->group(function (): void {
+        Route::get('/minecraft-entrance', [MinecraftEntranceController::class, 'show'])->name('.minecraft-entrance');
+        Route::put('/minecraft-entrance', [MinecraftEntranceController::class, 'update'])->name('.minecraft-entrance.update');
+        Route::post('/minecraft-entrance/proxy-protocol', [MinecraftEntranceController::class, 'applyProxyProtocol'])->name('.minecraft-entrance.proxy-protocol');
+    });
     // "Set up automatic tunnels" changes the node's agent key (and its state shows the claim URL):
     // a browser session only.
-    Route::middleware(RequireSessionAuthentication::class)->group(function (): void {
+    Route::middleware([RequireSessionAuthentication::class, 'feature:playit-tunnels'])->group(function (): void {
         Route::get('/playit/switch', [PlayitSwitchController::class, 'show'])->name('.playit.switch');
         Route::post('/playit/switch/reconcile', [PlayitSwitchController::class, 'reconcile'])->name('.playit.switch.reconcile');
         Route::post('/playit/switch', [PlayitSwitchController::class, 'start'])->name('.playit.switch.start');
@@ -402,7 +425,7 @@ Route::prefix('/nodes/{node:id}')->name('api.admin.nodes')->group(function (): v
 | Endpoint: /api/admin/tunnels
 |
 */
-Route::prefix('/tunnels')->name('api.admin.tunnels')->group(function (): void {
+Route::prefix('/tunnels')->name('api.admin.tunnels')->middleware('feature:playit-tunnels')->group(function (): void {
     Route::get('/', [TunnelController::class, 'index']);
     Route::post('/', [TunnelController::class, 'store'])->name('.store');
     // Links tunnels made by hand on playit.gg to servers: a browser session only, never an API key.
@@ -470,8 +493,8 @@ Route::prefix('/servers')->name('api.admin.servers')->group(function (): void {
     Route::post('/{server:admin_identifier}/settings/toggle-install', ToggleInstallController::class)->name('.toggle-install');
 
     // The public page's place on the server discovery page at /servers.
-    Route::get('/{server:admin_identifier}/page', [ServerPageDiscoveryController::class, 'show'])->name('.page');
-    Route::put('/{server:admin_identifier}/page/discovery', [ServerPageDiscoveryController::class, 'update'])->name('.page.discovery');
+    Route::get('/{server:admin_identifier}/page', [ServerPageDiscoveryController::class, 'show'])->middleware('feature:public-server-pages')->name('.page');
+    Route::put('/{server:admin_identifier}/page/discovery', [ServerPageDiscoveryController::class, 'update'])->middleware('feature:server-discovery')->name('.page.discovery');
 
     // Shop billing (phase 3 Task T).
     Route::get('/{server:admin_identifier}/subscription', [ServerSubscriptionController::class, 'show'])->name('.subscription');
@@ -749,27 +772,35 @@ Route::prefix('/settings')->name('api.admin.settings')->group(function (): void 
         ->name('.legal.update');
 
     // The help center articles (Admin > Settings > Help).
-    Route::get('/help', [HelpController::class, 'index'])->name('.help');
-    Route::put('/help/{article}', [HelpController::class, 'update'])
-        ->where('article', HelpArticles::SLUG_PATTERN)
-        ->name('.help.update');
-    Route::delete('/help/{article}', [HelpController::class, 'destroy'])
-        ->where('article', HelpArticles::SLUG_PATTERN)
-        ->name('.help.reset');
+    Route::middleware('feature:help-center')->group(function (): void {
+        Route::get('/help', [HelpController::class, 'index'])->name('.help');
+        Route::put('/help/{article}', [HelpController::class, 'update'])
+            ->where('article', HelpArticles::SLUG_PATTERN)
+            ->name('.help.update');
+        Route::delete('/help/{article}', [HelpController::class, 'destroy'])
+            ->where('article', HelpArticles::SLUG_PATTERN)
+            ->name('.help.reset');
+    });
 
     // Phase 6: one-click plugins (the CurseForge API key).
-    Route::get('/plugins', [PluginSettingsController::class, 'index'])->name('.plugins');
-    Route::put('/plugins', [PluginSettingsController::class, 'update'])->name('.plugins.update');
+    Route::get('/plugins', [PluginSettingsController::class, 'index'])->middleware('feature:plugins')->name('.plugins');
+    Route::put('/plugins', [PluginSettingsController::class, 'update'])->middleware('feature:plugins')->name('.plugins.update');
 
     // The public status page and the nodes it shows.
-    Route::get('/status', [StatusPageController::class, 'index'])->name('.status');
-    Route::put('/status', [StatusPageController::class, 'update'])->name('.status.update');
+    Route::get('/status', [StatusPageController::class, 'index'])->middleware('feature:status-page')->name('.status');
+    Route::put('/status', [StatusPageController::class, 'update'])->middleware('feature:status-page')->name('.status.update');
 
     // Global subuser permission templates (phase 6 Task F).
-    Route::get('/permission-templates', [PermissionTemplateController::class, 'index'])->name('.permission-templates');
-    Route::post('/permission-templates', [PermissionTemplateController::class, 'store'])->name('.permission-templates.store');
-    Route::put('/permission-templates/{permissionTemplate:id}', [PermissionTemplateController::class, 'update'])->name('.permission-templates.update');
-    Route::delete('/permission-templates/{permissionTemplate:id}', [PermissionTemplateController::class, 'destroy'])->name('.permission-templates.delete');
+    Route::middleware('feature:permission-templates')->group(function (): void {
+        Route::get('/permission-templates', [PermissionTemplateController::class, 'index'])->name('.permission-templates');
+        Route::post('/permission-templates', [PermissionTemplateController::class, 'store'])->name('.permission-templates.store');
+        Route::put('/permission-templates/{permissionTemplate:id}', [PermissionTemplateController::class, 'update'])->name('.permission-templates.update');
+        Route::delete('/permission-templates/{permissionTemplate:id}', [PermissionTemplateController::class, 'destroy'])->name('.permission-templates.delete');
+    });
+
+    // The panel feature switches (Admin > Settings > General > Features).
+    Route::get('/features', [FeatureController::class, 'index'])->name('.features');
+    Route::put('/features', [FeatureController::class, 'update'])->name('.features.update');
 });
 
 /*

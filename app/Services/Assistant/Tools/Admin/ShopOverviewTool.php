@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pterodactyl\Services\Assistant\Tools\Admin;
 
 use Carbon\CarbonImmutable;
+use Pterodactyl\Contracts\Features\BelongsToFeature;
 use Pterodactyl\Enum\Permissions;
 use Pterodactyl\Models\Billing\ServerSubscription;
 use Pterodactyl\Models\Billing\ShopPlan;
@@ -19,9 +20,14 @@ use Pterodactyl\Services\Billing\ShopSettings;
  * Headline numbers of the token shop: plans, subscriptions by status, tokens held by users,
  * and the last 30 days of token movements and Tebex payments.
  */
-final class ShopOverviewTool extends AdminTool
+final class ShopOverviewTool extends AdminTool implements BelongsToFeature
 {
     public const int DAYS = 30;
+
+    public function feature(): string
+    {
+        return 'shop';
+    }
 
     public function name(): string
     {

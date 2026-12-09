@@ -12,6 +12,7 @@ use Knuckles\Scribe\Attributes\Response as ScribeResponse;
 use Knuckles\Scribe\Attributes\ResponseField;
 use Knuckles\Scribe\Attributes\Subgroup;
 use Pterodactyl\Exceptions\Billing\SubscriptionRenewalException;
+use Pterodactyl\Exceptions\Http\FeatureDisabledException;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
 use Pterodactyl\Http\Requests\Api\Client\Subscriptions\KeepTrialRequest;
@@ -23,6 +24,7 @@ use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
 use Pterodactyl\Services\Billing\SubscriptionService;
 use Pterodactyl\Services\Billing\TrialService;
+use Pterodactyl\Services\Features\Features;
 use Pterodactyl\Services\Query\ServerQuery;
 use Pterodactyl\Services\Sleep\ServerSleep;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -97,6 +99,8 @@ class SubscriptionController extends ClientApiController
         $subscription = $this->subscriptionOf($request->user(), $server);
 
         if ($request->has('auto_sleep')) {
+            throw_unless(Features::on('auto-sleep'), FeatureDisabledException::class, 'auto-sleep');
+
             $enable = $request->boolean('auto_sleep');
             if ($enable && ! $sleep->allowed($subscription)) {
                 throw ValidationException::withMessages(['auto_sleep' => "This server's plan does not include auto-sleep."]);

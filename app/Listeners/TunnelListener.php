@@ -10,6 +10,7 @@ use Pterodactyl\Events\Server\Deleting;
 use Pterodactyl\Events\Server\Updated;
 use Pterodactyl\Extensions\Illuminate\Events\Contracts\SubscribesToEvents;
 use Pterodactyl\Models\Billing\ServerTunnel;
+use Pterodactyl\Services\Features\Features;
 use Pterodactyl\Services\Tunnels\TunnelService;
 use Throwable;
 
@@ -24,6 +25,11 @@ class TunnelListener implements SubscribesToEvents
 
     public function created(Created $event): void
     {
+        // Playit tunnels switched off: new servers get none (Admin > Settings > Features).
+        if (! Features::on('playit-tunnels')) {
+            return;
+        }
+
         $this->safely(function () use ($event): void {
             $event->server->loadMissing('node');
             if ($event->server->node->hasPlayitAgent()) {
@@ -48,7 +54,7 @@ class TunnelListener implements SubscribesToEvents
      */
     public function updated(Updated $event): void
     {
-        if (! $event->server->wasChanged('allocation_id')) {
+        if (! $event->server->wasChanged('allocation_id') || ! Features::on('playit-tunnels')) {
             return;
         }
 

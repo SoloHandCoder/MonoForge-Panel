@@ -19,6 +19,11 @@ use Pterodactyl\Tests\Support\Assistant\FakeAi;
 
 uses(AdminApiIntegrationTestCase::class);
 
+// The admin pages of a panel feature exist only while it is on (Admin > Settings > Features).
+beforeEach(function (): void {
+    config()->set('monoforge.ai.enabled', true);
+});
+
 test('a user who is not a root administrator is refused everywhere', function (string $method, string $uri): void {
     FakeAi::enable();
     $this->actingAsNonAdmin();
@@ -156,7 +161,7 @@ test('the provider test reports success and failure without charging', function 
 
 test('settings are read and stored', function (): void {
     $provider = FakeAi::provider();
-    $this->getJson('/api/admin/assistant/settings')->assertOk()->assertJsonPath('enabled', false)->assertJsonPath('ratio', 1000)->assertJsonPath('free_tokens_monthly', 50000);
+    $this->getJson('/api/admin/assistant/settings')->assertOk()->assertJsonPath('enabled', true)->assertJsonPath('ratio', 1000)->assertJsonPath('free_tokens_monthly', 50000);
 
     $settings = [
         'enabled' => true,

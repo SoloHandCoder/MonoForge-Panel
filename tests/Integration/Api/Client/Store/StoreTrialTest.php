@@ -288,11 +288,12 @@ test('the panel-wide limit of running trials applies', function (): void {
 test('only trialable plans of an open store, with trials on', function (): void {
     startTrial($this->user, ['plan_id' => $this->otherPlan->id])->assertUnprocessable()->assertJsonPath('errors.0.detail', 'That plan has no free trial.');
 
+    // The trials switch is the "free-trials" panel feature: while it is off the route is not there.
     config(['monoforge.shop.trials.enabled' => false]);
-    startTrial($this->user)->assertForbidden()->assertJsonPath('errors.0.detail', 'Free trials are not available right now.');
+    startTrial($this->user)->assertNotFound()->assertJsonPath('errors.0.code', 'FeatureDisabledException');
 
     config(['monoforge.shop.trials.enabled' => true, 'monoforge.shop.enabled' => false]);
-    startTrial($this->user)->assertForbidden();
+    startTrial($this->user)->assertNotFound();
 
     expect(Server::query()->where('owner_id', $this->user->id)->exists())->toBeFalse();
 });

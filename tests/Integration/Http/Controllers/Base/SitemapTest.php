@@ -197,5 +197,7 @@ test('the status and legal pages carry their title and may be indexed', function
 test('a turned off status page stays out of search', function (): void {
     StatusPageSettings::save(false, []);
 
-    expect((string) $this->get('/status')->getContent())->toContain('<meta name="robots" content="noindex">')->not->toContain('Status | MonoForge');
+    // The page is gone while the status page is off (the feature switch is the same setting).
+    $this->get('/status')->assertNotFound();
+    expect(resolve(SeoFiles::class)->robots())->not->toContain('Allow: /status');
 });

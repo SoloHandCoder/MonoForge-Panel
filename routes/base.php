@@ -34,16 +34,19 @@ Route::get('/locales/locale.json', LocaleController::class)
 // The script a node runs to switch playit.gg to the agent the panel set up: public, it holds no secret.
 Route::get('/scripts/playit-switch-agent.sh', PlayitSwitchScriptController::class)
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
+    ->middleware('feature:playit-tunnels')
     ->name('scripts.playit-switch-agent');
 
 // The game gateway script for a VPS and a node (scripts/monoforge/gateway.sh): public, it holds no secret.
 Route::get('/scripts/gateway.sh', GatewayScriptController::class)
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
+    ->middleware('feature:game-gateway')
     ->name('scripts.gateway');
 
 // The shared Minecraft entrance router for a node (scripts/monoforge/mc-router.sh): public, it holds no secret.
 Route::get('/scripts/mc-router.sh', MinecraftRouterScriptController::class)
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
+    ->middleware('feature:minecraft-entrance')
     ->name('scripts.mc-router');
 
 // The Terms of Service, Privacy Policy and Refund Policy: public, and reachable by a user
@@ -56,16 +59,19 @@ Route::get('/legal/{document}', LegalPageController::class)
 // The public status page, readable without signing in.
 Route::get('/status', [IndexController::class, 'index'])
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
+    ->middleware('feature:status-page')
     ->name('status');
 
 // The help center and its articles: public and indexable; the server adds each page's title and
 // description, the SPA renders the articles.
 Route::get('/help', [HelpPageController::class, 'index'])
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
+    ->middleware('feature:help-center')
     ->name('help');
 Route::get('/help/{article}', [HelpPageController::class, 'show'])
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
     ->where('article', HelpArticles::SLUG_PATTERN)
+    ->middleware('feature:help-center')
     ->name('help.article');
 
 // A referral link: remembers the code for 30 days and sends the visitor on to sign up.
@@ -80,12 +86,14 @@ Route::get('/r/{code}', ReferralLinkController::class)
 Route::get('/s/{slug}', [IndexController::class, 'serverPage'])
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
     ->where('slug', ServerPageSlug::PATTERN)
+    ->middleware('feature:public-server-pages')
     ->name('server-page');
 
 // The server discovery page: the published server pages that are listed, readable without
 // signing in and indexable; the server adds the title and description, the SPA renders the list.
 Route::get('/servers', ServerDiscoveryPageController::class)
     ->withoutMiddleware(['auth', RequireTwoFactorAuthentication::class])
+    ->middleware('feature:server-discovery')
     ->name('servers');
 
 // A public server page's banner image. Stateless, like the extension files below.
@@ -93,12 +101,13 @@ Route::get('/s/{slug}/banner/{file}', ServerPageBannerController::class)
     ->withoutMiddleware(['web', 'auth.session', RequireTwoFactorAuthentication::class])
     ->where('slug', ServerPageSlug::PATTERN)
     ->where('file', ServerPageBanners::NAME_PATTERN)
+    ->middleware('feature:public-server-pages')
     ->name('server-page.banner');
 
 // The sitemap of the public pages. Stateless: no session or cookies, so it can be cached.
 Route::get('/sitemap.xml', SitemapController::class)
     ->withoutMiddleware(['web', 'auth.session', RequireTwoFactorAuthentication::class])
-    ->middleware('throttle:60,1')
+    ->middleware(['throttle:60,1', 'feature:sitemap'])
     ->name('sitemap');
 
 // Files uploaded through extension `file` settings. Public and stateless: no

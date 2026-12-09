@@ -336,11 +336,11 @@ test('the account page shows the link, the stats and masked referrals', function
         ->assertJsonPath('referrals.1.reward_tokens', 200)
         ->assertJsonMissing(['email' => 'alexander@example.com']);
 
+    // The referrals switch is a panel feature: the page's API is not there while it is off.
     ReferralSettings::store(false, 200, 10);
     $this->actingAs($this->referrer)->getJson('/api/client/account/referrals')
-        ->assertOk()
-        ->assertJsonPath('enabled', false)
-        ->assertJsonPath('code', null);
+        ->assertNotFound()
+        ->assertJsonPath('errors.0.code', 'FeatureDisabledException');
 });
 
 test('admins read and change the settings; approving is root-only from a session', function (): void {

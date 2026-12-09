@@ -7,6 +7,7 @@ namespace Pterodactyl\Tests\Pest\Integration\Api\Admin\Settings\StatusPageSettin
 use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Node;
+use Pterodactyl\Services\Features\Features;
 use Pterodactyl\Services\Status\PublicStatusService;
 use Pterodactyl\Services\Status\StatusPageSettings;
 use Pterodactyl\Tests\Integration\Api\Admin\AdminApiIntegrationTestCase;
@@ -58,6 +59,10 @@ test('updating turns the page off, hides nodes, renames them and clears the publ
     expect(StatusPageSettings::enabled())->toBeFalse()
         ->and(Cache::has(PublicStatusService::CACHE_KEY))->toBeFalse()
         ->and(array_map(fn (array $row): array => [$row['node']->id, $row['name']], StatusPageSettings::visibleNodes()))->toBe([[$shown->id, 'Frankfurt']]);
+
+    // Turned off, its settings are only reachable again once the feature is switched back on.
+    $this->getJson(route('api.admin.settings.status'))->assertNotFound();
+    Features::instance()->store(['status-page' => true]);
 
     // A node left out keeps its choice; a blank name goes back to the default.
     $this->putJson(route('api.admin.settings.status.update'), [

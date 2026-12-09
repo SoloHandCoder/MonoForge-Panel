@@ -19,6 +19,7 @@ use Pterodactyl\Models\Billing\TebexPayment;
 use Pterodactyl\Models\Billing\TokenTransaction;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
+use Pterodactyl\Services\Features\Features;
 
 /**
  * Checks and redeems coupons. A redemption is atomic: it runs in one transaction under the
@@ -86,6 +87,7 @@ class CouponService
      */
     public function preview(User $user, string $code, ShopPlan $plan, int $total): CouponDiscount
     {
+        $this->ensureOn();
         $coupon = $this->find($code) ?? throw CouponException::invalid();
         $this->check($coupon, $user, $plan, null);
 
@@ -101,6 +103,8 @@ class CouponService
      */
     public function redeemForPurchase(User $user, string $code, ShopPlan $plan, int $total, string $reference, ?string $ip): CouponDiscount
     {
+        $this->ensureOn();
+
         return DB::transaction(function () use ($user, $code, $plan, $total, $reference, $ip): CouponDiscount {
             $coupon = $this->lock($code);
             $this->lockUser($user);
@@ -151,6 +155,8 @@ class CouponService
      */
     public function redeemTokens(User $user, string $code, ?string $ip): CouponRedemption
     {
+        $this->ensureOn();
+
         // Asked before the code is looked at, so it says nothing about the code.
         $identities = TrialFingerprint::linkedIdentities($user);
         throw_if($identities === [], CouponException::class, self::LINK_ACCOUNT);
@@ -217,6 +223,17 @@ class CouponService
     }
 
     /**
+     * Coupons switched off in Admin > Settings > Features take no code, at checkout either; the
+     * same answer for every code, so codes cannot be probed for.
+     *
+     * @throws CouponException
+     */
+    private function ensureOn(): void
+    {
+        throw_unless(Features::on('coupons'), CouponException::class, 'Coupons are turned off.');
+    }
+
+    /**
      * @throws CouponException
      */
     private function lock(string $code): Coupon
@@ -241,6 +258,7 @@ class CouponService
      */
     private function check(Coupon $coupon, User $user, ?ShopPlan $plan, ?string $network): void
     {
+
         // One answer for every reason a code cannot be used, so codes cannot be probed for.
         throw_unless($coupon->enabled, CouponException::invalid());
 

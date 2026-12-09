@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pterodactyl\Services\Assistant\Tools;
 
+use Pterodactyl\Contracts\Features\BelongsToFeature;
 use Pterodactyl\Exceptions\Assistant\AssistantUnavailableException;
 use Pterodactyl\Exceptions\Assistant\ToolException;
 use Pterodactyl\Models\Assistant\AiConversation;
@@ -16,11 +17,16 @@ use Pterodactyl\Services\Assistant\ToolResult;
  * assistants. Offered only while an admin has turned web search on and it is set up (see
  * WebSearch); the answer and its sources are shown on the call's card.
  */
-final class WebSearchTool extends AbstractTool
+final class WebSearchTool extends AbstractTool implements BelongsToFeature
 {
     public const int MAX_QUERY = 300;
 
     public function __construct(private readonly WebSearch $search) {}
+
+    public function feature(): string
+    {
+        return 'ai-web-search';
+    }
 
     public function name(): string
     {
