@@ -30,6 +30,7 @@ export const FEATURE_KEYS = [
     'coupons',
     'token-packs',
     'referrals',
+    'daily-rewards',
     'support-tickets',
     'help-center',
     'status-page',
