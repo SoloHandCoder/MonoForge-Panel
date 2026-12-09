@@ -34,6 +34,8 @@ import { useLoadedServer } from './loadedServer';
 import { statMetric as metric, type ServerRunState, type ServerStatMetric } from './state';
 // The console page places the feature prompts, so they are implemented with it.
 import { featureViews, type ServerFeatureView } from './features';
+// The usage history graphs sit on the console page, so they load with it.
+import './usageHistory';
 
 export type {
     ConsoleLine,

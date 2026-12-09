@@ -24,6 +24,7 @@ export const FEATURE_KEYS = [
     'schedule-presets',
     'crash-alerts',
     'world-transfer',
+    'usage-history',
     'shop',
     'free-trials',
     'coupons',

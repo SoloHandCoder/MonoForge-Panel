@@ -12,6 +12,7 @@ use Pterodactyl\Console\Commands\Billing\AutoSleepCommand;
 use Pterodactyl\Console\Commands\Billing\PayReferralsCommand;
 use Pterodactyl\Console\Commands\Billing\ProcessSubscriptionsCommand;
 use Pterodactyl\Console\Commands\MonoForge\RefreshServerDiscoveryCommand;
+use Pterodactyl\Console\Commands\Server\SampleUsageCommand;
 use Pterodactyl\Console\Commands\Status\CheckStatusCommand;
 use Pterodactyl\Console\Commands\Tunnels\SyncTunnelsCommand;
 use Pterodactyl\Console\Scheduler;
@@ -168,6 +169,7 @@ test('scheduled work of a feature that is off skips', function (string $command,
     [SyncTunnelsCommand::class, 'playit-tunnels'],
     [CheckStatusCommand::class, 'status-page'],
     [RefreshServerDiscoveryCommand::class, 'server-discovery'],
+    [SampleUsageCommand::class, 'usage-history'],
 ]);
 
 test('the crash check skips while the crash alerts are off and so is the crash doctor or the server assistant it needs', function (): void {

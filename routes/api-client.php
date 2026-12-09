@@ -48,6 +48,7 @@ use Pterodactyl\Http\Controllers\Api\Client\Servers\SettingsController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\SleepController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\StartupController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\SubuserController;
+use Pterodactyl\Http\Controllers\Api\Client\Servers\UsageHistoryController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\WebsocketController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\WorldController;
 use Pterodactyl\Http\Controllers\Api\Client\SSHKeyController;
@@ -233,6 +234,8 @@ Route::group([
         Route::put('/', [ServerAlertsController::class, 'update'])->middleware('throttle:10,1')->name('api:client:server.alerts.update');
         Route::post('/test', [ServerAlertsController::class, 'test'])->middleware('throttle:5,1')->name('api:client:server.alerts.test');
     });
+    // The usage history graphs on the console page.
+    Route::get('/usage-history', UsageHistoryController::class)->middleware('feature:usage-history')->name('api:client:server.usage-history');
 
     Route::group(['prefix' => '/databases'], function (): void {
         Route::get('/', [DatabaseController::class, 'index']);

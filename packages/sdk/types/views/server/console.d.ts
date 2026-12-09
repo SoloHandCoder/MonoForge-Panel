@@ -6,6 +6,7 @@ import type { ServerPlayers } from "../../components/server/console/consoleGame.
 import type { ConsoleLine, ConsoleLineLevel, ConsoleOutput, ConsoleSegment } from "../../components/server/console/consoleOutput.js";
 import { type ServerRunState, type ServerStatMetric } from "./state.js";
 import { type ServerFeatureView } from "./features.js";
+import "./usageHistory.js";
 export type { ConsoleLine, ConsoleLineLevel, ConsoleOutput, ConsoleSegment, ServerGraphPoint, ServerNetworkPoint, ServerPlayers, ServerRunState, ServerStatMetric, };
 export interface ServerConsoleModel {
     readonly name: string;

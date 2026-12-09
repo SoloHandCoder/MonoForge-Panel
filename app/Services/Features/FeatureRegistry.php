@@ -206,6 +206,15 @@ final class FeatureRegistry
                 setting: $own('world-transfer'),
                 offWarning: 'Players can no longer upload or download worlds. A transfer that already started finishes, and its temporary files are still cleaned up.',
             ),
+            new FeatureDefinition(
+                key: 'usage-history',
+                label: 'Usage history',
+                description: 'CPU, memory, disk, network and player graphs over the last day, week and month on the console page.',
+                group: FeatureGroup::Servers,
+                default: true,
+                setting: $own('usage-history'),
+                offWarning: 'Servers stop being sampled and the graphs hide. The history already recorded is kept for 30 days.',
+            ),
 
             // Shop and tokens
             new FeatureDefinition(

@@ -1596,6 +1596,7 @@ the view's layers; a page's **engine slots** are rendered around it by the engin
 | `server.subuserForm` | server | `SubuserFormModel` | `subuser?: SubuserSummary`, `onClose?: () => void` | `server.users.permissions.before` | create, edit, restricted, viewOnly, loading |
 | `server.subusers` | server | `SubuserListModel` |  |  | subusers, empty, readOnly, trial |
 | `server.terminal` | server | `ServerTerminalModel` |  |  | running, connecting, failed, suggestions, scrolledUp, readOnly |
+| `server.usageHistory` | server | `ServerUsageHistoryModel` | `active?: boolean` |  | day, noPlayers, empty, loading, failed, unavailable |
 <!-- /generated:views -->
 
 ### The full example
