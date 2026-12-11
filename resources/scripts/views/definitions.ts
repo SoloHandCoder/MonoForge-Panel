@@ -8,6 +8,7 @@ import { defineView } from './registry';
 const layouts = { load: () => import('./layouts') };
 const search = { load: () => import('./search') };
 const dashboard = { load: () => import('./dashboard') };
+const dailyReward = { load: () => import('./dailyReward') };
 const login = { load: () => import('./auth/login') };
 const password = { load: () => import('./auth/password') };
 const register = { load: () => import('./auth/register') };
@@ -75,6 +76,8 @@ defineView('dashboard.serverCard.identity', {
 });
 defineView('dashboard.serverCard.address', { context: 'app', ...dashboard });
 defineView('dashboard.serverCard.metrics', { context: 'app', ...dashboard });
+// On the dashboard (its module loads with the dashboard's) and the wallet page.
+defineView('dashboard.dailyReward', { context: 'app', ...dailyReward });
 
 defineView('page.auth.login', {
     ...VIEW_PAGES['page.auth.login'],

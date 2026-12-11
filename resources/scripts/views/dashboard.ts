@@ -24,6 +24,8 @@ import { getPageSearch, useDashboardSearch } from '@/router/pageSearch';
 import { createTestServer, createTestServerCard } from './fixtures';
 import { pageStatus, pageStatusFixtures, type PageStatusModel } from './pageStatus';
 import { implementViews, modelFromInput } from './registry';
+// The daily reward card sits on the dashboard: implemented with it, so the page does not wait on another chunk.
+import './dailyReward';
 import {
     runState,
     serverConflict,

@@ -48,6 +48,7 @@ const tones = {
     correction: 'info',
     coupon: 'success',
     referral: 'success',
+    daily_reward: 'success',
 } as const satisfies Record<TokenTransaction['type'], UiTone>;
 
 const columns: TableColumn<Row>[] = [

@@ -1552,6 +1552,7 @@ the view's layers; a page's **engine slots** are rendered around it by the engin
 | `account.twoFactor` | account | `AccountTwoFactorModel` |  |  | disabled, enabled, setup, setupLoading, disabling, recoveryTokens |
 | `activity.log` | app | `ActivityLogModel` | `scope: ActivityScope` |  | account, server, filtered, empty, paged, loading, error |
 | `app.search` | app | `AppSearchModel` |  |  | closed, results, loading, none, short, error |
+| `dashboard.dailyReward` | app | `DailyRewardModel` |  |  | ready, bonusDay, claimed, needsLink, loading, failed, unavailable |
 | `dashboard.serverCard` | app | `ServerCardModel` | `server: Server` |  | running, offline, suspended, loading |
 | `dashboard.serverCard.address` | app | `ServerCardModel` | `model: ServerCardModel`, `server: Server` |  |  |
 | `dashboard.serverCard.identity` | app | `ServerCardModel` | `model: ServerCardModel`, `server: Server` | `dashboard.serverRow.name.after` |  |

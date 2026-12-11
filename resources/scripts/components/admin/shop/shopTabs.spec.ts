@@ -28,6 +28,7 @@ describe('shop tabs', () => {
             'tunnels',
             'coupons',
             'referrals',
+            'daily-rewards',
         ]);
     });
 });

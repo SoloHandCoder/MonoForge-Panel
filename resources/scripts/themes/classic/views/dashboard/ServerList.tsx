@@ -76,6 +76,7 @@ export default function ServerList({ model, className }: ViewProps<'dashboard.se
     return (
         <div className={className}>
             <Welcome model={model} />
+            {!others && <View name='dashboard.dailyReward' className='mb-6' />}
             <PageHeading
                 title='Servers'
                 className='mb-4'

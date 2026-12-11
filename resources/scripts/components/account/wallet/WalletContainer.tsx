@@ -5,6 +5,7 @@ import { httpErrorToHuman } from '@/api/http';
 import { formatTokens, useWallet } from '@/api/account/wallet/queries';
 import TokenPacks from '@/components/store/TokenPacks';
 import TokenPurchaseReturn from '@/components/store/TokenPurchaseReturn';
+import { View } from '@/views/View';
 import RedeemCouponCard from './RedeemCouponCard';
 import TokenLedgerTable from './TokenLedgerTable';
 
@@ -18,6 +19,7 @@ export default function WalletContainer() {
     // Coupons and token packs an administrator switched off are not offered.
     const couponsOn = useFeature('coupons');
     const packsOn = useFeature('token-packs');
+    const rewardsOn = useFeature('daily-rewards');
 
     if (error && !data) {
         return <ServerError message={httpErrorToHuman(error)} />;
@@ -52,6 +54,7 @@ export default function WalletContainer() {
                             <Spinner size='small' />
                         )}
                     </Card>
+                    {rewardsOn && <View name='dashboard.dailyReward' />}
                     {couponsOn && <RedeemCouponCard />}
                 </div>
                 {packsOn && (

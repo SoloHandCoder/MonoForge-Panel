@@ -12,6 +12,8 @@ const mocks = vi.hoisted(() => ({ getWallet: vi.fn() }));
 vi.mock('@/api/generated', () => ({ clientGetWallet: mocks.getWallet }));
 vi.mock('@/components/store/TokenPacks', () => ({ default: () => <p>Token packs</p> }));
 vi.mock('@/components/store/TokenPurchaseReturn', () => ({ default: () => null }));
+// The daily reward card is a view with its own spec (views/dailyReward.spec.tsx).
+vi.mock('@/views/View', () => ({ View: () => null }));
 
 afterEach(() => {
     cleanup();

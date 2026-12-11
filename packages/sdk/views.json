@@ -147,6 +147,24 @@
             "export": "default"
         }
     },
+    "dashboard.dailyReward": {
+        "kind": "block",
+        "context": "app",
+        "slots": [],
+        "fixtures": [
+            "ready",
+            "bonusDay",
+            "claimed",
+            "needsLink",
+            "loading",
+            "failed",
+            "unavailable"
+        ],
+        "classic": {
+            "file": "views/dashboard/DailyReward.tsx",
+            "export": "default"
+        }
+    },
     "dashboard.serverCard": {
         "kind": "block",
         "context": "app",

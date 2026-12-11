@@ -2,6 +2,7 @@
 export type * from './account/types';
 export type * from './activity/types';
 export type * from './auth/types';
+export type * from './dailyReward';
 export type * from './dashboard';
 export type * from './forms';
 export type * from './layouts';

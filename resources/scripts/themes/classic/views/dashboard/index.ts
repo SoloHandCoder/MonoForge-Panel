@@ -4,3 +4,4 @@ export { default as ServerCard } from './ServerCard';
 export { default as ServerCardIdentity } from './ServerCardIdentity';
 export { default as ServerCardAddress } from './ServerCardAddress';
 export { default as ServerCardMetrics } from './ServerCardMetrics';
+export { default as DailyReward } from './DailyReward';
