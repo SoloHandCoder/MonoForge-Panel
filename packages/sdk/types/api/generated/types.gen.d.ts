@@ -910,7 +910,7 @@ export type AdminTokenTransactionAttributes = {
      * The token balance right after this change.
      */
     balance_after: number;
-    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral';
+    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral' | 'gift';
     reference_type: string | null;
     reference_id: string | null;
     description: string;
@@ -2271,6 +2271,131 @@ export type ClientSystemPermissionsResponse = {
         };
     };
 };
+export type ClientTokenGiftAttributes = {
+    /**
+     * The gift ID.
+     */
+    id: number;
+    /**
+     * Always sent.
+     */
+    direction: 'sent' | 'received';
+    /**
+     * The recipient.
+     */
+    username: string;
+    /**
+     * The tokens sent.
+     */
+    tokens: number;
+    /**
+     * The message as stored, or null.
+     */
+    message: string | null;
+    /**
+     * When it was sent (ISO 8601).
+     */
+    created_at: string;
+    /**
+     * Your token balance afterwards.
+     */
+    balance: number;
+};
+export type ClientTokenGiftResource = {
+    object: string;
+    attributes: ClientTokenGiftAttributes;
+};
+export type ClientTokenGiftsAttributes = {
+    limits: {
+        /**
+         * The fewest tokens one gift may be.
+         */
+        min_tokens: number;
+        /**
+         * The most tokens one gift may be.
+         */
+        max_tokens: number;
+        /**
+         * The most tokens you may send in 24 hours; 0 is no limit.
+         */
+        daily_tokens: number;
+        /**
+         * The most gifts you may send in 24 hours; 0 is no limit.
+         */
+        daily_gifts: number;
+        /**
+         * Whether gifts may only go to friends.
+         */
+        friends_only: boolean;
+        /**
+         * The longest message a gift may carry.
+         */
+        message_length: number;
+    };
+    usage: {
+        /**
+         * Tokens you sent as gifts in the last 24 hours.
+         */
+        sent_tokens: number;
+        /**
+         * Gifts you sent in the last 24 hours.
+         */
+        sent_gifts: number;
+        /**
+         * Tokens you may still send in the next 24 hours; null without a limit.
+         */
+        remaining_tokens: number | null;
+        /**
+         * Gifts you may still send in the next 24 hours; null without a limit.
+         */
+        remaining_gifts: number | null;
+    };
+    /**
+     * Whether your account is old enough to send gifts.
+     */
+    can_send: boolean;
+    /**
+     * Why your account cannot send gifts yet; null when it can.
+     */
+    problem: string | null;
+    /**
+     * Your token balance.
+     */
+    balance: number;
+    /**
+     * Your latest gifts, newest first (at most 10).
+     */
+    recent: Array<{
+        /**
+         * The gift ID.
+         */
+        id: number;
+        /**
+         * Whether you sent or received it.
+         */
+        direction: 'sent' | 'received';
+        /**
+         * The other player: the recipient of a gift you sent, the sender of one you received.
+         */
+        username: string;
+        /**
+         * The tokens of the gift.
+         */
+        tokens: number;
+        /**
+         * The plain-text message, or null.
+         */
+        message: string | null;
+        /**
+         * When it was sent (ISO 8601).
+         */
+        created_at: string;
+    }>;
+};
+export type ClientTokenGiftsResource = {
+    object: string;
+    attributes: ClientTokenGiftsAttributes;
+};
 export type ClientTokenTransactionAttributes = {
     id: number;
     /**
@@ -2281,7 +2406,7 @@ export type ClientTokenTransactionAttributes = {
      * The token balance right after this change.
      */
     balance_after: number;
-    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral';
+    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral' | 'gift';
     reference_type: string | null;
     reference_id: string | null;
     description: string;
@@ -3192,6 +3317,40 @@ export type AdminUpdateReferralSettingsRequest = {
      * The min purchase tokens. Must be at least 0. Must not be greater than 100000000.
      */
     min_purchase_tokens?: number;
+};
+export type AdminUpdateGiftSettingsRequest = {
+    /**
+     * The min tokens. Must be at least 1. Must not be greater than 1000000.
+     */
+    min_tokens: number;
+    /**
+     * The max tokens. Must be at least 1. Must not be greater than 1000000.
+     */
+    max_tokens: number;
+    /**
+     * The daily tokens. Must be at least 0. Must not be greater than 1000000.
+     */
+    daily_tokens: number;
+    /**
+     * The daily gifts. Must be at least 0. Must not be greater than 1000.
+     */
+    daily_gifts: number;
+    /**
+     * The daily received tokens. Must be at least 0. Must not be greater than 1000000.
+     */
+    daily_received_tokens: number;
+    /**
+     * The min account age days. Must be at least 0. Must not be greater than 365.
+     */
+    min_account_age_days: number;
+    /**
+     * The friends only.
+     */
+    friends_only: boolean;
+    /**
+     * The block same network.
+     */
+    block_same_network: boolean;
 };
 export type AdminStartAnAdminAssistantConversationRequest = {
     /**
@@ -5640,6 +5799,24 @@ export type ClientRedeemCouponRequest = {
      */
     code: string;
 };
+export type ClientSendGiftRequest = {
+    /**
+     * The recipient's username.
+     */
+    username: string;
+    /**
+     * The tokens to send.
+     */
+    tokens: number;
+    /**
+     * An optional plain-text message, at most 140 characters.
+     */
+    message?: string;
+    /**
+     * A random key of 16 to 100 letters, digits, dashes and underscores, new for every gift.
+     */
+    idempotency_key: string;
+};
 export type ClientUpdateCrashAlertSettingsRequest = {
     /**
      * Whether alerts are emailed.
@@ -7387,6 +7564,130 @@ export type AdminRejectReferralResponseBody = {
     paid_at?: string | null;
     reversed_at?: string | null;
     created_at?: string;
+};
+export type AdminListGiftsResponseBody = {
+    /**
+     * The gifts.
+     */
+    data: Array<{
+        /**
+         * The gift ID.
+         */
+        id: number;
+        sender: {
+            id: number | null;
+            /**
+             * The username when the gift was sent.
+             */
+            username: string;
+            email: string | null;
+        };
+        recipient: {
+            id: number | null;
+            /**
+             * The username when the gift was sent.
+             */
+            username: string;
+            email: string | null;
+        };
+        /**
+         * The tokens of the gift.
+         */
+        tokens: number;
+        /**
+         * The plain-text message, or null.
+         */
+        message: string | null;
+        /**
+         * When it was sent (ISO 8601).
+         */
+        created_at: string;
+    }>;
+    /**
+     * The page of the log.
+     */
+    meta: {
+        /**
+         * The page returned.
+         */
+        current_page: number;
+        /**
+         * The last page.
+         */
+        last_page: number;
+        /**
+         * The number of gifts.
+         */
+        total: number;
+    };
+};
+export type AdminGetGiftSettingsResponseBody = {
+    /**
+     * The fewest tokens one gift may be.
+     */
+    min_tokens: number;
+    /**
+     * The most tokens one gift may be.
+     */
+    max_tokens: number;
+    /**
+     * The most tokens a player may send in 24 hours; 0 is no limit.
+     */
+    daily_tokens: number;
+    /**
+     * The most gifts a player may send in 24 hours; 0 is no limit.
+     */
+    daily_gifts: number;
+    /**
+     * The most gifted tokens a player may receive in 24 hours; 0 is no limit.
+     */
+    daily_received_tokens: number;
+    /**
+     * How many days old an account must be to send a gift.
+     */
+    min_account_age_days: number;
+    /**
+     * Whether gifts may only go to friends.
+     */
+    friends_only: boolean;
+    /**
+     * Whether a gift to an account that signed up from the sender's network is refused.
+     */
+    block_same_network: boolean;
+};
+export type AdminUpdateGiftSettingsResponseBody = {
+    /**
+     * The fewest tokens one gift may be.
+     */
+    min_tokens: number;
+    /**
+     * The most tokens one gift may be.
+     */
+    max_tokens: number;
+    /**
+     * The most tokens a player may send in 24 hours; 0 is no limit.
+     */
+    daily_tokens: number;
+    /**
+     * The most gifts a player may send in 24 hours; 0 is no limit.
+     */
+    daily_gifts: number;
+    /**
+     * The most gifted tokens a player may receive in 24 hours; 0 is no limit.
+     */
+    daily_received_tokens: number;
+    /**
+     * How many days old an account must be to send a gift.
+     */
+    min_account_age_days: number;
+    /**
+     * Whether gifts may only go to friends.
+     */
+    friends_only: boolean;
+    /**
+     * Whether a gift to an account that signed up from the sender's network is refused.
+     */
+    block_same_network: boolean;
 };
 export type AdminGetRevenueResponseBody = {
     /**
@@ -12665,6 +12966,14 @@ export type AdminListReferralsPageQueryParameter = number;
 export type AdminApproveReferralReferralIdPathParameter = number;
 export type AdminRejectReferralReferralIdPathParameter = number;
 /**
+ * Only gifts this user sent or received.
+ */
+export type AdminListGiftsUserQueryParameter = number;
+/**
+ * Page number to return.
+ */
+export type AdminListGiftsPageQueryParameter = number;
+/**
  * The last 7, 30 or 90 days (today included), or custom with from and to. 30 by default.
  */
 export type AdminGetRevenueRangeQueryParameter = '7' | '30' | '90' | 'custom';
@@ -16087,6 +16396,91 @@ export type AdminRejectReferralResponses = {
     200: AdminRejectReferralResponseBody;
 };
 export type AdminRejectReferralResponse = AdminRejectReferralResponses[keyof AdminRejectReferralResponses];
+export type AdminListGiftsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only gifts this user sent or received.
+         */
+        user?: AdminListGiftsUserQueryParameter;
+        /**
+         * Page number to return.
+         */
+        page?: AdminListGiftsPageQueryParameter;
+    };
+    url: '/api/admin/shop/gifts';
+};
+export type AdminListGiftsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type AdminListGiftsError = AdminListGiftsErrors[keyof AdminListGiftsErrors];
+export type AdminListGiftsResponses = {
+    /**
+     * Gifts returned.
+     */
+    200: AdminListGiftsResponseBody;
+};
+export type AdminListGiftsResponse = AdminListGiftsResponses[keyof AdminListGiftsResponses];
+export type AdminGetGiftSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/shop/gifts/settings';
+};
+export type AdminGetGiftSettingsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type AdminGetGiftSettingsError = AdminGetGiftSettingsErrors[keyof AdminGetGiftSettingsErrors];
+export type AdminGetGiftSettingsResponses = {
+    /**
+     * Settings returned.
+     */
+    200: AdminGetGiftSettingsResponseBody;
+};
+export type AdminGetGiftSettingsResponse = AdminGetGiftSettingsResponses[keyof AdminGetGiftSettingsResponses];
+export type AdminUpdateGiftSettingsData = {
+    body: AdminUpdateGiftSettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/admin/shop/gifts/settings';
+};
+export type AdminUpdateGiftSettingsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type AdminUpdateGiftSettingsError = AdminUpdateGiftSettingsErrors[keyof AdminUpdateGiftSettingsErrors];
+export type AdminUpdateGiftSettingsResponses = {
+    /**
+     * Settings saved.
+     */
+    200: AdminUpdateGiftSettingsResponseBody;
+};
+export type AdminUpdateGiftSettingsResponse = AdminUpdateGiftSettingsResponses[keyof AdminUpdateGiftSettingsResponses];
 export type AdminGetRevenueData = {
     body?: never;
     path?: never;
@@ -26285,6 +26679,62 @@ export type ClientRedeemCouponResponses = {
     200: ClientRedeemCouponResponseBody;
 };
 export type ClientRedeemCouponResponse = ClientRedeemCouponResponses[keyof ClientRedeemCouponResponses];
+export type ClientGetGiftsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/client/account/wallet/gifts';
+};
+export type ClientGetGiftsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type ClientGetGiftsError = ClientGetGiftsErrors[keyof ClientGetGiftsErrors];
+export type ClientGetGiftsResponses = {
+    /**
+     * Gifts returned.
+     */
+    200: ClientTokenGiftsResource;
+};
+export type ClientGetGiftsResponse = ClientGetGiftsResponses[keyof ClientGetGiftsResponses];
+export type ClientSendGiftData = {
+    body: ClientSendGiftRequest;
+    path?: never;
+    query?: never;
+    url: '/api/client/account/wallet/gifts';
+};
+export type ClientSendGiftErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The gift is not allowed (balance, limits, account age, friends only, same network, a username no player has).
+     */
+    422: ValidationErrorEnvelope;
+};
+export type ClientSendGiftError = ClientSendGiftErrors[keyof ClientSendGiftErrors];
+export type ClientSendGiftResponses = {
+    /**
+     * The idempotency key already sent this gift; nothing was charged again.
+     */
+    200: ClientTokenGiftResource;
+    /**
+     * Gift sent.
+     */
+    201: ClientTokenGiftResource;
+};
+export type ClientSendGiftResponse = ClientSendGiftResponses[keyof ClientSendGiftResponses];
 export type ClientGetReferralsData = {
     body?: never;
     path?: never;

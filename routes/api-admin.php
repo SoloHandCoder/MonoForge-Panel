@@ -93,6 +93,7 @@ use Pterodactyl\Http\Controllers\Api\Admin\Shop\ShopSettingsController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\ShopTrialController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\TebexPaymentController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\TebexSettingsController;
+use Pterodactyl\Http\Controllers\Api\Admin\Shop\TokenGiftController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\TokenPackController;
 use Pterodactyl\Http\Controllers\Api\Admin\Support\CannedReplyController;
 use Pterodactyl\Http\Controllers\Api\Admin\Support\SupportCategoryController;
@@ -244,6 +245,11 @@ Route::prefix('/shop')->name('api.admin.shop')->group(function (): void {
     // Approving lets a referral mint its rewards: a browser session only, never an API key.
     Route::post('/referrals/{referral:id}/approve', [ReferralController::class, 'approve'])->middleware([RequireSessionAuthentication::class, 'feature:referrals'])->name('.referrals.approve');
     Route::post('/referrals/{referral:id}/reject', [ReferralController::class, 'reject'])->middleware([RequireSessionAuthentication::class, 'feature:referrals'])->name('.referrals.reject');
+
+    // Gift tokens: the limits and the log stay reachable while the feature is off.
+    Route::get('/gifts', [TokenGiftController::class, 'index'])->name('.gifts');
+    Route::get('/gifts/settings', [TokenGiftController::class, 'settings'])->name('.gifts.settings');
+    Route::put('/gifts/settings', [TokenGiftController::class, 'updateSettings'])->name('.gifts.settings.update');
 });
 
 /*

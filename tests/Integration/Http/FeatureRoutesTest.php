@@ -116,6 +116,10 @@ function guardedRoutes(): array
             'POST api/admin/shop/referrals/{referral}/reject',
             'GET api/client/account/referrals',
         ],
+        'token-gifts' => [
+            'GET api/client/account/wallet/gifts',
+            'POST api/client/account/wallet/gifts',
+        ],
         'support-tickets' => [
             // Admin actions that reach players stay behind the switch.
             'PATCH api/admin/support/tickets/{ticket}',
@@ -263,6 +267,9 @@ function adminConfigRoutes(): array
         'GET api/admin/shop/referrals',
         'GET api/admin/shop/referrals/settings',
         'PUT api/admin/shop/referrals/settings',
+        'GET api/admin/shop/gifts',
+        'GET api/admin/shop/gifts/settings',
+        'PUT api/admin/shop/gifts/settings',
         'GET api/admin/support/summary',
         'GET api/admin/support/options',
         'GET api/admin/support/tickets',
@@ -471,6 +478,7 @@ test('players are blocked while an administrator can still set the feature up', 
     'AI' => ['ai-assistant', 'GET /api/client/assistant', '/api/admin/assistant/settings'],
     'trials' => ['free-trials', 'POST /api/client/store/trial', '/api/admin/shop/trials'],
     'referrals' => ['referrals', 'GET /api/client/account/referrals', '/api/admin/shop/referrals/settings'],
+    'gifts' => ['token-gifts', 'GET /api/client/account/wallet/gifts', '/api/admin/shop/gifts/settings'],
     'status page' => ['status-page', 'GET /api/public/status', '/api/admin/settings/status'],
     'tunnels' => ['playit-tunnels', 'GET /scripts/playit-switch-agent.sh', '/api/admin/tunnels/settings'],
     'support' => ['support-tickets', 'GET /api/client/support/tickets', '/api/admin/support/summary'],

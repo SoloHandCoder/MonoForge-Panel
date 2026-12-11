@@ -1479,6 +1479,7 @@ const panelChildren = [
             'tunnels',
             'coupons',
             'referrals',
+            'gifts',
         ] as const
     ).map((tab) =>
         createRoute({

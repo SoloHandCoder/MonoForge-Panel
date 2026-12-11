@@ -70,6 +70,9 @@ class TokenTransaction extends Model
     /** A referral reward, or taking one back (phase 7). */
     public const string TYPE_REFERRAL = 'referral';
 
+    /** Tokens sent to or received from another player as a gift (negative for the sender). */
+    public const string TYPE_GIFT = 'gift';
+
     /** @var list<string> */
     public const array TYPES = [
         self::TYPE_PURCHASE,
@@ -82,6 +85,7 @@ class TokenTransaction extends Model
         self::TYPE_CORRECTION,
         self::TYPE_COUPON,
         self::TYPE_REFERRAL,
+        self::TYPE_GIFT,
     ];
 
     public const null UPDATED_AT = null;

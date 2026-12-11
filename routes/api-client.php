@@ -58,6 +58,7 @@ use Pterodactyl\Http\Controllers\Api\Client\StorePurchaseController;
 use Pterodactyl\Http\Controllers\Api\Client\StoreTrialController;
 use Pterodactyl\Http\Controllers\Api\Client\SubscriptionController;
 use Pterodactyl\Http\Controllers\Api\Client\Support\SupportTicketController;
+use Pterodactyl\Http\Controllers\Api\Client\TokenGiftController;
 use Pterodactyl\Http\Controllers\Api\Client\TokenPurchaseController;
 use Pterodactyl\Http\Controllers\Api\Client\TwoFactorController;
 use Pterodactyl\Http\Controllers\Api\Client\WalletController;
@@ -148,6 +149,11 @@ Route::prefix('/account')->middleware(AccountSubject::class)->group(function ():
     Route::get('/wallet/purchases/{checkout}', TokenPurchaseController::class)->name('api:client.account.wallet.purchase');
     // Free-tokens coupons (phase 7 Task C); discount coupons go with the store purchase.
     Route::post('/wallet/coupons', [CouponController::class, 'store'])->middleware(['feature:coupons', 'throttle:coupon.redeem'])->name('api:client.account.wallet.coupons.redeem');
+    // Gift tokens to another player. Sending moves tokens out of the account: browser sessions only.
+    Route::get('/wallet/gifts', [TokenGiftController::class, 'index'])->middleware('feature:token-gifts')->name('api:client.account.wallet.gifts');
+    Route::post('/wallet/gifts', [TokenGiftController::class, 'store'])
+        ->middleware(['feature:token-gifts', RequireSessionAuthentication::class, 'throttle:gift.send'])
+        ->name('api:client.account.wallet.gifts.send');
     // The referral link and its rewards (phase 7 Task C).
     Route::get('/referrals', [ReferralController::class, 'index'])->middleware('feature:referrals')->name('api:client.account.referrals');
     // Whether crash and downtime alerts of the user's servers are emailed.

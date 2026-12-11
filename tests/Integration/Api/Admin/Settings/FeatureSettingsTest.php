@@ -140,9 +140,12 @@ test('a feature with a setting of its own keeps exactly one switch', function ()
 });
 
 test('features without a stored switch use their defaults', function (): void {
+    // New features that move tokens start off: the owner sets their limits first.
+    $startOff = ['token-gifts'];
+
     foreach (FeatureRegistry::all() as $definition) {
         if (! $definition->reusesSetting()) {
-            expect($definition->default)->toBeTrue("{$definition->key} exists today, so it is on by default");
+            expect($definition->default)->toBe(! in_array($definition->key, $startOff, true), "{$definition->key} has the wrong default");
         }
     }
 

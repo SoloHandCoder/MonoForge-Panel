@@ -6,6 +6,7 @@ import { formatTokens, useWallet } from '@/api/account/wallet/queries';
 import TokenPacks from '@/components/store/TokenPacks';
 import TokenPurchaseReturn from '@/components/store/TokenPurchaseReturn';
 import RedeemCouponCard from './RedeemCouponCard';
+import SendGiftCard from './SendGiftCard';
 import TokenLedgerTable from './TokenLedgerTable';
 
 /**
@@ -18,6 +19,7 @@ export default function WalletContainer() {
     // Coupons and token packs an administrator switched off are not offered.
     const couponsOn = useFeature('coupons');
     const packsOn = useFeature('token-packs');
+    const giftsOn = useFeature('token-gifts');
 
     if (error && !data) {
         return <ServerError message={httpErrorToHuman(error)} />;
@@ -53,6 +55,7 @@ export default function WalletContainer() {
                         )}
                     </Card>
                     {couponsOn && <RedeemCouponCard />}
+                    {giftsOn && <SendGiftCard />}
                 </div>
                 {packsOn && (
                     <ContentBox title='Buy tokens' className='lg:col-span-2'>
