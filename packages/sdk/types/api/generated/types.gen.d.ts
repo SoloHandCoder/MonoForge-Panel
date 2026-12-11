@@ -409,6 +409,40 @@ export type AdminLocationResource = {
         resource: string;
     };
 };
+export type AdminMaintenanceWindowAttributes = {
+    id: number;
+    title: string;
+    message: string;
+    scope: 'panel' | 'nodes';
+    starts_at: string;
+    ends_at: string;
+    in_game_warnings: boolean;
+    /**
+     * The last in-game warning sent, in minutes before the start (30, 10 or 1), or null before the first.
+     */
+    warned_minutes: number | null;
+    status: 'planned' | 'in_progress' | 'ended';
+    /**
+     * The nodes the window takes down; empty for the whole panel.
+     */
+    nodes: Array<{
+        id: number;
+        name: string;
+    }>;
+    created_at: string;
+    updated_at: string;
+};
+export type AdminMaintenanceWindowPaginatedResponse = {
+    object: string;
+    data: Array<AdminMaintenanceWindowResource>;
+    meta: {
+        pagination: PaginationMeta;
+    };
+};
+export type AdminMaintenanceWindowResource = {
+    object: string;
+    attributes: AdminMaintenanceWindowAttributes;
+};
 export type AdminMountAttributes = {
     id: number;
     uuid: string;
@@ -1680,6 +1714,32 @@ export type ClientNoticeFeedAttributes = {
         kind: string | null;
         created_at: string;
     }>;
+    /**
+     * Planned maintenance of the whole panel, or of the machines the user has servers on (servers names them), from 24 hours before it starts until it ends; empty while maintenance notices are off.
+     */
+    maintenance: Array<{
+        id: number;
+        title: string;
+        message: string;
+        /**
+         * panel when the whole panel is down, nodes when only some servers are.
+         */
+        scope: 'panel' | 'nodes';
+        /**
+         * planned before the start, in_progress until the end.
+         */
+        status: 'planned' | 'in_progress';
+        starts_at: string;
+        ends_at: string;
+        /**
+         * The names of the user's servers the maintenance takes down; empty for the whole panel.
+         */
+        servers: Array<string>;
+        /**
+         * When the maintenance was last changed, which shows a dismissed banner again.
+         */
+        updated_at: string | null;
+    }>;
 };
 export type ClientNoticeFeedResource = {
     object: string;
@@ -2629,6 +2689,66 @@ export type AdminUpdateAnnouncementRequest = {
      * The dismissible.
      */
     dismissible?: boolean;
+};
+export type AdminCreateMaintenanceWindowRequest = {
+    /**
+     * What players read as the banner title and in the in-game warning. At most 191 characters.
+     */
+    title: string;
+    /**
+     * The banner and status page text. At most 2000 characters.
+     */
+    message: string;
+    /**
+     * panel for the whole panel, nodes for the nodes listed in nodes.
+     */
+    scope: 'panel' | 'nodes';
+    /**
+     * The IDs of the nodes the window takes down; required (1 to 100) for scope nodes, ignored for panel.
+     */
+    nodes?: Array<number>;
+    /**
+     * When the maintenance starts (ISO 8601).
+     */
+    starts_at: string;
+    /**
+     * When it ends by itself (ISO 8601): after starts_at and now, at most 14 days after the start.
+     */
+    ends_at: string;
+    /**
+     * Warn the players on the running servers of the affected nodes 30, 10 and 1 minutes before the start. Defaults to false.
+     */
+    in_game_warnings?: boolean;
+};
+export type AdminUpdateMaintenanceWindowRequest = {
+    /**
+     * What players read as the banner title and in the in-game warning. At most 191 characters.
+     */
+    title: string;
+    /**
+     * The banner and status page text. At most 2000 characters.
+     */
+    message: string;
+    /**
+     * panel for the whole panel, nodes for the nodes listed in nodes.
+     */
+    scope: 'panel' | 'nodes';
+    /**
+     * The IDs of the nodes the window takes down; required (1 to 100) for scope nodes, ignored for panel.
+     */
+    nodes?: Array<number>;
+    /**
+     * When the maintenance starts (ISO 8601).
+     */
+    starts_at: string;
+    /**
+     * When it ends by itself (ISO 8601): after starts_at and now, at most 14 days after the start.
+     */
+    ends_at: string;
+    /**
+     * Warn the players on the running servers of the affected nodes 30, 10 and 1 minutes before the start. Defaults to false.
+     */
+    in_game_warnings?: boolean;
 };
 export type AdminUpdateASupportTicketRequest = {
     /**
@@ -12770,9 +12890,9 @@ export type ApiGetPublicStatusResponseBody = {
     panel: {
         name: string;
         /**
-         * The current state: unknown when it has not been checked in the last 5 minutes.
+         * The current state: maintenance during a planned maintenance window, unknown when it has not been checked in the last 5 minutes.
          */
-        status: 'operational' | 'outage' | 'unknown';
+        status: 'operational' | 'outage' | 'maintenance' | 'unknown';
         /**
          * The 90-day uptime percentage, or null before the first check.
          */
@@ -12805,9 +12925,9 @@ export type ApiGetPublicStatusResponseBody = {
          */
         name: string;
         /**
-         * The current state: unknown when it has not been checked in the last 5 minutes.
+         * The current state: maintenance during a planned maintenance window, unknown when it has not been checked in the last 5 minutes.
          */
-        status: 'operational' | 'outage' | 'unknown';
+        status: 'operational' | 'outage' | 'maintenance' | 'unknown';
         /**
          * The 90-day uptime percentage, or null before the first check.
          */
@@ -12836,6 +12956,25 @@ export type ApiGetPublicStatusResponseBody = {
         body: string;
         level: 'warning' | 'danger';
         started_at: string | null;
+    }>;
+    /**
+     * Planned maintenance that has not ended, soonest first; empty while maintenance notices are off.
+     */
+    maintenance: Array<{
+        id: number;
+        title: string;
+        message: string;
+        /**
+         * panel for the whole panel, nodes for the listed nodes.
+         */
+        scope: 'panel' | 'nodes';
+        status: 'planned' | 'in_progress';
+        starts_at: string;
+        ends_at: string;
+        /**
+         * The affected nodes by display name; empty for the whole panel.
+         */
+        nodes: Array<string>;
     }>;
 };
 /**
@@ -12883,6 +13022,16 @@ export type AdminListAnnouncementsPageQueryParameter = number;
  */
 export type AdminListAnnouncementsPerPageQueryParameter = number;
 export type AdminGetAnnouncementAnnouncementIdPathParameter = number;
+/**
+ * Page number to return.
+ */
+export type AdminListMaintenanceWindowsPageQueryParameter = number;
+/**
+ * Results to return per page.
+ */
+export type AdminListMaintenanceWindowsPerPageQueryParameter = number;
+export type AdminGetMaintenanceWindowMaintenanceIdPathParameter = number;
+export type AdminEndMaintenanceWindowMaintenanceIdPathParameter = number;
 /**
  * Only tickets with this status; `active` means every status but closed.
  */
@@ -14468,6 +14617,203 @@ export type AdminUpdateAnnouncementResponses = {
     200: AdminAnnouncementResource;
 };
 export type AdminUpdateAnnouncementResponse = AdminUpdateAnnouncementResponses[keyof AdminUpdateAnnouncementResponses];
+export type AdminListMaintenanceWindowsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page number to return.
+         */
+        page?: AdminListMaintenanceWindowsPageQueryParameter;
+        /**
+         * Results to return per page.
+         */
+        per_page?: AdminListMaintenanceWindowsPerPageQueryParameter;
+    };
+    url: '/api/admin/maintenance';
+};
+export type AdminListMaintenanceWindowsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type AdminListMaintenanceWindowsError = AdminListMaintenanceWindowsErrors[keyof AdminListMaintenanceWindowsErrors];
+export type AdminListMaintenanceWindowsResponses = {
+    /**
+     * Maintenance windows returned.
+     */
+    200: AdminMaintenanceWindowPaginatedResponse;
+};
+export type AdminListMaintenanceWindowsResponse = AdminListMaintenanceWindowsResponses[keyof AdminListMaintenanceWindowsResponses];
+export type AdminCreateMaintenanceWindowData = {
+    body: AdminCreateMaintenanceWindowRequest;
+    path?: never;
+    query?: never;
+    url: '/api/admin/maintenance';
+};
+export type AdminCreateMaintenanceWindowErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type AdminCreateMaintenanceWindowError = AdminCreateMaintenanceWindowErrors[keyof AdminCreateMaintenanceWindowErrors];
+export type AdminCreateMaintenanceWindowResponses = {
+    /**
+     * Maintenance window created.
+     */
+    201: AdminMaintenanceWindowResource;
+};
+export type AdminCreateMaintenanceWindowResponse = AdminCreateMaintenanceWindowResponses[keyof AdminCreateMaintenanceWindowResponses];
+export type AdminDeleteMaintenanceWindowData = {
+    body?: never;
+    path: {
+        /**
+         * The ID of the maintenance window.
+         */
+        maintenance_id: AdminGetMaintenanceWindowMaintenanceIdPathParameter;
+    };
+    query?: never;
+    url: '/api/admin/maintenance/{maintenance_id}';
+};
+export type AdminDeleteMaintenanceWindowErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+};
+export type AdminDeleteMaintenanceWindowError = AdminDeleteMaintenanceWindowErrors[keyof AdminDeleteMaintenanceWindowErrors];
+export type AdminDeleteMaintenanceWindowResponses = {
+    /**
+     * Maintenance window deleted.
+     */
+    204: void;
+};
+export type AdminDeleteMaintenanceWindowResponse = AdminDeleteMaintenanceWindowResponses[keyof AdminDeleteMaintenanceWindowResponses];
+export type AdminGetMaintenanceWindowData = {
+    body?: never;
+    path: {
+        /**
+         * The ID of the maintenance window.
+         */
+        maintenance_id: AdminGetMaintenanceWindowMaintenanceIdPathParameter;
+    };
+    query?: never;
+    url: '/api/admin/maintenance/{maintenance_id}';
+};
+export type AdminGetMaintenanceWindowErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+};
+export type AdminGetMaintenanceWindowError = AdminGetMaintenanceWindowErrors[keyof AdminGetMaintenanceWindowErrors];
+export type AdminGetMaintenanceWindowResponses = {
+    /**
+     * Maintenance window returned.
+     */
+    200: AdminMaintenanceWindowResource;
+};
+export type AdminGetMaintenanceWindowResponse = AdminGetMaintenanceWindowResponses[keyof AdminGetMaintenanceWindowResponses];
+export type AdminUpdateMaintenanceWindowData = {
+    body: AdminUpdateMaintenanceWindowRequest;
+    path: {
+        /**
+         * The ID of the maintenance window.
+         */
+        maintenance_id: AdminGetMaintenanceWindowMaintenanceIdPathParameter;
+    };
+    query?: never;
+    url: '/api/admin/maintenance/{maintenance_id}';
+};
+export type AdminUpdateMaintenanceWindowErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type AdminUpdateMaintenanceWindowError = AdminUpdateMaintenanceWindowErrors[keyof AdminUpdateMaintenanceWindowErrors];
+export type AdminUpdateMaintenanceWindowResponses = {
+    /**
+     * Maintenance window updated.
+     */
+    200: AdminMaintenanceWindowResource;
+};
+export type AdminUpdateMaintenanceWindowResponse = AdminUpdateMaintenanceWindowResponses[keyof AdminUpdateMaintenanceWindowResponses];
+export type AdminEndMaintenanceWindowData = {
+    body?: never;
+    path: {
+        /**
+         * The ID of the maintenance window.
+         */
+        maintenance_id: AdminEndMaintenanceWindowMaintenanceIdPathParameter;
+    };
+    query?: never;
+    url: '/api/admin/maintenance/{maintenance_id}/end';
+};
+export type AdminEndMaintenanceWindowErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+};
+export type AdminEndMaintenanceWindowError = AdminEndMaintenanceWindowErrors[keyof AdminEndMaintenanceWindowErrors];
+export type AdminEndMaintenanceWindowResponses = {
+    /**
+     * Maintenance window ended.
+     */
+    200: AdminMaintenanceWindowResource;
+};
+export type AdminEndMaintenanceWindowResponse = AdminEndMaintenanceWindowResponses[keyof AdminEndMaintenanceWindowResponses];
 export type AdminGetTheSupportSummaryData = {
     body?: never;
     path?: never;

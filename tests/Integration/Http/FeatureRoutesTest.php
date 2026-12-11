@@ -326,6 +326,12 @@ function adminConfigRoutes(): array
         'GET api/admin/nodes/{node}/minecraft-entrance',
         'PUT api/admin/nodes/{node}/minecraft-entrance',
         'POST api/admin/nodes/{node}/minecraft-entrance/proxy-protocol',
+        'GET api/admin/maintenance',
+        'GET api/admin/maintenance/{maintenance}',
+        'POST api/admin/maintenance',
+        'PUT api/admin/maintenance/{maintenance}',
+        'POST api/admin/maintenance/{maintenance}/end',
+        'DELETE api/admin/maintenance/{maintenance}',
     ];
 }
 
@@ -386,7 +392,9 @@ test('feature middleware only names registered features, and every feature guard
 
     // Sign-up and the Discord/Google logins reuse their own guards (EnsureRegistrationIsEnabled and
     // the provider check), which read the same switch; AI web search is a tool, not a route.
-    $own = ['sign-up', 'discord-login', 'google-login', 'ai-web-search'];
+    // Maintenance notices ride on the notice feed and the status page, which leave them out while
+    // the feature is off (tests/Integration/Maintenance/MaintenanceNoticesTest.php).
+    $own = ['sign-up', 'discord-login', 'google-login', 'ai-web-search', 'maintenance-notices'];
     expect(array_values(array_diff(FeatureRegistry::keys(), array_keys($used), $own)))->toBe([]);
 });
 

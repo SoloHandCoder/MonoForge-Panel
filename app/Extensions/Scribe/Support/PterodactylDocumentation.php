@@ -80,6 +80,8 @@ class PterodactylDocumentation
         'key' => ['string', 'The API key identifier.', 'ci0abc123def'],
         'location' => ['integer', 'The location ID.', 1],
         'location_id' => ['integer', 'The location ID.', 1],
+        'maintenance' => ['integer', 'The ID of the maintenance window.', 1],
+        'maintenance_id' => ['integer', 'The ID of the maintenance window.', 1],
         'mount' => ['integer', 'The mount ID.', 1],
         'mount_id' => ['integer', 'The mount ID.', 1],
         'node' => ['integer', 'The node ID.', 1],

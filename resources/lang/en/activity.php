@@ -251,6 +251,12 @@ return [
             'update' => 'Updated the ":title" announcement',
             'delete' => 'Deleted the ":title" announcement',
         ],
+        'maintenance' => [
+            'create' => 'Planned the ":title" maintenance',
+            'update' => 'Updated the ":title" maintenance',
+            'end' => 'Ended the ":title" maintenance',
+            'delete' => 'Deleted the ":title" maintenance',
+        ],
         'permission-template' => [
             'create' => 'Created the global permission template ":name"',
             'update' => 'Updated the global permission template ":name"',

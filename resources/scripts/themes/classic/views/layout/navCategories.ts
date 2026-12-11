@@ -44,6 +44,7 @@ export const ADMIN_NAV: NavCategoryScheme = {
         index: 'general',
         settings: 'general',
         announcements: 'general',
+        maintenance: 'general',
         activity: 'general',
         users: 'users',
         servers: 'users',

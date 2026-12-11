@@ -1,5 +1,5 @@
 /* oxlint-disable rules/design-tokens -- the page backdrop and card radius are the brand's fixed sign-in look */
-import { CircleAlert, CircleCheck, CircleHelp, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleHelp, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react';
 import { type CSSProperties, useEffect } from 'react';
 import { isAxiosError } from 'axios';
 import {
@@ -9,6 +9,7 @@ import {
     type StatusComponent,
     type StatusDay,
     type StatusIncident,
+    type StatusMaintenance,
     usePublicStatus,
 } from '@/api/status/queries';
 import Icon from '@/components/elements/Icon';
@@ -16,6 +17,7 @@ import Spinner from '@/components/elements/Spinner';
 import { cn } from '@/lib/cn';
 import { formatDate, fromNow } from '@/lib/dates';
 import { Main } from '@/views/a11y';
+import { maintenanceUnderway, maintenanceWhen, useCountdownClock } from '@/views/maintenance';
 import { setPageTitle } from '@/views/pageTitle';
 
 const overallStyles = {
@@ -45,6 +47,7 @@ const overallStyles = {
 const componentStyles = {
     operational: { label: 'Operational', icon: CircleCheck, accent: 'text-success' },
     outage: { label: 'Outage', icon: CircleAlert, accent: 'text-destructive' },
+    maintenance: { label: 'Maintenance', icon: Wrench, accent: 'text-primary' },
     unknown: { label: 'No recent data', icon: CircleHelp, accent: 'text-muted-foreground' },
 } satisfies Record<ComponentState, { label: string; icon: LucideIcon; accent: string }>;
 
@@ -240,6 +243,58 @@ function Incidents({ incidents }: { incidents: StatusIncident[] }) {
     );
 }
 
+/**
+ * Planned maintenance that has not ended: what it takes down (the panel, or nodes by display name)
+ * and a countdown to its start or, while it runs, to its end.
+ */
+function Maintenance({ maintenance }: { maintenance: StatusMaintenance[] }) {
+    const now = useCountdownClock(maintenance.length > 0);
+    const current = maintenance.filter((entry) => new Date(entry.ends_at).getTime() > now);
+
+    if (current.length === 0) {
+        return null;
+    }
+
+    return (
+        <section aria-labelledby='status-maintenance' className='flex flex-col gap-3'>
+            <h2 id='status-maintenance' className='text-sm font-semibold tracking-wide text-muted-foreground uppercase'>
+                Maintenance
+            </h2>
+            {current.map((entry) => {
+                const underway = maintenanceUnderway(entry, now);
+
+                return (
+                    <article
+                        key={entry.id}
+                        data-status={underway ? 'in_progress' : 'planned'}
+                        className='animate-fade-in rounded-[14px] border border-primary/40 bg-primary/10 px-5 py-4 motion-reduce:animate-none'
+                    >
+                        <div className='flex items-start gap-3'>
+                            <Icon icon={Wrench} aria-hidden className='mt-0.5 size-5 shrink-0 text-primary' />
+                            <div className='min-w-0 flex-1'>
+                                <h3 className='font-semibold text-foreground'>
+                                    <span className='sr-only'>
+                                        {underway ? 'Maintenance in progress' : 'Planned maintenance'}:{' '}
+                                    </span>
+                                    {entry.title}
+                                </h3>
+                                <p className='mt-1 whitespace-pre-line break-words text-sm text-muted-foreground'>
+                                    {entry.message}
+                                </p>
+                                <p className='mt-2 text-xs text-muted-foreground'>
+                                    {entry.nodes.length === 0 ? 'The whole panel' : entry.nodes.join(', ')}
+                                    <span aria-hidden> · </span>
+                                    {maintenanceWhen(entry, now)}
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+                );
+            })}
+        </section>
+    );
+}
+
 function Overall({ status }: { status: PublicStatus }) {
     const style = overallStyles[status.state];
 
@@ -270,6 +325,7 @@ export function StatusView({ status }: { status: PublicStatus }) {
         <div className='flex flex-col gap-6'>
             <Overall status={status} />
             <Incidents incidents={status.incidents} />
+            <Maintenance maintenance={status.maintenance} />
             <section
                 aria-labelledby='status-components'
                 className='rounded-[18px] border border-border bg-card p-5 text-card-foreground shadow-lg sm:p-6'
@@ -330,8 +386,8 @@ function StatusBody() {
 }
 
 /**
- * The public /status page in the violet sign-in look: the overall state, current incidents, and
- * the panel and every shown node with 90 days of uptime. Nodes are named by display name only.
+ * The public /status page in the violet sign-in look: the overall state, current incidents, planned
+ * maintenance, and the panel and every shown node with 90 days of uptime. Nodes are named by display name only.
  */
 export default function StatusPage() {
     useEffect(() => {

@@ -5,10 +5,12 @@ import {
     publicNoticeFeedQueryOptions,
     useMarkNoticeRead,
     type FeedAnnouncement,
+    type FeedMaintenance,
     type FeedNotice,
     type NoticeFeed,
 } from '@/api/notices/queries';
 import type { PanelNotice, PanelNoticeLevel } from './layouts';
+import { maintenanceUnderway, maintenanceWhen, useCountdownClock } from './maintenance';
 
 const LEVELS: ReadonlySet<string> = new Set(['info', 'success', 'warning', 'danger']);
 const DISMISSED_KEY = 'monoforge:dismissed-announcements';
@@ -55,6 +57,13 @@ export const safeActionUrl = (
 /** A dismissal is remembered per update, so an edited announcement shows again. */
 const dismissalKey = (announcement: FeedAnnouncement) => `${announcement.id}:${announcement.updated_at}`;
 
+/**
+ * A maintenance banner's dismissal is remembered per update and per phase, so a banner hidden
+ * while the maintenance was planned shows again once it is under way.
+ */
+const maintenanceDismissalKey = (maintenance: FeedMaintenance, now: number) =>
+    `maintenance:${maintenance.id}:${maintenance.updated_at ?? ''}:${maintenanceUnderway(maintenance, now) ? 'underway' : 'planned'}`;
+
 function readDismissed(): string[] {
     try {
         // Space separated `id:updated_at` keys.
@@ -81,6 +90,24 @@ const fromAnnouncement = (announcement: FeedAnnouncement): PanelNotice => ({
     action: null,
 });
 
+/** A maintenance banner: what is down and when, counting down to the start or, during it, the end. */
+const fromMaintenance = (maintenance: FeedMaintenance, now: number): PanelNotice => {
+    const underway = maintenanceUnderway(maintenance, now);
+    const servers =
+        maintenance.servers.length === 0
+            ? null
+            : `Affects ${maintenance.servers.length === 1 ? 'your server' : 'your servers'} ${maintenance.servers.join(', ')}.`;
+
+    return {
+        id: `maintenance:${maintenance.id}`,
+        level: underway ? 'warning' : 'info',
+        title: maintenance.title,
+        body: [maintenance.message, maintenanceWhen(maintenance, now), servers].filter(Boolean).join('\n'),
+        dismissible: true,
+        action: null,
+    };
+};
+
 const fromNotice = (notice: FeedNotice): PanelNotice => {
     const url = safeActionUrl(notice.action_url);
 
@@ -94,13 +121,25 @@ const fromNotice = (notice: FeedNotice): PanelNotice => {
     };
 };
 
-/** The feed as the shell draws it: announcements first, without those this browser dismissed. */
-export function panelNotices(feed: NoticeFeed | undefined, dismissed: readonly string[]): PanelNotice[] {
+/**
+ * The feed as the shell draws it: maintenance first, then announcements, then the user's notices,
+ * without those this browser dismissed. A maintenance window that has ended by `now` is gone even
+ * before the feed is read again.
+ */
+export function panelNotices(
+    feed: NoticeFeed | undefined,
+    dismissed: readonly string[],
+    now: number = Date.now()
+): PanelNotice[] {
     if (!feed) {
         return [];
     }
 
     return [
+        ...feed.maintenance
+            .filter((maintenance) => new Date(maintenance.ends_at).getTime() > now)
+            .filter((maintenance) => !dismissed.includes(maintenanceDismissalKey(maintenance, now)))
+            .map((maintenance) => fromMaintenance(maintenance, now)),
         ...feed.announcements
             .filter((announcement) => !announcement.dismissible || !dismissed.includes(dismissalKey(announcement)))
             .map(fromAnnouncement),
@@ -118,9 +157,11 @@ function useNoticeModel(feed: NoticeFeed | undefined, markRead: ((id: number) =>
     const [dismissed, setDismissed] = useState(readDismissed);
     // Notices marked read leave at once, before the feed refetches without them.
     const [read, setRead] = useState<readonly string[]>([]);
+    // Maintenance banners count down, so they re-render twice a minute while there are any.
+    const now = useCountdownClock((feed?.maintenance.length ?? 0) > 0);
     const notices = useMemo(
-        () => panelNotices(feed, dismissed).filter((notice) => !read.includes(notice.id)),
-        [feed, dismissed, read]
+        () => panelNotices(feed, dismissed, now).filter((notice) => !read.includes(notice.id)),
+        [feed, dismissed, read, now]
     );
 
     const dismissNotice = useCallback(
@@ -135,18 +176,35 @@ function useNoticeModel(feed: NoticeFeed | undefined, markRead: ((id: number) =>
                 return;
             }
 
-            const announcement = feed?.announcements.find((entry) => entry.id === key);
-
-            if (announcement?.dismissible) {
-                // Keep the keys of announcements still in the feed, so storage does not grow forever.
-                const live = new Set(feed?.announcements.map(dismissalKey));
-                const next = [...dismissed.filter((entry) => live.has(entry)), dismissalKey(announcement)];
+            // Keep the keys of announcements and maintenance still in the feed, so storage does not grow forever.
+            const live = new Set([
+                ...(feed?.announcements.map(dismissalKey) ?? []),
+                ...(feed?.maintenance.map((entry) => maintenanceDismissalKey(entry, now)) ?? []),
+            ]);
+            const dismiss = (entry: string) => {
+                const next = [...dismissed.filter((kept) => live.has(kept)), entry];
 
                 writeDismissed(next);
                 setDismissed(next);
+            };
+
+            if (kind === 'maintenance') {
+                const maintenance = feed?.maintenance.find((entry) => entry.id === key);
+
+                if (maintenance) {
+                    dismiss(maintenanceDismissalKey(maintenance, now));
+                }
+
+                return;
+            }
+
+            const announcement = feed?.announcements.find((entry) => entry.id === key);
+
+            if (announcement?.dismissible) {
+                dismiss(dismissalKey(announcement));
             }
         },
-        [feed, dismissed, markRead]
+        [feed, dismissed, markRead, now]
     );
 
     return useMemo(() => ({ notices, dismissNotice }), [notices, dismissNotice]);

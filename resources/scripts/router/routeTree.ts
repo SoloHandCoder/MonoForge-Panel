@@ -61,6 +61,7 @@ import { adminStatusPageSettingsQueryOptions } from '@/api/admin/settings/status
 import { adminPluginSettingsQueryOptions } from '@/api/admin/settings/plugins';
 import { adminActivityFacetsQueryOptions, adminActivityLogsQueryOptions } from '@/api/admin/activity/queries';
 import { adminAnnouncementsQueryOptions } from '@/api/admin/announcements/queries';
+import { adminMaintenanceWindowsQueryOptions } from '@/api/admin/maintenance/queries';
 import { adminShopCategoriesQueryOptions, adminShopPlansQueryOptions } from '@/api/admin/shop/queries';
 import { adminVersionQueryOptions } from '@/api/admin/version/queries';
 import { adminRevenueQueryOptions } from '@/api/admin/billing/queries';
@@ -1160,6 +1161,18 @@ const panelChildren = [
             await context.queryClient.ensureQueryData({ ...adminAnnouncementsQueryOptions(), revalidateIfStale: true });
         },
         component: componentRoute(() => import('@/components/admin/announcements/AnnouncementsContainer')),
+    }),
+    createRoute({
+        getParentRoute: () => panelRoute,
+        path: 'maintenance',
+        staticData: { nav: { label: 'Maintenance', icon: 'wrench' } },
+        loader: async ({ context }) => {
+            await context.queryClient.ensureQueryData({
+                ...adminMaintenanceWindowsQueryOptions(),
+                revalidateIfStale: true,
+            });
+        },
+        component: componentRoute(() => import('@/components/admin/maintenance/MaintenanceContainer')),
     }),
     // Phase 6 Task K: the support queue. The tab paths render SupportAdminContainer, which picks
     // the tab from the path (see components/admin/support/supportTabs.ts).

@@ -14,6 +14,7 @@ use Pterodactyl\Extensions\Scribe\Attributes\ResponseField;
 use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
 use Pterodactyl\Http\Resources\Api\Client\NoticeFeedResource;
 use Pterodactyl\Models\Announcement;
+use Pterodactyl\Services\Maintenance\MaintenanceNotices;
 
 #[Group('Client API', 'Endpoints authenticated as a panel user using a client API token.')]
 #[Subgroup('Notices', 'Announcements and notices the panel shows the authenticated user.')]
@@ -42,24 +43,41 @@ class NoticeController extends ClientApiController
                 'kind' => 'billing.low_balance',
                 'created_at' => '2026-11-15T12:00:00+00:00',
             ]],
+            'maintenance' => [[
+                'id' => 2,
+                'title' => 'EU hardware upgrade',
+                'message' => 'Servers on the upgraded machine are offline for about an hour.',
+                'scope' => 'nodes',
+                'status' => 'planned',
+                'starts_at' => '2026-11-16T02:00:00+00:00',
+                'ends_at' => '2026-11-16T03:00:00+00:00',
+                'servers' => ['Survival'],
+                'updated_at' => '2026-11-15T12:00:00+00:00',
+            ]],
         ],
     ];
 
     /**
      * The active announcements and the user's unread notices.
      */
-    #[Endpoint('List notices', 'Returns the active announcements and the unread notices of the authenticated user.')]
+    #[Endpoint('List notices', 'Returns the active announcements, the unread notices of the authenticated user, and the planned maintenance that affects the user from 24 hours before it starts until it ends.')]
     #[ScribeResponse(self::FEED_EXAMPLE, description: 'Notices returned.')]
     #[ResponseField('attributes.announcements[].starts_at', 'string', 'When the announcement starts showing; null shows it from now.', nullable: true)]
     #[ResponseField('attributes.announcements[].ends_at', 'string', 'When the announcement stops showing; null keeps it until removed.', nullable: true)]
     #[ResponseField('attributes.notices[].action_label', 'string', 'The label of the notice button, or null without one.', nullable: true)]
     #[ResponseField('attributes.notices[].action_url', 'string', 'Where the notice button leads, or null without one.', nullable: true)]
     #[ResponseField('attributes.notices[].kind', 'string', 'What raised the notice (one unread notice per kind), or null.', nullable: true)]
-    public function index(ClientApiRequest $request): NoticeFeedResource
+    #[ResponseField('attributes.maintenance', description: 'Planned maintenance of the whole panel, or of the machines the user has servers on (servers names them), from 24 hours before it starts until it ends; empty while maintenance notices are off.')]
+    #[ResponseField('attributes.maintenance[].scope', 'string', 'panel when the whole panel is down, nodes when only some servers are.', enum: ['panel', 'nodes'])]
+    #[ResponseField('attributes.maintenance[].status', 'string', 'planned before the start, in_progress until the end.', enum: ['planned', 'in_progress'])]
+    #[ResponseField('attributes.maintenance[].servers', 'string[]', "The names of the user's servers the maintenance takes down; empty for the whole panel.")]
+    #[ResponseField('attributes.maintenance[].updated_at', 'string', 'When the maintenance was last changed, which shows a dismissed banner again.', nullable: true)]
+    public function index(ClientApiRequest $request, MaintenanceNotices $maintenance): NoticeFeedResource
     {
         return NoticeFeedResource::make([
             'announcements' => Announcement::showing(),
             'notices' => $request->user()->notices()->unread()->latest('id')->get(),
+            'maintenance' => $maintenance->forUser($request->user()),
         ]);
     }
 

@@ -25,8 +25,8 @@ class PublicStatusController extends Controller
 
     private const array COMPONENT_STATUS_SCHEMA = [
         'type' => 'string',
-        'enum' => ['operational', 'outage', 'unknown'],
-        'description' => 'The current state: unknown when it has not been checked in the last 5 minutes.',
+        'enum' => ['operational', 'outage', 'maintenance', 'unknown'],
+        'description' => 'The current state: maintenance during a planned maintenance window, unknown when it has not been checked in the last 5 minutes.',
         'example' => 'operational',
     ];
 
@@ -87,6 +87,24 @@ class PublicStatusController extends Controller
         ],
     ];
 
+    private const array MAINTENANCE_SCHEMA = [
+        'type' => 'array',
+        'items' => [
+            'type' => 'object',
+            'required' => ['id', 'title', 'message', 'scope', 'status', 'starts_at', 'ends_at', 'nodes'],
+            'properties' => [
+                'id' => ['type' => 'integer', 'example' => 2],
+                'title' => ['type' => 'string', 'example' => 'EU Node 1 hardware upgrade'],
+                'message' => ['type' => 'string', 'example' => 'Servers on this node are offline for about an hour.'],
+                'scope' => ['type' => 'string', 'enum' => ['panel', 'nodes'], 'description' => 'panel for the whole panel, nodes for the listed nodes.', 'example' => 'nodes'],
+                'status' => ['type' => 'string', 'enum' => ['planned', 'in_progress'], 'example' => 'planned'],
+                'starts_at' => ['type' => 'string', 'example' => '2026-11-16T02:00:00+00:00'],
+                'ends_at' => ['type' => 'string', 'example' => '2026-11-16T03:00:00+00:00'],
+                'nodes' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The affected nodes by display name; empty for the whole panel.', 'example' => ['EU Node 1']],
+            ],
+        ],
+    ];
+
     private const array DAY_EXAMPLE = ['date' => '2026-11-15', 'uptime' => 99.93, 'response_ms' => 84];
 
     private const array NODE_DAY_EXAMPLE = ['date' => '2026-11-15', 'uptime' => 99.95, 'response_ms' => null];
@@ -108,6 +126,18 @@ class PublicStatusController extends Controller
         'incidents' => [
             ['id' => 3, 'title' => 'EU Node 2 is down', 'body' => 'We are looking into it.', 'level' => 'danger', 'started_at' => '2026-11-15T11:40:00+00:00'],
         ],
+        'maintenance' => [
+            [
+                'id' => 2,
+                'title' => 'EU Node 1 hardware upgrade',
+                'message' => 'Servers on this node are offline for about an hour.',
+                'scope' => 'nodes',
+                'status' => 'planned',
+                'starts_at' => '2026-11-16T02:00:00+00:00',
+                'ends_at' => '2026-11-16T03:00:00+00:00',
+                'nodes' => ['EU Node 1'],
+            ],
+        ],
     ];
 
     private const array NOT_FOUND_ERROR = [
@@ -121,12 +151,13 @@ class PublicStatusController extends Controller
     ];
 
     #[Unauthenticated]
-    #[Endpoint('Get public status', 'Returns the overall state, the panel and every node shown on the status page with 90 daily uptime bars, the panel response time, and the warning or danger announcements as incidents. Cached for 30 seconds. Nodes are named by their public display name only.')]
+    #[Endpoint('Get public status', 'Returns the overall state, the panel and every node shown on the status page with 90 daily uptime bars, the panel response time, the warning or danger announcements as incidents, and the planned maintenance that has not ended. Cached for 30 seconds. Nodes are named by their public display name only.')]
     #[ResponseField('state', 'string', 'The overall state: the panel down or every node down is a major outage, some nodes down a partial one.', schema: self::STATE_SCHEMA)]
     #[ResponseField('checked_at', 'string', 'When the panel was last checked, or null when the checks have stopped.', nullable: true)]
     #[ResponseField('panel', 'object', 'The panel itself, with how long it last took to answer.', schema: self::PANEL_SCHEMA)]
     #[ResponseField('nodes', 'object[]', 'The nodes shown on the status page, by display name.', schema: self::NODES_SCHEMA)]
     #[ResponseField('incidents', 'object[]', 'Announcements of level warning or danger that are showing now.', schema: self::INCIDENTS_SCHEMA)]
+    #[ResponseField('maintenance', 'object[]', 'Planned maintenance that has not ended, soonest first; empty while maintenance notices are off.', schema: self::MAINTENANCE_SCHEMA)]
     #[ScribeResponse(self::STATUS_EXAMPLE, description: 'Status returned.')]
     #[ScribeResponse(self::NOT_FOUND_ERROR, status: 404, description: 'The status page is turned off.')]
     public function __invoke(PublicStatusService $status): JsonResponse

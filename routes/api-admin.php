@@ -30,6 +30,7 @@ use Pterodactyl\Http\Controllers\Api\Admin\Insights\UsageController;
 use Pterodactyl\Http\Controllers\Api\Admin\LanguagesController;
 use Pterodactyl\Http\Controllers\Api\Admin\Locations\EligibleNodesController;
 use Pterodactyl\Http\Controllers\Api\Admin\Locations\LocationController;
+use Pterodactyl\Http\Controllers\Api\Admin\Maintenance\MaintenanceWindowController;
 use Pterodactyl\Http\Controllers\Api\Admin\Mounts\AttachEggsController;
 use Pterodactyl\Http\Controllers\Api\Admin\Mounts\AttachNodesController;
 use Pterodactyl\Http\Controllers\Api\Admin\Mounts\DetachEggController;
@@ -142,6 +143,27 @@ Route::prefix('/announcements')->name('api.admin.announcements')->group(function
     Route::put('/{announcement:id}', [AnnouncementController::class, 'update'])->name('.update');
 
     Route::delete('/{announcement:id}', [AnnouncementController::class, 'destroy'])->name('.delete');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Maintenance Window Routes
+|--------------------------------------------------------------------------
+|
+| Endpoint: /api/admin/maintenance
+|
+| Configuration of the maintenance-notices feature: reachable while it is off.
+|
+*/
+Route::prefix('/maintenance')->name('api.admin.maintenance')->group(function (): void {
+    Route::get('/', [MaintenanceWindowController::class, 'index']);
+    Route::get('/{maintenance:id}', [MaintenanceWindowController::class, 'show'])->name('.view');
+
+    Route::post('/', [MaintenanceWindowController::class, 'store'])->name('.store');
+    Route::put('/{maintenance:id}', [MaintenanceWindowController::class, 'update'])->name('.update');
+    Route::post('/{maintenance:id}/end', [MaintenanceWindowController::class, 'end'])->name('.end');
+
+    Route::delete('/{maintenance:id}', [MaintenanceWindowController::class, 'destroy'])->name('.delete');
 });
 
 /*

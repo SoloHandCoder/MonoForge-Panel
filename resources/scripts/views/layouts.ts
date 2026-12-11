@@ -28,9 +28,9 @@ export interface LayoutBrand {
 
 export type PanelNoticeLevel = 'info' | 'success' | 'warning' | 'danger';
 
-/** An announcement for everyone, or a notice for the signed-in user, shown above the page. */
+/** An announcement for everyone, planned maintenance, or a notice for the signed-in user, shown above the page. */
 export interface PanelNotice {
-    /** `announcement:<id>` or `notice:<id>`. */
+    /** `announcement:<id>`, `maintenance:<id>` or `notice:<id>`. */
     readonly id: string;
     readonly level: PanelNoticeLevel;
     readonly title: string;
