@@ -63,7 +63,7 @@ test('rejects amounts that are not positive and unknown types', function (string
     ['credit', 0, TokenTransaction::TYPE_PURCHASE],
     ['credit', -5, TokenTransaction::TYPE_PURCHASE],
     ['debit', 0, TokenTransaction::TYPE_SERVER_CHARGE],
-    ['credit', 5, 'gift'],
+    ['credit', 5, 'not_a_type'],
     ['credit', TokenWallet::MAX_TOKENS + 1, TokenTransaction::TYPE_PURCHASE],
 ]);
 
