@@ -944,7 +944,7 @@ export type AdminTokenTransactionAttributes = {
      * The token balance right after this change.
      */
     balance_after: number;
-    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral' | 'gift';
+    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral' | 'gift' | 'daily_reward';
     reference_type: string | null;
     reference_id: string | null;
     description: string;
@@ -2466,7 +2466,7 @@ export type ClientTokenTransactionAttributes = {
      * The token balance right after this change.
      */
     balance_after: number;
-    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral' | 'gift';
+    type: 'purchase' | 'refund' | 'chargeback' | 'server_charge' | 'addon_charge' | 'ai_usage' | 'admin_adjust' | 'correction' | 'coupon' | 'referral' | 'gift' | 'daily_reward';
     reference_type: string | null;
     reference_id: string | null;
     description: string;
@@ -3471,6 +3471,28 @@ export type AdminUpdateGiftSettingsRequest = {
      * The block same network.
      */
     block_same_network: boolean;
+};
+export type AdminUpdateDailyRewardSettingsRequest = {
+    /**
+     * The tokens. Must be at least 1. Must not be greater than 1000000.
+     */
+    tokens: number;
+    /**
+     * The streak days. Must be at least 2. Must not be greater than 60.
+     */
+    streak_days: number;
+    /**
+     * The streak bonus tokens. Must be at least 0. Must not be greater than 1000000.
+     */
+    streak_bonus_tokens: number;
+    /**
+     * The require linked account.
+     */
+    require_linked_account: boolean;
+    /**
+     * The require customer.
+     */
+    require_customer: boolean;
 };
 export type AdminStartAnAdminAssistantConversationRequest = {
     /**
@@ -7809,6 +7831,66 @@ export type AdminUpdateGiftSettingsResponseBody = {
      */
     block_same_network: boolean;
 };
+export type AdminGetDailyRewardsResponseBody = {
+    settings?: {
+        tokens?: number;
+        streak_days?: number;
+        streak_bonus_tokens?: number;
+        require_linked_account?: boolean;
+        require_customer?: boolean;
+    };
+    /**
+     * Claims and tokens (daily tokens and streak bonuses) by calendar day in the panel timezone: today, the last 7 days and the last 30 days, today included.
+     */
+    stats: {
+        today?: {
+            /**
+             * The latest claims, newest first.
+             */
+            claims: number;
+            tokens?: number;
+        };
+        last_7_days?: {
+            /**
+             * The latest claims, newest first.
+             */
+            claims: number;
+            tokens?: number;
+        };
+        last_30_days?: {
+            /**
+             * The latest claims, newest first.
+             */
+            claims: number;
+            tokens?: number;
+        };
+    };
+    /**
+     * The latest claims, newest first.
+     */
+    claims: Array<{
+        id?: number;
+        /**
+         * The player; null once the account was deleted.
+         */
+        user: {
+            id?: number;
+            username?: string;
+        } | null;
+        claim_date?: string;
+        streak?: number;
+        tokens?: number;
+        bonus_tokens?: number;
+        created_at?: string;
+    }>;
+};
+export type AdminUpdateDailyRewardSettingsResponseBody = {
+    tokens?: number;
+    streak_days?: number;
+    streak_bonus_tokens?: number;
+    require_linked_account?: boolean;
+    require_customer?: boolean;
+};
 export type AdminGetRevenueResponseBody = {
     /**
      * The days reported on.
@@ -11163,6 +11245,51 @@ export type ClientRedeemCouponResponseBody = {
      * The tokens added to the wallet.
      */
     tokens: number;
+    /**
+     * The token balance afterwards.
+     */
+    balance: number;
+};
+export type ClientGetDailyRewardResponseBody = {
+    tokens?: number;
+    streak_days?: number;
+    streak_bonus_tokens?: number;
+    /**
+     * The days in a row the user claimed, up to today or yesterday; 0 once a day was missed.
+     */
+    streak: number;
+    claimed_today?: boolean;
+    can_claim?: boolean;
+    /**
+     * Why today's reward cannot be claimed; null when it can or was already claimed.
+     */
+    reason: string | null;
+    /**
+     * The next claim: its day in the streak (1 to streak_days), the tokens it gives in all, and whether that includes the streak bonus.
+     */
+    next: {
+        streak_day?: number;
+        tokens?: number;
+        bonus?: boolean;
+    };
+    /**
+     * When the next calendar day starts and a new reward can be claimed.
+     */
+    resets_at: string;
+};
+export type ClientClaimDailyRewardResponseBody = {
+    /**
+     * The daily tokens added.
+     */
+    tokens: number;
+    /**
+     * The streak bonus added with them; 0 on most days.
+     */
+    bonus_tokens: number;
+    /**
+     * The days in a row the user claimed, today included.
+     */
+    streak: number;
     /**
      * The token balance afterwards.
      */
@@ -16827,6 +16954,58 @@ export type AdminUpdateGiftSettingsResponses = {
     200: AdminUpdateGiftSettingsResponseBody;
 };
 export type AdminUpdateGiftSettingsResponse = AdminUpdateGiftSettingsResponses[keyof AdminUpdateGiftSettingsResponses];
+export type AdminGetDailyRewardsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/shop/daily-rewards';
+};
+export type AdminGetDailyRewardsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type AdminGetDailyRewardsError = AdminGetDailyRewardsErrors[keyof AdminGetDailyRewardsErrors];
+export type AdminGetDailyRewardsResponses = {
+    /**
+     * Daily rewards returned.
+     */
+    200: AdminGetDailyRewardsResponseBody;
+};
+export type AdminGetDailyRewardsResponse = AdminGetDailyRewardsResponses[keyof AdminGetDailyRewardsResponses];
+export type AdminUpdateDailyRewardSettingsData = {
+    body: AdminUpdateDailyRewardSettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/admin/shop/daily-rewards';
+};
+export type AdminUpdateDailyRewardSettingsErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The submitted data is invalid.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type AdminUpdateDailyRewardSettingsError = AdminUpdateDailyRewardSettingsErrors[keyof AdminUpdateDailyRewardSettingsErrors];
+export type AdminUpdateDailyRewardSettingsResponses = {
+    /**
+     * Settings saved.
+     */
+    200: AdminUpdateDailyRewardSettingsResponseBody;
+};
+export type AdminUpdateDailyRewardSettingsResponse = AdminUpdateDailyRewardSettingsResponses[keyof AdminUpdateDailyRewardSettingsResponses];
 export type AdminGetRevenueData = {
     body?: never;
     path?: never;
@@ -27081,6 +27260,58 @@ export type ClientSendGiftResponses = {
     201: ClientTokenGiftResource;
 };
 export type ClientSendGiftResponse = ClientSendGiftResponses[keyof ClientSendGiftResponses];
+export type ClientGetDailyRewardData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/client/account/daily-reward';
+};
+export type ClientGetDailyRewardErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type ClientGetDailyRewardError = ClientGetDailyRewardErrors[keyof ClientGetDailyRewardErrors];
+export type ClientGetDailyRewardResponses = {
+    /**
+     * Daily reward returned.
+     */
+    200: ClientGetDailyRewardResponseBody;
+};
+export type ClientGetDailyRewardResponse = ClientGetDailyRewardResponses[keyof ClientGetDailyRewardResponses];
+export type ClientClaimDailyRewardData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/client/account/daily-reward';
+};
+export type ClientClaimDailyRewardErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * Today's reward was already claimed by this account, its network or its linked account.
+     */
+    409: ErrorEnvelope;
+};
+export type ClientClaimDailyRewardError = ClientClaimDailyRewardErrors[keyof ClientClaimDailyRewardErrors];
+export type ClientClaimDailyRewardResponses = {
+    /**
+     * Reward claimed.
+     */
+    200: ClientClaimDailyRewardResponseBody;
+};
+export type ClientClaimDailyRewardResponse = ClientClaimDailyRewardResponses[keyof ClientClaimDailyRewardResponses];
 export type ClientGetReferralsData = {
     body?: never;
     path?: never;

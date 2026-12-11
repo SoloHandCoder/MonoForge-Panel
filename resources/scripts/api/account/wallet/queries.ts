@@ -16,7 +16,7 @@ export type TokenTransactionType =
     | 'correction'
     | 'coupon'
     | 'referral'
-    | 'gift';
+    | 'gift'
     | 'daily_reward';
 
 /** One row of a user's token ledger. */

@@ -72,6 +72,7 @@ class TokenTransaction extends Model
 
     /** Tokens sent to or received from another player as a gift (negative for the sender). */
     public const string TYPE_GIFT = 'gift';
+
     /** A daily reward, with its streak bonus on the days that have one. */
     public const string TYPE_DAILY_REWARD = 'daily_reward';
 
