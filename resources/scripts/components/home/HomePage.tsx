@@ -2,6 +2,7 @@ import './home.css';
 import { Link } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
 import { LEGAL_DOCUMENT_IDS, useLegalDocuments } from '@/api/legal';
+import { useServerOfTheWeek } from '@/api/public/serverOfTheWeek';
 import { usePublicStorePlans, type PublicPlan } from '@/api/public/storePlans';
 import { useSiteSettings } from '@/api/settings/queries';
 import { LegalLink } from '@/components/legal/LegalLinks';
@@ -17,6 +18,7 @@ import HomePanel from './HomePanel';
 import HomePaying from './HomePaying';
 import blacksmith from './images/durand-blacksmith-vignette.jpg';
 import HomePlans from './HomePlans';
+import HomeServerOfTheWeek from './HomeServerOfTheWeek';
 import { rise, useReveal } from './useReveal';
 
 export const HOME_TITLE = 'MonoForge | Game server hosting for Minecraft and Terraria';
@@ -327,6 +329,7 @@ export default function HomePage() {
     const plans = usePublicStorePlans();
     const categories = plans.data?.enabled ? plans.data.categories : [];
     const discoveryOn = useFeature('server-discovery');
+    const serverOfTheWeek = useServerOfTheWeek();
 
     useEffect(() => {
         setPageTitle(HOME_TITLE);
@@ -337,6 +340,7 @@ export default function HomePage() {
             <Header />
             <Main>
                 <HomeHero action={<GetStarted className='home-button'>Get started</GetStarted>} />
+                <HomeServerOfTheWeek pick={serverOfTheWeek} browse={discoveryOn} />
                 <HomeAddress
                     categories={categories}
                     primary={<GetStarted className='home-button'>Get started</GetStarted>}

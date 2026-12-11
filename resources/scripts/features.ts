@@ -35,6 +35,7 @@ export const FEATURE_KEYS = [
     'status-page',
     'public-server-pages',
     'server-discovery',
+    'server-of-the-week',
     'sitemap',
     'ai-assistant',
     'ai-server-assistant',

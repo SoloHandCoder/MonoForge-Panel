@@ -9607,6 +9607,104 @@ export type AdminGetStorageUsageResponseBody = {
         remote_backups_count: number;
     };
 };
+export type AdminGetTheServerOfTheWeekResponseBody = {
+    /**
+     * The Monday the current week began, as YYYY-MM-DD in the panel timezone.
+     */
+    week_start: string;
+    /**
+     * This week's pick, or null.
+     */
+    current: {
+        id: number;
+        /**
+         * The id of the server, or null when it was deleted.
+         */
+        server_id: number | null;
+        /**
+         * The server name when it was picked.
+         */
+        name: string;
+        /**
+         * The public page address after /s/ when it was picked.
+         */
+        slug: string;
+        /**
+         * The full address of the public page, or null when the page was deleted.
+         */
+        url: string | null;
+        /**
+         * The Monday of the week the pick is for, as YYYY-MM-DD.
+         */
+        week_start: string;
+        /**
+         * auto when picked from the votes, admin when an administrator picked it.
+         */
+        source: 'auto' | 'admin';
+        /**
+         * The votes of the 7 days before the week, for an automatic pick; null for an administrator pick.
+         */
+        votes: number | null;
+        /**
+         * The username of the administrator who picked it, or null.
+         */
+        picked_by: string | null;
+        /**
+         * When an administrator cleared or replaced the pick before its week was over, or null.
+         */
+        ended_at: string | null;
+        /**
+         * When it was picked.
+         */
+        created_at: string | null;
+    } | null;
+    /**
+     * The latest picks, newest first.
+     */
+    history: Array<{
+        id: number;
+        /**
+         * The id of the server, or null when it was deleted.
+         */
+        server_id: number | null;
+        /**
+         * The server name when it was picked.
+         */
+        name: string;
+        /**
+         * The public page address after /s/ when it was picked.
+         */
+        slug: string;
+        /**
+         * The full address of the public page, or null when the page was deleted.
+         */
+        url: string | null;
+        /**
+         * The Monday of the week the pick is for, as YYYY-MM-DD.
+         */
+        week_start: string;
+        /**
+         * auto when picked from the votes, admin when an administrator picked it.
+         */
+        source: 'auto' | 'admin';
+        /**
+         * The votes of the 7 days before the week, for an automatic pick; null for an administrator pick.
+         */
+        votes: number | null;
+        /**
+         * The username of the administrator who picked it, or null.
+         */
+        picked_by: string | null;
+        /**
+         * When an administrator cleared or replaced the pick before its week was over, or null.
+         */
+        ended_at: string | null;
+        /**
+         * When it was picked.
+         */
+        created_at: string | null;
+    }>;
+};
 export type AdminGetServerPublicPageDiscoveryResponseBody = {
     /**
      * Whether the server has a public page.
@@ -9666,6 +9764,52 @@ export type AdminUpdateServerPublicPageDiscoveryResponseBody = {
      * Whether the page is on the discovery page now.
      */
     listed: boolean;
+};
+export type AdminFeatureAServerAsTheServerOfTheWeekResponseBody = {
+    /**
+     * The id of the pick.
+     */
+    id: number;
+    /**
+     * The id of the server.
+     */
+    server_id: number | null;
+    /**
+     * The server name.
+     */
+    name: string;
+    /**
+     * The public page address after /s/.
+     */
+    slug: string;
+    /**
+     * The full address of the public page.
+     */
+    url: string | null;
+    /**
+     * The Monday of the week the pick is for, as YYYY-MM-DD.
+     */
+    week_start: string;
+    /**
+     * Always admin.
+     */
+    source: 'auto' | 'admin';
+    /**
+     * Always null for an administrator pick.
+     */
+    votes: string | null;
+    /**
+     * The username of the administrator.
+     */
+    picked_by: string | null;
+    /**
+     * Always null.
+     */
+    ended_at: string | null;
+    /**
+     * When it was picked.
+     */
+    created_at: string | null;
 };
 export type AdminListNodeAllocationIpsResponseBody = {
     data?: Array<string>;
@@ -12041,6 +12185,120 @@ export type ApiListDiscoverableServerPagesResponseBody = {
         color: string;
     }>;
 };
+export type ApiGetTheServerOfTheWeekResponseBody = {
+    /**
+     * The featured server as the discovery page lists it, or null.
+     */
+    server: {
+        /**
+         * The part of the page address after /s/.
+         */
+        slug: string;
+        /**
+         * The path of the public page.
+         */
+        url: string;
+        /**
+         * The server name, at most 64 characters.
+         */
+        name: string;
+        /**
+         * The tagline, plain text up to 80 characters; empty for none.
+         */
+        tagline: string;
+        /**
+         * The start of the description as plain text, up to 160 characters; empty for none or when hidden.
+         */
+        description: string;
+        /**
+         * The game in Admin > Games, or null when the panel does not know it.
+         */
+        game: {
+            slug: string;
+            name: string;
+            /**
+             * The game colour as #rrggbb.
+             */
+            color: string;
+        } | null;
+        /**
+         * online when the game answers or Wings reports it running, sleeping when auto-sleep stopped it, unknown when its node cannot be reached.
+         */
+        status: 'online' | 'offline' | 'starting' | 'sleeping' | 'unknown';
+        /**
+         * The players online and the limit, when the game says; null otherwise.
+         */
+        players: {
+            online: number;
+            max: number;
+        } | null;
+        votes: number;
+        /**
+         * The playit address to join with, or null.
+         */
+        address: string | null;
+        /**
+         * The page's look. The text colours are picked by the panel so every combination stays readable (WCAG AA).
+         */
+        theme: {
+            /**
+             * The accent colour as #rrggbb.
+             */
+            accent: string;
+            /**
+             * The text colour on the accent: #ffffff or #000000.
+             */
+            accent_text: string;
+            background: {
+                /**
+                 * A solid colour, a gradient between two colours, or the banner image.
+                 */
+                style: 'solid' | 'gradient' | 'image';
+                /**
+                 * The background colour (the start of a gradient) as #rrggbb.
+                 */
+                from: string;
+                /**
+                 * The end of a gradient as #rrggbb, or null.
+                 */
+                to: string | null;
+                /**
+                 * The banner image path when the style is image, or null.
+                 */
+                image_url: string | null;
+            };
+            /**
+             * The text colour on the background: #ffffff or #000000 (always #ffffff over an image, which gets a dark scrim).
+             */
+            text: string;
+            /**
+             * The shape of the buttons.
+             */
+            button_style: 'rounded' | 'square';
+        };
+        /**
+         * Which parts of the page the owner shows. A hidden section is also left out of the data.
+         */
+        sections: {
+            players: boolean;
+            votes: boolean;
+            address: boolean;
+            description: boolean;
+        };
+        /**
+         * When the page was made.
+         */
+        created_at: string | null;
+    } | null;
+    /**
+     * The Monday the current week began, as YYYY-MM-DD in the panel timezone.
+     */
+    week_start: string;
+    /**
+     * auto when picked from the votes, admin when an administrator picked it, null without a server.
+     */
+    source: 'auto' | 'admin';
+};
 export type ApiGetAPublicServerPageResponseBody = {
     /**
      * The part of the page address after /s/.
@@ -12595,6 +12853,7 @@ export type AdminTransferServerServerAdminIdentifierPathParameter = string;
 export type AdminToggleServerInstallStateServerAdminIdentifierPathParameter = string;
 export type AdminGetServerPublicPageDiscoveryServerAdminIdentifierPathParameter = string;
 export type AdminUpdateServerPublicPageDiscoveryServerAdminIdentifierPathParameter = string;
+export type AdminFeatureAServerAsTheServerOfTheWeekServerAdminIdentifierPathParameter = string;
 export type AdminGetServerSubscriptionServerAdminIdentifierPathParameter = string;
 export type AdminExtendServerSubscriptionServerAdminIdentifierPathParameter = string;
 export type AdminCancelServerSubscriptionServerAdminIdentifierPathParameter = string;
@@ -18500,6 +18759,54 @@ export type AdminDetachServerMountResponses = {
     204: void;
 };
 export type AdminDetachServerMountResponse = AdminDetachServerMountResponses[keyof AdminDetachServerMountResponses];
+export type AdminClearTheServerOfTheWeekData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/server-of-the-week';
+};
+export type AdminClearTheServerOfTheWeekErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type AdminClearTheServerOfTheWeekError = AdminClearTheServerOfTheWeekErrors[keyof AdminClearTheServerOfTheWeekErrors];
+export type AdminClearTheServerOfTheWeekResponses = {
+    /**
+     * Server of the week cleared.
+     */
+    204: void;
+};
+export type AdminClearTheServerOfTheWeekResponse = AdminClearTheServerOfTheWeekResponses[keyof AdminClearTheServerOfTheWeekResponses];
+export type AdminGetTheServerOfTheWeekData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/server-of-the-week';
+};
+export type AdminGetTheServerOfTheWeekErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+};
+export type AdminGetTheServerOfTheWeekError = AdminGetTheServerOfTheWeekErrors[keyof AdminGetTheServerOfTheWeekErrors];
+export type AdminGetTheServerOfTheWeekResponses = {
+    /**
+     * Server of the week returned.
+     */
+    200: AdminGetTheServerOfTheWeekResponseBody;
+};
+export type AdminGetTheServerOfTheWeekResponse = AdminGetTheServerOfTheWeekResponses[keyof AdminGetTheServerOfTheWeekResponses];
 export type AdminListServersData = {
     body?: never;
     path?: never;
@@ -19103,6 +19410,43 @@ export type AdminUpdateServerPublicPageDiscoveryResponses = {
     200: AdminUpdateServerPublicPageDiscoveryResponseBody;
 };
 export type AdminUpdateServerPublicPageDiscoveryResponse = AdminUpdateServerPublicPageDiscoveryResponses[keyof AdminUpdateServerPublicPageDiscoveryResponses];
+export type AdminFeatureAServerAsTheServerOfTheWeekData = {
+    body?: never;
+    path: {
+        /**
+         * The server ID or UUID.
+         */
+        server_admin_identifier: AdminFeatureAServerAsTheServerOfTheWeekServerAdminIdentifierPathParameter;
+    };
+    query?: never;
+    url: '/api/admin/servers/{server_admin_identifier}/page/feature';
+};
+export type AdminFeatureAServerAsTheServerOfTheWeekErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+    /**
+     * The API key does not have permission to perform this action.
+     */
+    403: ErrorEnvelope;
+    /**
+     * The requested resource could not be found.
+     */
+    404: ErrorEnvelope;
+    /**
+     * The server has no public page listed on the discovery page.
+     */
+    422: ValidationErrorEnvelope;
+};
+export type AdminFeatureAServerAsTheServerOfTheWeekError = AdminFeatureAServerAsTheServerOfTheWeekErrors[keyof AdminFeatureAServerAsTheServerOfTheWeekErrors];
+export type AdminFeatureAServerAsTheServerOfTheWeekResponses = {
+    /**
+     * Server featured.
+     */
+    200: AdminFeatureAServerAsTheServerOfTheWeekResponseBody;
+};
+export type AdminFeatureAServerAsTheServerOfTheWeekResponse = AdminFeatureAServerAsTheServerOfTheWeekResponses[keyof AdminFeatureAServerAsTheServerOfTheWeekResponses];
 export type AdminGetServerSubscriptionData = {
     body?: never;
     path: {
@@ -31114,6 +31458,26 @@ export type ApiListDiscoverableServerPagesResponses = {
     200: ApiListDiscoverableServerPagesResponseBody;
 };
 export type ApiListDiscoverableServerPagesResponse = ApiListDiscoverableServerPagesResponses[keyof ApiListDiscoverableServerPagesResponses];
+export type ApiGetTheServerOfTheWeekData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/server-of-the-week';
+};
+export type ApiGetTheServerOfTheWeekErrors = {
+    /**
+     * Authentication credentials were missing or invalid.
+     */
+    401: ErrorEnvelope;
+};
+export type ApiGetTheServerOfTheWeekError = ApiGetTheServerOfTheWeekErrors[keyof ApiGetTheServerOfTheWeekErrors];
+export type ApiGetTheServerOfTheWeekResponses = {
+    /**
+     * Server of the week returned.
+     */
+    200: ApiGetTheServerOfTheWeekResponseBody;
+};
+export type ApiGetTheServerOfTheWeekResponse = ApiGetTheServerOfTheWeekResponses[keyof ApiGetTheServerOfTheWeekResponses];
 export type ApiGetAPublicServerPageData = {
     body?: never;
     path: {

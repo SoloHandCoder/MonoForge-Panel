@@ -84,6 +84,43 @@ final readonly class ServerDiscovery
     }
 
     /**
+     * The listed page of this id as the discovery page shows it, or null when it is not listed
+     * (unpublished, unlisted by its owner, hidden by an administrator, or its server suspended or
+     * not installed). One query plus the eager loads; not cached.
+     *
+     * @return DiscoveryEntry|null
+     */
+    public function listedEntry(int $pageId): ?array
+    {
+        $page = $this->listed()
+            ->where('server_pages.id', $pageId)
+            ->with(['server.egg.game', 'server.egg.tags', 'server.tunnel'])
+            ->first();
+
+        return $page instanceof ServerPage ? $this->entry($page) : null;
+    }
+
+    /**
+     * The pages that may be listed, joined to their servers. Also the pages the server of the week
+     * is picked from ({@see ServerOfTheWeek}).
+     *
+     * @return Builder<ServerPage>
+     */
+    public function listed(): Builder
+    {
+        return ServerPage::query()
+            ->select('server_pages.*')
+            ->join('servers', 'servers.id', '=', 'server_pages.server_id')
+            ->where('server_pages.published', true)
+            ->where('server_pages.discoverable', true)
+            ->where('server_pages.hidden_from_discovery', false)
+            // Like PublicServerPages::find: never a suspended server or one that is not installed.
+            ->where(fn (Builder $status): Builder => $status
+                ->whereNull('servers.status')
+                ->orWhereNotIn('servers.status', [Server::STATUS_INSTALLING, Server::STATUS_INSTALL_FAILED, Server::STATUS_SUSPENDED]));
+    }
+
+    /**
      * @return DiscoveryList
      */
     private function build(?string $game, string $search, string $sort, int $page, int $perPage): array
@@ -130,25 +167,6 @@ final readonly class ServerDiscovery
             'meta' => ['page' => $page, 'per_page' => $perPage, 'has_more' => $rows->count() > $perPage],
             'games' => $options,
         ];
-    }
-
-    /**
-     * The pages that may be listed, joined to their servers.
-     *
-     * @return Builder<ServerPage>
-     */
-    private function listed(): Builder
-    {
-        return ServerPage::query()
-            ->select('server_pages.*')
-            ->join('servers', 'servers.id', '=', 'server_pages.server_id')
-            ->where('server_pages.published', true)
-            ->where('server_pages.discoverable', true)
-            ->where('server_pages.hidden_from_discovery', false)
-            // Like PublicServerPages::find: never a suspended server or one that is not installed.
-            ->where(fn (Builder $status): Builder => $status
-                ->whereNull('servers.status')
-                ->orWhereNotIn('servers.status', [Server::STATUS_INSTALLING, Server::STATUS_INSTALL_FAILED, Server::STATUS_SUSPENDED]));
     }
 
     /**

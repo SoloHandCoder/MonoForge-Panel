@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { WeeklyPick } from '@/api/public/serverOfTheWeek';
 import type { PublicStorePlans } from '@/api/public/storePlans';
 import { DISCORD_INVITE_URL } from '@/themes/classic/views/brand/links';
 import HomePage, { HOME_TITLE } from './HomePage';
@@ -11,6 +12,7 @@ import { cheapestMonthly, periodLabel, planIncludes } from './HomePlans';
 const state = vi.hoisted(() => ({
     plans: { data: undefined as PublicStorePlans | undefined, isPending: false },
     registration: true,
+    pick: null as WeeklyPick | null,
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -31,6 +33,7 @@ vi.mock('@tanstack/react-router', () => ({
     ),
 }));
 vi.mock('@/api/public/storePlans', () => ({ usePublicStorePlans: () => state.plans }));
+vi.mock('@/api/public/serverOfTheWeek', () => ({ useServerOfTheWeek: () => state.pick }));
 vi.mock('@/api/settings/queries', () => ({
     useSiteSettings: () => ({ registration: { enabled: state.registration } }),
 }));
@@ -110,6 +113,7 @@ afterEach(cleanup);
 beforeEach(() => {
     state.plans = { data: catalog(), isPending: false };
     state.registration = true;
+    state.pick = null;
 });
 
 describe('public homepage', () => {
@@ -302,6 +306,80 @@ describe('public homepage', () => {
             'href',
             expect.stringContaining('commons.wikimedia.org')
         );
+    });
+});
+
+describe('server of the week on the homepage', () => {
+    const pick = (
+        overrides: Partial<WeeklyPick['server']> = {},
+        source: WeeklyPick['source'] = 'auto'
+    ): WeeklyPick => ({
+        source,
+        server: {
+            slug: 'castle',
+            url: '/s/castle',
+            name: 'Castle Wars',
+            tagline: 'Sieges every Friday',
+            description: '',
+            game: { slug: 'minecraft', name: 'Minecraft', color: '#62B47A' },
+            status: 'online',
+            players: { online: 7, max: 20 },
+            votes: 31,
+            address: null,
+            theme: {
+                accent: '#8b5cf6',
+                accent_text: '#ffffff',
+                background: { style: 'solid', from: '#241a44', to: null, image_url: null },
+                text: '#ffffff',
+                button_style: 'rounded',
+            },
+            sections: { players: true, votes: true, address: true, description: true },
+            created_at: null,
+            ...overrides,
+        },
+    });
+
+    it('shows nothing without a pick', () => {
+        render(<HomePage />);
+
+        expect(screen.queryByRole('region', { name: 'Server of the week' })).not.toBeInTheDocument();
+    });
+
+    it('features the server under the first screen with its facts and a link to its page', () => {
+        state.pick = pick();
+        render(<HomePage />);
+
+        const section = within(screen.getByRole('region', { name: 'Server of the week' }));
+
+        expect(section.getByText('Castle Wars', { selector: 'p' })).toBeInTheDocument();
+        expect(section.getByText('Sieges every Friday')).toBeInTheDocument();
+        expect(section.getByText('Minecraft')).toBeInTheDocument();
+        expect(section.getByText('7 of 20 players online')).toBeInTheDocument();
+        expect(section.getByText('31 votes')).toBeInTheDocument();
+        expect(section.getByText('The most voted server of last week on MonoForge.')).toBeInTheDocument();
+        expect(section.getByRole('link', { name: 'Visit the server Castle Wars' })).toHaveAttribute(
+            'href',
+            '/s/castle'
+        );
+        expect(section.getByRole('link', { name: 'Browse all servers' })).toHaveAttribute('href', '/servers');
+    });
+
+    it('leaves out what the owner hides and says when the team picked it', () => {
+        state.pick = pick(
+            {
+                tagline: '',
+                players: null,
+                sections: { players: false, votes: false, address: false, description: false },
+            },
+            'admin'
+        );
+        render(<HomePage />);
+
+        const section = within(screen.getByRole('region', { name: 'Server of the week' }));
+
+        expect(section.queryByText(/players online/)).not.toBeInTheDocument();
+        expect(section.queryByText(/votes?$/)).not.toBeInTheDocument();
+        expect(section.getByText('Picked by our team this week.')).toBeInTheDocument();
     });
 });
 

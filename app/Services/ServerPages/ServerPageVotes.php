@@ -9,12 +9,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Pterodactyl\Models\Share\ServerPage;
 use Pterodactyl\Models\Share\ServerPageVote;
+use Pterodactyl\Models\Share\ServerPageVoteDay;
 
 /**
  * One vote per visitor per page every 24 hours. A visitor is known by their address and by their
  * visitor cookie, and either one having voted in the window is enough to refuse: clearing the
  * cookie does not vote again from the same connection, and a new connection with the old cookie
- * does not either. Votes run one at a time per page, under a lock on its row.
+ * does not either. Votes run one at a time per page, under a lock on its row. Each counted vote
+ * also adds to the page's tally of the day, which the weekly server of the week pick reads.
  */
 final readonly class ServerPageVotes
 {
@@ -71,6 +73,12 @@ final readonly class ServerPageVotes
                 'voted_at' => $now,
             ]);
             $locked->increment('votes');
+            // The day's tally, for the weekly server of the week pick.
+            ServerPageVoteDay::query()->upsert(
+                [['server_page_id' => $locked->id, 'day' => $now->toDateString(), 'votes' => 1]],
+                ['server_page_id', 'day'],
+                ['votes' => DB::raw('votes + 1')],
+            );
 
             return ['counted' => true, 'votes' => $locked->votes, 'next_vote_at' => $now->addHours(ServerPageVote::COOLDOWN_HOURS)];
         });
