@@ -8,6 +8,7 @@ export type StatusComponent = PublicStatus['nodes'][number];
 export type ComponentState = StatusComponent['status'];
 export type StatusDay = StatusComponent['days'][number];
 export type StatusIncident = PublicStatus['incidents'][number];
+export type StatusMaintenance = PublicStatus['maintenance'][number];
 
 /** The server caches the status for 30 seconds; the page asks again every minute while it is open. */
 export const STATUS_POLL_INTERVAL = 60_000;

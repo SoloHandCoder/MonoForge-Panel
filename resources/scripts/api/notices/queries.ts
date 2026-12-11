@@ -7,6 +7,7 @@ import type { ClientNoticeFeedResource } from '@/api/generated';
 export type NoticeFeed = ClientNoticeFeedResource['attributes'];
 export type FeedAnnouncement = NoticeFeed['announcements'][number];
 export type FeedNotice = NoticeFeed['notices'][number];
+export type FeedMaintenance = NoticeFeed['maintenance'][number];
 
 /** How often the panel checks for new announcements and notices. */
 export const NOTICE_POLL_INTERVAL = 60_000;

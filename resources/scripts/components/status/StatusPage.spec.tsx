@@ -33,6 +33,7 @@ const status = (overrides: Partial<PublicStatus> = {}): PublicStatus => ({
         { name: 'EU Node 2', status: 'operational', uptime: 100, days: days(100) },
     ],
     incidents: [],
+    maintenance: [],
     ...overrides,
 });
 
@@ -87,6 +88,68 @@ describe('status page', () => {
         // Announcement text is shown as text, never as markup.
         expect(within(incident).getByText(/We are looking into it\./)).toHaveTextContent('<b>soon</b>');
         expect(incident.querySelector('b')).toBeNull();
+    });
+
+    it('lists planned maintenance and marks what is under maintenance now', () => {
+        const hour = 3_600_000;
+
+        render(
+            <StatusView
+                status={status({
+                    nodes: [{ name: 'EU Node 1', status: 'maintenance', uptime: 100, days: days(100) }],
+                    maintenance: [
+                        {
+                            id: 1,
+                            title: 'Disk swap',
+                            message: 'Back within the hour.',
+                            scope: 'nodes',
+                            status: 'in_progress',
+                            starts_at: new Date(Date.now() - hour).toISOString(),
+                            ends_at: new Date(Date.now() + 45 * 60_000).toISOString(),
+                            nodes: ['EU Node 1'],
+                        },
+                        {
+                            id: 2,
+                            title: 'Panel upgrade',
+                            message: 'The panel restarts.',
+                            scope: 'panel',
+                            status: 'planned',
+                            starts_at: new Date(Date.now() + 2 * hour + 15 * 60_000 - 1000).toISOString(),
+                            ends_at: new Date(Date.now() + 3 * hour).toISOString(),
+                            nodes: [],
+                        },
+                        {
+                            id: 3,
+                            title: 'Already over',
+                            message: 'Ended a moment ago.',
+                            scope: 'panel',
+                            status: 'in_progress',
+                            starts_at: new Date(Date.now() - 2 * hour).toISOString(),
+                            ends_at: new Date(Date.now() - 1000).toISOString(),
+                            nodes: [],
+                        },
+                    ],
+                })}
+            />
+        );
+
+        const node = screen.getByRole('heading', { name: 'EU Node 1' }).closest('li') as HTMLElement;
+
+        expect(within(node).getByText('Maintenance')).toBeVisible();
+
+        const underway = screen
+            .getByRole('heading', { name: 'Maintenance in progress: Disk swap' })
+            .closest('article') as HTMLElement;
+
+        expect(underway).toHaveAttribute('data-status', 'in_progress');
+        expect(within(underway).getByText(/EU Node 1/)).toHaveTextContent(/Under way, ends in 45 min/);
+
+        const planned = screen
+            .getByRole('heading', { name: 'Planned maintenance: Panel upgrade' })
+            .closest('article') as HTMLElement;
+
+        expect(within(planned).getByText(/The whole panel/)).toHaveTextContent(/Starts in 2 h 15 min/);
+        expect(screen.queryByText('Already over')).toBeNull();
     });
 
     it('says when a component has no recent checks and the panel response time is unknown', () => {

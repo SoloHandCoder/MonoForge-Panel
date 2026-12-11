@@ -65,7 +65,7 @@ function seedServers(panel: ExtensionTestHost, total: number) {
     } as never);
 
     // The shell's notice feeds, so it renders without a request.
-    const feed = { object: 'notice_feed', attributes: { announcements: [], notices: [] } };
+    const feed = { object: 'notice_feed', attributes: { announcements: [], notices: [], maintenance: [] } };
 
     panel.queryClient.setQueryData(noticeFeedQueryOptions().queryKey, feed);
     panel.queryClient.setQueryData(publicNoticeFeedQueryOptions().queryKey, feed);
