@@ -275,6 +275,18 @@ final class FeatureRegistry
                 offWarning: 'Players can no longer send gifts. Gifts already sent stay in both wallets and in the gift log.',
             ),
 
+            // Off by default although it is new: it gives tokens away, so an administrator sets
+            // the amounts under Shop > Daily rewards first and then turns it on.
+            new FeatureDefinition(
+                key: 'daily-rewards',
+                label: 'Daily rewards',
+                description: 'Players claim free tokens once a day, with a bonus for a streak of days in a row.',
+                group: FeatureGroup::Shop,
+                default: false,
+                setting: $own('daily-rewards'),
+                offWarning: 'Players can no longer claim daily rewards and the reward cards hide. Tokens already claimed stay in their wallets; streaks break when a day is missed while it is off.',
+            ),
+
             // Community
             new FeatureDefinition(
                 key: 'support-tickets',

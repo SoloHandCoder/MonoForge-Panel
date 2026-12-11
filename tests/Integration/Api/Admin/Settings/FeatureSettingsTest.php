@@ -140,8 +140,12 @@ test('a feature with a setting of its own keeps exactly one switch', function ()
 });
 
 test('features without a stored switch use their defaults', function (): void {
-    // New features that move tokens start off: the owner sets their limits first.
-    $startOff = ['token-gifts'];
+    // New features that move or give tokens away start off: the owner sets their limits and amounts first.
+    $startOff = ['token-gifts', 'daily-rewards'];
+    foreach ($startOff as $key) {
+        expect(FeatureRegistry::get($key)->default)->toBeFalse()
+            ->and(Features::on($key))->toBeFalse();
+    }
 
     foreach (FeatureRegistry::all() as $definition) {
         if (! $definition->reusesSetting()) {

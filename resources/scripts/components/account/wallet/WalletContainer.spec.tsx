@@ -13,6 +13,8 @@ vi.mock('@/api/generated', () => ({ clientGetWallet: mocks.getWallet }));
 vi.mock('@/components/store/TokenPacks', () => ({ default: () => <p>Token packs</p> }));
 vi.mock('@/components/store/TokenPurchaseReturn', () => ({ default: () => null }));
 vi.mock('./SendGiftCard', () => ({ default: () => <p>Send a gift</p> }));
+// The daily reward card is a view with its own spec (views/dailyReward.spec.tsx).
+vi.mock('@/views/View', () => ({ View: () => null }));
 
 afterEach(() => {
     cleanup();

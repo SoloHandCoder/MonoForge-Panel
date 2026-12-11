@@ -1493,6 +1493,7 @@ const panelChildren = [
             'coupons',
             'referrals',
             'gifts',
+            'daily-rewards',
         ] as const
     ).map((tab) =>
         createRoute({

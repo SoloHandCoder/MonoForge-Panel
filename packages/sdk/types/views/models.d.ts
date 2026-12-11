@@ -2,6 +2,7 @@
 export type * from "./account/types.js";
 export type * from "./activity/types.js";
 export type * from "./auth/types.js";
+export type * from "./dailyReward.js";
 export type * from "./dashboard.js";
 export type * from "./forms.js";
 export type * from "./layouts.js";

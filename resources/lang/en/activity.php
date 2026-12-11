@@ -56,6 +56,9 @@ return [
         'gift' => [
             'send' => 'Sent :username a gift of :tokens tokens',
         ],
+        'daily-reward' => [
+            'claim' => 'Claimed the daily reward of :tokens tokens (day :streak of the streak)',
+        ],
         'friend' => [
             'request' => 'Sent a friend request to :identifier',
             'accept' => 'Became friends with :username',
@@ -431,6 +434,9 @@ return [
             ],
             'gifts' => [
                 'update' => 'Updated the gift settings (at most :max tokens a gift, :daily tokens and :gifts gifts a day, accounts :age days old)',
+            ],
+            'daily-rewards' => [
+                'update' => 'Updated the daily rewards (:tokens tokens a day, :bonus bonus tokens every :days days)',
             ],
         ],
         'referral' => [

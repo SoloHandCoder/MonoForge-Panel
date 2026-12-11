@@ -5,6 +5,7 @@ import { httpErrorToHuman } from '@/api/http';
 import { formatTokens, useWallet } from '@/api/account/wallet/queries';
 import TokenPacks from '@/components/store/TokenPacks';
 import TokenPurchaseReturn from '@/components/store/TokenPurchaseReturn';
+import { View } from '@/views/View';
 import RedeemCouponCard from './RedeemCouponCard';
 import SendGiftCard from './SendGiftCard';
 import TokenLedgerTable from './TokenLedgerTable';
@@ -20,6 +21,7 @@ export default function WalletContainer() {
     const couponsOn = useFeature('coupons');
     const packsOn = useFeature('token-packs');
     const giftsOn = useFeature('token-gifts');
+    const rewardsOn = useFeature('daily-rewards');
 
     if (error && !data) {
         return <ServerError message={httpErrorToHuman(error)} />;
@@ -54,6 +56,7 @@ export default function WalletContainer() {
                             <Spinner size='small' />
                         )}
                     </Card>
+                    {rewardsOn && <View name='dashboard.dailyReward' />}
                     {couponsOn && <RedeemCouponCard />}
                     {giftsOn && <SendGiftCard />}
                 </div>

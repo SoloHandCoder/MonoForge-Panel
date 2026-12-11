@@ -83,6 +83,7 @@ use Pterodactyl\Http\Controllers\Api\Admin\Settings\SettingsController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\StatusPageController;
 use Pterodactyl\Http\Controllers\Api\Admin\Settings\TestMailController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\CouponController;
+use Pterodactyl\Http\Controllers\Api\Admin\Shop\DailyRewardController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\ReferralController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\ShopAddonController;
 use Pterodactyl\Http\Controllers\Api\Admin\Shop\ShopCategoryController;
@@ -272,6 +273,9 @@ Route::prefix('/shop')->name('api.admin.shop')->group(function (): void {
     Route::get('/gifts', [TokenGiftController::class, 'index'])->name('.gifts');
     Route::get('/gifts/settings', [TokenGiftController::class, 'settings'])->name('.gifts.settings');
     Route::put('/gifts/settings', [TokenGiftController::class, 'updateSettings'])->name('.gifts.settings.update');
+    // Daily rewards (Task D): set up while the feature is off; nothing here reaches players.
+    Route::get('/daily-rewards', [DailyRewardController::class, 'index'])->name('.daily-rewards');
+    Route::put('/daily-rewards', [DailyRewardController::class, 'update'])->name('.daily-rewards.update');
 });
 
 /*

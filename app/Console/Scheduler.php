@@ -30,6 +30,7 @@ use Pterodactyl\Console\Commands\Tunnels\SyncTunnelsCommand;
 use Pterodactyl\Contracts\Telemetry\SendsTelemetry;
 use Pterodactyl\Models\ActivityLog;
 use Pterodactyl\Models\Alerts\ServerAlertIncident;
+use Pterodactyl\Models\Billing\DailyRewardFingerprint;
 use Pterodactyl\Models\Billing\TebexCheckout;
 use Pterodactyl\Models\FriendRequest;
 use Pterodactyl\Models\ServerCrash;
@@ -120,6 +121,9 @@ final class Scheduler
         $schedule->command(SampleUsageCommand::class)->everyMinute()->withoutOverlapping(5)->onOneServer()->when(Features::check('usage-history'));
         $schedule->command(CompactUsageCommand::class)->dailyAt('03:40')->withoutOverlapping(60)->onOneServer();
         $schedule->command(PruneCommand::class, ['--model' => [ServerUsageSample::class]])->daily()->withoutOverlapping()->onOneServer();
+        // The daily reward network and linked-account hashes only matter on the day of the claim:
+        // cleared the night after, whether daily rewards are on or not (they are personal data).
+        $schedule->command(PruneCommand::class, ['--model' => [DailyRewardFingerprint::class]])->daily()->withoutOverlapping()->onOneServer();
         // Friend requests nobody answered within 30 days.
         $schedule->command(PruneCommand::class, ['--model' => [FriendRequest::class]])->daily()->withoutOverlapping()->onOneServer();
         // Images on support tickets closed more than 180 days ago (the messages stay).

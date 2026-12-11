@@ -30,6 +30,7 @@ export const classicViews: ThemeViews = {
     'dashboard.serverCard.identity': lazyView(dashboard, 'ServerCardIdentity'),
     'dashboard.serverCard.address': lazyView(dashboard, 'ServerCardAddress'),
     'dashboard.serverCard.metrics': lazyView(dashboard, 'ServerCardMetrics'),
+    'dashboard.dailyReward': lazyView(dashboard, 'DailyReward'),
 
     'page.auth.login': lazyView(auth, 'LoginPage'),
     'page.auth.checkpoint': lazyView(auth, 'CheckpointPage'),

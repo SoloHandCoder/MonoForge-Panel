@@ -30,6 +30,7 @@ describe('shop tabs', () => {
             'coupons',
             'referrals',
             'gifts',
+            'daily-rewards',
         ]);
     });
 });

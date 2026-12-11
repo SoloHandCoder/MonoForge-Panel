@@ -72,6 +72,8 @@ class TokenTransaction extends Model
 
     /** Tokens sent to or received from another player as a gift (negative for the sender). */
     public const string TYPE_GIFT = 'gift';
+    /** A daily reward, with its streak bonus on the days that have one. */
+    public const string TYPE_DAILY_REWARD = 'daily_reward';
 
     /** @var list<string> */
     public const array TYPES = [
@@ -86,6 +88,7 @@ class TokenTransaction extends Model
         self::TYPE_COUPON,
         self::TYPE_REFERRAL,
         self::TYPE_GIFT,
+        self::TYPE_DAILY_REWARD,
     ];
 
     public const null UPDATED_AT = null;

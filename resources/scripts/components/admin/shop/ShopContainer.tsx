@@ -4,6 +4,7 @@ import SettingsTabButton from '@/components/admin/settings/SettingsTabButton';
 import AddonsTab from '@/components/admin/shop/addons/AddonsTab';
 import CouponsTab from '@/components/admin/shop/coupons/CouponsTab';
 import GiftsTab from '@/components/admin/shop/gifts/GiftsTab';
+import DailyRewardsTab from '@/components/admin/shop/dailyRewards/DailyRewardsTab';
 import LimitsTab from '@/components/admin/shop/limits/LimitsTab';
 import MultipliersTab from '@/components/admin/shop/multipliers/MultipliersTab';
 import NodesTab from '@/components/admin/shop/nodes/NodesTab';
@@ -29,6 +30,7 @@ const tabContent = {
     coupons: () => <CouponsTab />,
     referrals: () => <ReferralsTab />,
     gifts: () => <GiftsTab />,
+    'daily-rewards': () => <DailyRewardsTab />,
 } satisfies Record<ShopTab, () => React.ReactNode>;
 
 /** The admin Shop tab: a sub-tab bar over the catalog, pricing and limits pages. */

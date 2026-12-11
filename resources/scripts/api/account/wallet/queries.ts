@@ -17,6 +17,7 @@ export type TokenTransactionType =
     | 'coupon'
     | 'referral'
     | 'gift';
+    | 'daily_reward';
 
 /** One row of a user's token ledger. */
 export type TokenTransaction = ClientTokenTransactionAttributes;
@@ -38,6 +39,7 @@ export const tokenTransactionLabels = {
     coupon: 'Coupon',
     referral: 'Referral',
     gift: 'Gift',
+    daily_reward: 'Daily reward',
 } satisfies Record<TokenTransactionType, string>;
 
 /** Whole tokens with thousands separators, e.g. "1,500". */
