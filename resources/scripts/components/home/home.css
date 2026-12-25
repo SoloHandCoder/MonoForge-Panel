@@ -7,6 +7,11 @@
     --home-ink: var(--foreground);
     --home-muted: var(--muted-foreground);
     --home-line: var(--border);
+    --home-action-hover: color-mix(in oklab, var(--primary) 85%, black);
+    --home-quiet-hover: color-mix(in oklab, var(--secondary) 90%, white);
+    --home-underline: color-mix(in oklab, currentColor 35%, transparent);
+    --home-domain: color-mix(in oklab, var(--home-muted) 65%, var(--background));
+    --home-closed: color-mix(in oklab, var(--home-muted) 80%, var(--background));
     --home-round: 50%;
     --home-radius: 6px;
     --home-radius-lg: 10px;
@@ -140,7 +145,7 @@
 }
 
 p > .home-link {
-    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-decoration-color: var(--home-underline);
 }
 
 .home-button:focus-visible,
@@ -154,11 +159,11 @@ p > .home-link {
 
 @media (hover: hover) and (pointer: fine) {
     .home-button:hover {
-        background: color-mix(in oklab, var(--primary) 85%, black);
+        background: var(--home-action-hover);
     }
 
     .home-button--quiet:hover {
-        background: color-mix(in oklab, var(--secondary) 90%, white);
+        background: var(--home-quiet-hover);
     }
 
     .home-link:hover {
@@ -231,7 +236,7 @@ p > .home-link {
 }
 
 .home-name-domain {
-    color: color-mix(in oklab, var(--home-muted) 65%, var(--background));
+    color: var(--home-domain);
 }
 
 /* A switch (game, billing period). */
@@ -284,7 +289,7 @@ p > .home-link {
 
 .home-feature-name {
     text-align: left;
-    color: color-mix(in oklab, var(--home-muted) 80%, var(--background));
+    color: var(--home-closed);
     transition: color 160ms ease;
 }
 
