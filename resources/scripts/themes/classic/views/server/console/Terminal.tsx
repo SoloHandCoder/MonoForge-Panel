@@ -11,7 +11,7 @@ const FOLLOW_SLACK = 32;
 const toolButtonClass = [
     'inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors',
     'hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
-    'aria-pressed:bg-primary/20 aria-pressed:text-accent disabled:pointer-events-none disabled:opacity-40',
+    'aria-pressed:bg-secondary aria-pressed:text-foreground disabled:pointer-events-none disabled:opacity-40',
 ].join(' ');
 
 const plural = (count: number, word: string) => (count === 1 ? `1 ${word}` : `${count} ${word}s`);
@@ -66,7 +66,7 @@ function SearchBox({ query, onChange }: { query: string; onChange: (query: strin
                 aria-label='Search the console output'
                 className={cn(
                     'h-8 w-full min-w-0 rounded-lg border border-border bg-background/60 pr-8 pl-8 text-sm text-foreground',
-                    'placeholder:text-muted-foreground focus:border-accent focus:outline-hidden [&::-webkit-search-cancel-button]:hidden'
+                    'placeholder:text-muted-foreground focus:border-ring focus:outline-hidden [&::-webkit-search-cancel-button]:hidden'
                 )}
             />
             {query !== '' && (

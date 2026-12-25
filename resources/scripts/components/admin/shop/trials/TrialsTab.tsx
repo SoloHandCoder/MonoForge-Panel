@@ -164,7 +164,7 @@ function StatsCard({ stats }: { stats: ShopTrialStats }) {
 
     return (
         <Card title='Conversion'>
-            <p className='font-header text-4xl font-bold text-foreground tabular-nums'>{stats.conversion_rate}%</p>
+            <p className='font-header text-4xl font-medium text-foreground tabular-nums'>{stats.conversion_rate}%</p>
             <p className='mb-4 text-sm text-muted-foreground'>of the trials that are over were kept.</p>
             <dl className='grid gap-2 text-sm'>
                 {rows.map(([label, value]) => (

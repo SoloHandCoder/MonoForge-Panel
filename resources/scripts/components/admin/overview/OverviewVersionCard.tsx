@@ -124,11 +124,14 @@ function AvailableAlert({
     return (
         <Alert type={failed ? 'danger' : 'warning'} title={`Update available (${latest.version})`} className='mb-6'>
             You are running MonoForge build <BuildCode>{status.current_version}</BuildCode>; build{' '}
-            <ExternalLink href={latest.url} className='font-mono underline transition-colors hover:text-accent'>
+            <ExternalLink href={latest.url} className='font-mono underline transition-colors hover:text-foreground'>
                 {latest.version}
             </ExternalLink>{' '}
             is available. See the{' '}
-            <ExternalLink href={`${REPOSITORY_URL}/commits`} className='underline transition-colors hover:text-accent'>
+            <ExternalLink
+                href={`${REPOSITORY_URL}/commits`}
+                className='underline transition-colors hover:text-foreground'
+            >
                 recent changes
             </ExternalLink>
             .

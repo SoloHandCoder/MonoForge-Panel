@@ -56,6 +56,13 @@ export function slugify(text: string): string {
         .replaceAll(/^-+|-+$/g, '');
 }
 
+/** What a name field shows while it is typed: the slug, with the hyphen a space or hyphen has just started. */
+export function liveSlug(typed: string): string {
+    const slug = slugify(typed);
+
+    return slug !== '' && /[\s_-]$/.test(typed) ? `${slug}-` : slug;
+}
+
 export type ServerAddress = { ok: true; slug: string; host: string } | { ok: false; slug: string; problem: string };
 
 /** The page slug and the join host for a server name, or why that name cannot have them. */

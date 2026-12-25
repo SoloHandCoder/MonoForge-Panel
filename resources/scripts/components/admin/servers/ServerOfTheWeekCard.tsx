@@ -44,7 +44,7 @@ function History({ picks }: { picks: AdminServerOfTheWeekPick[] }) {
 
     return (
         <div>
-            <p className='mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase'>Latest picks</p>
+            <p className='mb-1 text-xs font-medium text-muted-foreground'>Latest picks</p>
             <ul className='flex flex-col gap-1 text-sm text-card-foreground'>
                 {picks.map((pick) => (
                     <li key={pick.id} className='flex flex-wrap justify-between gap-x-3'>
@@ -54,7 +54,7 @@ function History({ picks }: { picks: AdminServerOfTheWeekPick[] }) {
                                     href={pick.url}
                                     target='_blank'
                                     rel='noopener noreferrer'
-                                    className='text-accent underline'
+                                    className='text-foreground underline'
                                 >
                                     {pick.name}
                                 </a>

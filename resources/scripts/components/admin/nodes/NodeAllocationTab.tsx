@@ -198,7 +198,7 @@ const AllocationServerCell = ({ allocation }: { allocation: AdminAllocation }) =
         <Link
             to='/panel/servers/$id'
             params={{ id: serverId }}
-            className='block truncate text-sm text-foreground transition-colors hover:text-accent'
+            className='block truncate text-sm text-foreground transition-colors hover:text-foreground'
         >
             {serverName ?? 'Assigned'}
         </Link>

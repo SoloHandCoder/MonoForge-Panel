@@ -1,4 +1,3 @@
-/* oxlint-disable rules/design-tokens -- the card radius is the brand's fixed 18px */
 import { Fragment, type ReactNode } from 'react';
 import { cn, Form } from '@/sdk';
 import MonoForgeMark from '../brand/MonoForgeMark';
@@ -14,18 +13,18 @@ interface Props {
 /** The sign-in card: the mark and name above the title, the form below, and the copyright and legal links under the card. */
 export default function AuthCard({ title, submit, className, children }: Props) {
     return (
-        <div className={cn('mx-auto w-full max-w-md', className)}>
+        <div className={cn('mx-auto w-full max-w-sm', className)}>
             <Form form={{ handleSubmit: submit }} className='w-full'>
-                <div className='w-full rounded-[18px] border border-border bg-card p-8 text-card-foreground shadow-lg'>
-                    <div className='mb-6 flex select-none flex-col items-center gap-2'>
-                        <MonoForgeMark className='block size-12' />
-                        <p className='text-lg font-semibold tracking-wide text-foreground'>MonoForge</p>
+                <div className='w-full text-foreground'>
+                    <div className='mb-6 flex select-none justify-center'>
+                        <MonoForgeMark className='block size-10' />
+                        <p className='sr-only'>MonoForge</p>
                     </div>
-                    <h2 className='mb-6 text-center text-xl font-medium text-foreground'>{title}</h2>
+                    <h2 className='mb-8 text-center text-2xl font-medium tracking-tight text-foreground'>{title}</h2>
                     <div className='w-full'>{children}</div>
                 </div>
             </Form>
-            <p className='text-center text-muted-foreground text-xs mt-4'>
+            <p className='text-center text-muted-foreground text-xs mt-10'>
                 &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span> MonoForge
                 <span aria-hidden> · </span>
                 <a {...discordLinkProps} className='no-underline hover:text-foreground'>
@@ -50,4 +49,4 @@ export default function AuthCard({ title, submit, className, children }: Props) 
     );
 }
 
-export const authLinkClass = 'text-xs text-muted-foreground tracking-wide uppercase no-underline hover:text-foreground';
+export const authLinkClass = 'text-sm text-muted-foreground no-underline hover:text-foreground';

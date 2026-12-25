@@ -63,7 +63,7 @@ const LOAD_PHASES = new Set(['register', 'boot', 'compatibility']);
 const stateBadge = (state: ExtensionState = '', errorPhase?: string | null) => {
     switch (state) {
         case 'not_registered':
-            return { label: 'Not set up', className: 'bg-accent/10 text-accent' };
+            return { label: 'Not set up', className: 'bg-secondary text-foreground' };
         case 'error':
             return {
                 label: !errorPhase || LOAD_PHASES.has(errorPhase) ? 'Failed to load' : 'Runtime error',
@@ -122,7 +122,7 @@ function ExtensionMarkContent({ extension }: { extension: AdminExtension }) {
 export function ExtensionMark({ extension }: { extension: AdminExtension }) {
     return (
         <div
-            className='flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-secondary text-sm font-semibold text-secondary-foreground'
+            className='flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-secondary text-sm font-medium text-secondary-foreground'
             aria-hidden='true'
         >
             <ExtensionMarkContent extension={extension} />
@@ -546,7 +546,7 @@ function ExtensionCardHeader({ extension, name, id }: { extension: AdminExtensio
             <ExtensionMark extension={extension} />
             <div className='min-w-0 flex-1'>
                 <div className='flex flex-wrap items-center gap-2'>
-                    <h2 className='truncate text-base font-semibold text-foreground' title={`${name} (${id})`}>
+                    <h2 className='truncate text-base font-medium text-foreground' title={`${name} (${id})`}>
                         {name}
                     </h2>
                     {badge && (

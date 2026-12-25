@@ -73,9 +73,7 @@ function SoftwarePicker({
                             key={option.id}
                             className={cn(
                                 'flex min-h-11 cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm motion-safe:transition-colors',
-                                selected
-                                    ? 'border-primary bg-primary/10'
-                                    : 'border-border bg-card hover:border-primary/60',
+                                selected ? 'border-ring bg-popover' : 'border-border bg-card hover:border-primary/60',
                                 !option.available && 'cursor-not-allowed opacity-60'
                             )}
                         >
@@ -274,7 +272,7 @@ function VersionSection({
     const [version, setVersion] = useState('');
 
     return (
-        <section aria-label='Version' className='space-y-3 rounded-lg bg-card p-4 shadow-sm'>
+        <section aria-label='Version' className='space-y-3 rounded-lg border border-border bg-card p-4'>
             {software.has_snapshots && (
                 <Switch
                     checked={snapshots}

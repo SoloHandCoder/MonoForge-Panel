@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { PanelLink } from '@/sdk';
 import type { FileBreadcrumb } from '@/sdk/theme';
 
-const linkClass = 'px-1 text-foreground no-underline transition-colors duration-150 hover:text-accent';
+const linkClass = 'px-1 text-foreground no-underline transition-colors duration-150 hover:text-foreground';
 
 interface Props {
     crumbs: readonly FileBreadcrumb[];

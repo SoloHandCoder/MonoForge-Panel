@@ -69,7 +69,7 @@ function KeepTrialControls({ subscription, ended }: { subscription: ServerSubscr
                                 value={option.period_id}
                                 checked={option.period_id === picked.period_id}
                                 onChange={() => setPeriodId(option.period_id)}
-                                className='accent-(--accent-soft)'
+                                className='accent-(--primary)'
                             />
                             {option.name} · {option.price_tokens} tokens
                         </label>
@@ -204,7 +204,7 @@ function SubscriptionSummary({ subscription }: { subscription: ServerSubscriptio
         >
             <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
                 <div className='min-w-0 flex-1'>
-                    <p className='font-semibold'>
+                    <p className='font-medium'>
                         {subscription.price_tokens} tokens every {subscription.period_days} days
                     </p>
                     <p className='text-muted-foreground'>

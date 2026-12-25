@@ -76,7 +76,7 @@ export default function CommandBar({ command }: { command: ServerConsoleCommand 
     };
 
     return (
-        <div className='relative border-t border-border bg-background/40 transition-colors focus-within:border-accent'>
+        <div className='relative border-t border-border bg-background/40 transition-colors focus-within:border-ring'>
             {open && (
                 <div className='absolute right-2 bottom-full left-2 z-20 mb-2 overflow-hidden rounded-lg border border-border bg-popover shadow-xl animate-fade-in sm:right-auto sm:min-w-64'>
                     <ul
@@ -95,7 +95,7 @@ export default function CommandBar({ command }: { command: ServerConsoleCommand 
                                 onClick={() => accept(suggestion)}
                                 className={cn(
                                     'cursor-pointer px-3 py-1.5 font-mono text-xs text-popover-foreground',
-                                    index === selected ? 'bg-primary/20 text-accent' : 'hover:bg-secondary'
+                                    index === selected ? 'bg-secondary text-foreground' : 'hover:bg-secondary'
                                 )}
                             >
                                 {suggestion}

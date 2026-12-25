@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Coins, Store as StoreIcon } from 'lucide-react';
+import { Coins } from 'lucide-react';
 import { httpErrorToHuman } from '@/api/http';
 import { useStoreCatalog } from '@/api/store/queries';
 import type { StoreCatalog } from '@/api/store/types';
@@ -17,7 +17,7 @@ function PlanSkeletons() {
     return (
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3' aria-hidden>
             {[0, 1, 2].map((key) => (
-                <div key={key} className='h-96 animate-pulse rounded-2xl border border-border bg-card' />
+                <div key={key} className='h-96 animate-pulse rounded-lg border border-border bg-card' />
             ))}
         </div>
     );
@@ -29,7 +29,7 @@ export function BalanceChip({ balance }: { balance: number | null }) {
             destination={{ to: '/account/wallet' }}
             className='inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm whitespace-nowrap text-foreground no-underline transition-colors duration-150 hover:border-primary/50 hover:bg-(--hover-row)'
         >
-            <Icon icon={Coins} className='size-4 text-(--accent-soft)' aria-hidden />
+            <Icon icon={Coins} className='size-4 text-muted-foreground' aria-hidden />
             {balance === null ? 'Wallet' : <span className='tabular-nums'>{tokens(balance)}</span>}
             <span className='text-muted-foreground'>· Buy tokens</span>
         </PanelLink>
@@ -46,7 +46,7 @@ function CategoryTabs({
     onSelect: (id: number) => void;
 }) {
     return (
-        <div role='tablist' aria-label='Categories' className='mb-6 flex flex-wrap gap-2'>
+        <div role='tablist' aria-label='Categories' className='mb-6 flex flex-wrap gap-1'>
             {categories.map((category) => {
                 const selected = category.id === activeId;
 
@@ -58,10 +58,10 @@ function CategoryTabs({
                         aria-selected={selected}
                         onClick={() => onSelect(category.id)}
                         className={cn(
-                            'rounded-full border px-4 py-1.5 text-sm transition-colors duration-150',
+                            'rounded-sm border px-3 py-1.5 text-sm transition-colors duration-150',
                             selected
-                                ? 'border-primary bg-(--active-item) text-(--active-item-foreground)'
-                                : 'border-border text-muted-foreground hover:bg-(--hover-row) hover:text-foreground'
+                                ? 'border-transparent bg-(--active-item) text-(--active-item-foreground)'
+                                : 'border-transparent text-muted-foreground hover:bg-(--hover-row) hover:text-foreground'
                         )}
                     >
                         {category.name}
@@ -88,8 +88,8 @@ function StorePlans({ catalog }: { catalog: StoreCatalog }) {
 
     if (!active) {
         return (
-            <div className='rounded-2xl border border-dashed border-border px-6 py-16 text-center'>
-                <p className='font-header text-lg font-semibold text-foreground'>No plans for sale yet</p>
+            <div className='rounded-lg border border-dashed border-border px-6 py-16 text-center'>
+                <p className='font-header text-lg font-medium text-foreground'>No plans for sale yet</p>
                 <p className='mt-1 text-sm text-muted-foreground'>Check back soon — new servers are on the way.</p>
             </div>
         );
@@ -143,27 +143,17 @@ export default function StoreContainer() {
 
     return (
         <PageContentBlock title='Store'>
-            <header className='relative mb-8 overflow-hidden rounded-3xl border border-border bg-card px-6 py-8 sm:px-8'>
-                <div
-                    aria-hidden
-                    className='pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-primary/25 blur-3xl'
-                />
-                <div className='relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
-                    <div className='max-w-xl'>
-                        <p className='flex items-center gap-2 text-sm font-medium text-(--accent-soft)'>
-                            <Icon icon={StoreIcon} className='size-4' aria-hidden />
-                            MonoForge Store
-                        </p>
-                        <h1 className='mt-2 font-header text-3xl font-bold text-foreground sm:text-4xl'>
-                            Your next server, ready in minutes
-                        </h1>
-                        <p className='mt-2 text-muted-foreground'>
-                            Pick a plan, choose your game and pay with tokens. Your server renews automatically from
-                            your balance, and you can stop any time.
-                        </p>
-                    </div>
-                    <BalanceChip balance={catalog?.balance ?? null} />
+            <header className='mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
+                <div className='max-w-xl'>
+                    <h1 className='font-header text-3xl font-medium tracking-tight text-balance text-foreground'>
+                        Your next server, ready in minutes
+                    </h1>
+                    <p className='mt-2 text-muted-foreground'>
+                        Pick a plan, choose your game and pay with tokens. Your server renews automatically from your
+                        balance, and you can stop any time.
+                    </p>
                 </div>
+                <BalanceChip balance={catalog?.balance ?? null} />
             </header>
             <StoreBody />
         </PageContentBlock>

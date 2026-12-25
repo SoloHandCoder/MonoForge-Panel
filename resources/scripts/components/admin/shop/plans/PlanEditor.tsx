@@ -221,8 +221,8 @@ function PricePreview({ values, periods, multipliers, options }: PreviewProps) {
 
     return (
         <Card title='Store preview'>
-            <p className='text-xs uppercase tracking-wide text-muted-foreground'>From</p>
-            <p className='mt-1 text-3xl font-semibold tabular-nums text-foreground'>
+            <p className='text-xs text-muted-foreground'>From</p>
+            <p className='mt-1 text-3xl font-medium tabular-nums text-foreground'>
                 {formatTokens(monthly)}
                 <span className='text-base font-normal text-muted-foreground'> / month</span>
             </p>
@@ -249,7 +249,7 @@ function PricePreview({ values, periods, multipliers, options }: PreviewProps) {
                 </li>
             </ul>
             <div className='mt-5 border-t border-border pt-4'>
-                <p className='mb-2 text-xs uppercase tracking-wide text-muted-foreground'>Per billing period</p>
+                <p className='mb-2 text-xs text-muted-foreground'>Per billing period</p>
                 {enabled.length === 0 ? (
                     <p className='text-sm text-muted-foreground'>No billing period is enabled yet.</p>
                 ) : (

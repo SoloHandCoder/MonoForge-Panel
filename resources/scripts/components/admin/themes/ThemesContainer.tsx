@@ -52,7 +52,7 @@ function ThemeMark({ theme }: { theme: AdminTheme }) {
 const badges = (theme: AdminTheme): { label: string; className: string }[] =>
     [
         theme.active && { label: 'Active', className: 'bg-success/15 text-success' },
-        theme.previewing && { label: 'Previewing', className: 'bg-accent/15 text-accent' },
+        theme.previewing && { label: 'Previewing', className: 'bg-secondary text-foreground' },
         theme.builtin && { label: 'Built in', className: 'bg-secondary text-secondary-foreground' },
         !theme.enabled && { label: 'Disabled', className: 'bg-warning/15 text-warning' },
     ].filter((badge) => badge !== false);
@@ -68,7 +68,7 @@ function ThemeCard({ theme }: { theme: AdminTheme }) {
                 <ThemeMark theme={theme} />
                 <div className='min-w-0 flex-1'>
                     <div className='flex flex-wrap items-center gap-2'>
-                        <h2 className='truncate text-base font-semibold text-foreground'>{theme.name}</h2>
+                        <h2 className='truncate text-base font-medium text-foreground'>{theme.name}</h2>
                         {badges(theme).map((badge) => (
                             <span
                                 key={badge.label}

@@ -138,7 +138,7 @@ function Section({ title, description, children }: { title: string; description:
     return (
         <section aria-labelledby={id} className='flex flex-col gap-5'>
             <div className='border-b border-border pb-2'>
-                <h3 id={id} className='text-sm font-semibold tracking-wide text-foreground uppercase'>
+                <h3 id={id} className='text-sm font-medium text-foreground'>
                     {title}
                 </h3>
                 <p className='mt-0.5 text-sm text-muted-foreground'>{description}</p>
@@ -182,7 +182,7 @@ function ColorField({
                     <button
                         type='button'
                         onClick={() => onChange(null)}
-                        className='text-xs font-medium text-accent underline underline-offset-2'
+                        className='text-xs font-medium text-foreground underline underline-offset-2'
                     >
                         {resetLabel}
                     </button>
@@ -217,7 +217,7 @@ function Choice<T extends string>({
                         className={cn(
                             'inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
                             value === option.value
-                                ? 'border-accent bg-accent/10 text-foreground'
+                                ? 'border-ring bg-secondary text-foreground'
                                 : 'border-border text-muted-foreground hover:text-foreground',
                             option.disabled && 'cursor-not-allowed opacity-50'
                         )}
@@ -409,7 +409,7 @@ function Preview({ draft, settings, serverName }: { draft: Draft; settings: Serv
             <div className='flex flex-col gap-3'>
                 <p className='text-sm text-muted-foreground'>
                     How your card looks on the{' '}
-                    <a href='/servers' className='font-medium text-accent underline underline-offset-2'>
+                    <a href='/servers' className='font-medium text-foreground underline underline-offset-2'>
                         discovery page
                     </a>
                     , with a sample status. The text colour is picked for you so it always stays readable.
@@ -539,7 +539,7 @@ function PageCard({ draft, change, errors, problems, settings }: SectionProps) {
                             type='button'
                             aria-pressed={preview}
                             onClick={() => setPreview((value) => !value)}
-                            className='text-xs font-medium text-accent underline underline-offset-2'
+                            className='text-xs font-medium text-foreground underline underline-offset-2'
                         >
                             {preview ? 'Edit' : 'Preview'}
                         </button>

@@ -122,7 +122,7 @@ const DeleteActionCard = ({
     <TitledGreyBox title={title} className='flex h-full flex-col' contentClassName='flex flex-1 flex-col p-0'>
         <div className='flex flex-1 flex-col gap-3 p-3'>
             <Alert type='danger'>
-                <strong className='font-semibold'>Danger!</strong> {warning}
+                <strong className='font-medium'>Danger!</strong> {warning}
             </Alert>
             <p className='text-sm text-muted-foreground'>{description}</p>
         </div>

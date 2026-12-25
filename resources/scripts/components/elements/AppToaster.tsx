@@ -23,14 +23,14 @@ const AppToaster = () => (
                 error: 'border-destructive/70',
                 success: 'border-success/70',
                 warning: 'border-warning/70',
-                info: 'border-accent/70',
+                info: 'border-border',
             },
         }}
         icons={{
             error: <CircleAlert className={`${iconClassName} text-destructive`} />,
             success: <CircleCheck className={`${iconClassName} text-success`} />,
             warning: <TriangleAlert className={`${iconClassName} text-warning`} />,
-            info: <Info className={`${iconClassName} text-accent`} />,
+            info: <Info className={`${iconClassName} text-foreground`} />,
         }}
     />
 );

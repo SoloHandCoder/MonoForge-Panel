@@ -1,4 +1,3 @@
-/* oxlint-disable rules/design-tokens -- the page backdrop and card radius are the brand's fixed sign-in look */
 import { useParams } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { isLegalDocumentId, LEGAL_DOCUMENT_IDS, useLegalDocuments } from '@/api/legal';
@@ -34,7 +33,7 @@ function DocumentTabs({ current }: { current: LegalDocumentId }) {
                     className={cn(
                         'rounded-full px-3 py-1.5 text-sm no-underline transition-colors',
                         id === current
-                            ? 'bg-accent text-accent-foreground'
+                            ? 'bg-secondary text-foreground'
                             : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     )}
                 >
@@ -46,7 +45,7 @@ function DocumentTabs({ current }: { current: LegalDocumentId }) {
 }
 
 /**
- * The public /legal/{terms,privacy,refunds} pages, in the violet sign-in look. The server renders
+ * The public /legal/{terms,privacy,refunds} pages, in the plain look of the sign-in page. The server renders
  * the document into the page bootstrap (or redirects to its external page), so they work for
  * visitors who are not signed in.
  */
@@ -69,22 +68,22 @@ export default function LegalPage() {
     const updated = page ? formatLegalDate(page.updatedAt) : '';
 
     return (
-        <div className='relative isolate min-h-screen bg-[radial-gradient(120%_120%_at_80%_0%,#241a44,#0e0d15_60%)] px-4 py-8 sm:py-12'>
+        <div className='relative isolate min-h-screen bg-background px-4 py-8 sm:py-12'>
             <div className='mx-auto flex w-full max-w-3xl flex-col gap-6'>
                 <header className='flex flex-wrap items-center justify-between gap-4'>
                     <a
                         href='/'
-                        className='flex items-center gap-2.5 text-lg font-semibold tracking-wide text-foreground no-underline'
+                        className='flex items-center gap-2.5 text-lg font-medium tracking-wide text-foreground no-underline'
                     >
                         <img src='/favicons/favicon.svg' alt='' className='size-8' />
                         MonoForge
                     </a>
                     <DocumentTabs current={id} />
                 </header>
-                <Main className='rounded-[18px] border border-border bg-card p-6 text-card-foreground shadow-lg sm:p-10'>
+                <Main className='rounded-lg border border-border bg-card p-6 text-card-foreground sm:p-10'>
                     {matches ? (
                         <>
-                            <p className='mb-6 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
+                            <p className='mb-6 text-xs font-medium text-muted-foreground'>
                                 {updated ? `Last updated ${updated}` : page.title}
                                 <span aria-hidden> · </span>Version {page.version}
                             </p>
@@ -92,7 +91,10 @@ export default function LegalPage() {
                         </>
                     ) : (
                         <p className='text-sm text-muted-foreground'>
-                            <a href={`/legal/${id}`} className='font-medium text-accent underline underline-offset-2'>
+                            <a
+                                href={`/legal/${id}`}
+                                className='font-medium text-foreground underline underline-offset-2'
+                            >
                                 Open the document
                             </a>
                         </p>

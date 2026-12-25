@@ -1,6 +1,5 @@
 /* oxlint-disable rules/design-tokens -- the status pill uses the brand's status tokens */
-import { Server as ServerIcon } from 'lucide-react';
-import { cn, ListRow, PanelLink } from '@/sdk';
+import { cn, PanelLink } from '@/sdk';
 import { Slot, type ServerCardState, type ViewProps } from '@/sdk/theme';
 
 type Tone = 'online' | 'busy' | 'offline';
@@ -27,13 +26,13 @@ function pillOf(state: ServerCardState): Pill {
 }
 
 const pillClass = {
-    online: 'bg-[var(--status-online-bg)] text-[var(--status-online-fg)]',
-    busy: 'bg-[var(--status-busy-bg)] text-[var(--status-busy-fg)]',
-    offline: 'bg-[var(--status-offline-bg)] text-[var(--status-offline-fg)]',
+    online: 'text-[var(--status-online-fg)]',
+    busy: 'text-[var(--status-busy-fg)]',
+    offline: 'text-[var(--status-offline-fg)]',
 } satisfies Record<Tone, string>;
 
 const dotClass = {
-    online: 'bg-[var(--status-online)] animate-pulse [animation-duration:2s]',
+    online: 'bg-[var(--status-online)]',
     busy: 'bg-[var(--status-busy)] animate-pulse [animation-duration:0.8s]',
     offline: 'bg-[var(--status-offline)]',
 } satisfies Record<Tone, string>;
@@ -45,10 +44,7 @@ function StatusPill({ state }: { state: ServerCardState }) {
         <span
             data-part='status-pill'
             data-tone={tone}
-            className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
-                pillClass[tone]
-            )}
+            className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full text-xs', pillClass[tone])}
         >
             <span aria-hidden='true' className={cn('size-1.5 rounded-full', dotClass[tone])} />
             {label}
@@ -58,15 +54,12 @@ function StatusPill({ state }: { state: ServerCardState }) {
 
 export default function ServerCardIdentity({ model, server, className }: ViewProps<'dashboard.serverCard.identity'>) {
     return (
-        <div className={cn('flex items-center gap-3', className)}>
-            <ListRow.Icon className='shrink-0'>
-                <ServerIcon size='1em' className='inline-block' />
-            </ListRow.Icon>
+        <div className={cn('flex items-start gap-3', className)}>
             <div className='min-w-0 flex-1'>
                 <PanelLink
                     destination={{ to: '/server/$id', params: { id: model.identifier } }}
                     aria-label={model.name}
-                    className="block truncate font-semibold text-foreground outline-none after:absolute after:inset-0 after:content-['']"
+                    className="block truncate font-medium text-foreground outline-none after:absolute after:inset-0 after:content-['']"
                 >
                     {model.name}
                 </PanelLink>

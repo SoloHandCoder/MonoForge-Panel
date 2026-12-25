@@ -108,7 +108,7 @@ function CategoryCard({ category, plans, position, count, onMove }: CategoryCard
         <Card
             title={
                 <div className='flex min-w-0 items-center gap-2'>
-                    <h2 className='truncate text-base font-semibold text-foreground'>{category.name}</h2>
+                    <h2 className='truncate text-base font-medium text-foreground'>{category.name}</h2>
                     <span className='truncate text-xs text-muted-foreground'>/{category.slug}</span>
                     {!category.visible && (
                         <Badge tone='neutral' variant='soft' size='sm'>

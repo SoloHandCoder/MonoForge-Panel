@@ -126,16 +126,6 @@ describe('Welcome', () => {
         expect(screen.getByText(/ \/ ∞$/)).toBeVisible();
     });
 
-    it('offers the Discord invite in a new tab', async () => {
-        await renderInApp(<Welcome model={listModel(threeServers(), loaded)} />);
-
-        const discord = screen.getByRole('link', { name: 'Join the Discord' });
-
-        expect(discord).toHaveAttribute('href', 'https://discord.gg/B3fd45pgvC');
-        expect(discord).toHaveAttribute('target', '_blank');
-        expect(discord).toHaveAttribute('rel', 'noopener noreferrer');
-    });
-
     it('is not a page heading, so the page keeps one h1', async () => {
         await renderInApp(<Welcome model={listModel(threeServers(), loaded)} />);
 
@@ -162,7 +152,6 @@ describe('Welcome', () => {
         await renderInApp(<Welcome model={listModel(servers, loaded)} />);
 
         expect(screen.getByText(/Hey/).textContent).toBe(`Hey solohandcoder${greeting}`);
-        expect(screen.getByText('solohandcoder').tagName).toBe('SPAN');
     });
 
     it('does not claim the servers are running before they have loaded', async () => {
@@ -220,14 +209,14 @@ describe('server card layout', () => {
         }
     });
 
-    it('lifts on hover with the translate property it also transitions', async () => {
+    it('answers hover with its border, a colour it also transitions', async () => {
         await renderInApp(
             <ServerList Default={() => null} model={listModel([item({ state: ready('running', 0, 1) })], loaded)} />
         );
 
         const card = document.querySelector<HTMLElement>('[data-part="server-card"]')!;
 
-        expect(card.className).toMatch(/transition-\[[^\]]*\btranslate\b/);
+        expect(card.className).toMatch(/transition-colors.*hover:border-/);
     });
 });
 
@@ -325,10 +314,5 @@ describe('reduced motion', () => {
         for (const card of cards) {
             expect(card.getAttribute('style')).not.toContain('animation');
         }
-        // The floating blocks are hidden outright under reduced motion.
-
-        const layer = document.querySelector('[data-part="welcome"] [aria-hidden="true"]');
-
-        expect(layer?.className).toContain('motion-reduce:hidden');
     });
 });

@@ -75,7 +75,7 @@ function EggScriptForm({ egg }: Props) {
                                 <Link
                                     to='/panel/eggs/$eggId/script'
                                     params={{ eggId: copiedFromEgg.attributes.id }}
-                                    className='text-accent transition-colors duration-150 hover:text-accent/80'
+                                    className='text-foreground transition-colors duration-150 hover:text-foreground/80'
                                 >
                                     {copiedFromEgg.attributes.name}
                                 </Link>
@@ -159,7 +159,7 @@ function EggScriptForm({ egg }: Props) {
                                 key={dependent.attributes.id}
                                 to='/panel/eggs/$eggId/script'
                                 params={{ eggId: dependent.attributes.id }}
-                                className='block rounded-sm bg-muted px-3 py-2 text-sm text-foreground hover:text-accent'
+                                className='block rounded-sm bg-muted px-3 py-2 text-sm text-foreground hover:text-foreground'
                             >
                                 {dependent.attributes.name}
                             </Link>

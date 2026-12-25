@@ -30,7 +30,7 @@ export default function CheckpointPage({ model, className }: ViewProps<'page.aut
                 <button
                     type='button'
                     onClick={model.toggleRecovery}
-                    className='cursor-pointer appearance-none border-0 bg-transparent p-0 text-xs text-muted-foreground tracking-wide uppercase no-underline hover:text-foreground'
+                    className='cursor-pointer appearance-none border-0 bg-transparent p-0 text-xs text-muted-foreground  no-underline hover:text-foreground'
                 >
                     {recovery ? 'I Have My Device' : "I've Lost My Device"}
                 </button>

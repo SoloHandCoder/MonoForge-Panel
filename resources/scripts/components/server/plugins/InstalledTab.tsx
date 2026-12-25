@@ -46,7 +46,7 @@ function InstalledRow({
     onRemove: () => void;
 }) {
     return (
-        <li className='flex flex-col gap-3 rounded-lg bg-card p-4 shadow-sm sm:flex-row sm:items-center'>
+        <li className='flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center'>
             <div className='flex min-w-0 flex-1 items-start gap-3'>
                 {jar.project?.icon_url ? (
                     <img

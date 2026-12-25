@@ -49,7 +49,7 @@ export default function SupportTicketContainer() {
             </Link>
             <header className='mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
                 <div className='min-w-0'>
-                    <h1 className='font-header text-2xl font-semibold break-words text-foreground'>{data.subject}</h1>
+                    <h1 className='font-header text-2xl font-medium break-words text-foreground'>{data.subject}</h1>
                     <p className='mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
                         <SupportStatusBadge status={data.status} />
                         <span>#{data.id}</span>

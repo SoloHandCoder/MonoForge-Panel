@@ -265,7 +265,8 @@ function tokenAt(text: string, find: DelimiterFinder, start: number): InlineToke
     }
 }
 
-const linkClass = 'font-medium text-accent underline underline-offset-2 hover:text-foreground';
+const linkClass =
+    'font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground';
 
 function renderLink(label: string, href: string, id: string): ReactNode {
     const target = safeMarkdownHref(href);
@@ -304,7 +305,7 @@ function renderToken(token: InlineToken, id: string): ReactNode {
 
         case 'strong':
             return (
-                <strong key={id} className='font-semibold text-foreground'>
+                <strong key={id} className='font-medium text-foreground'>
                     {renderInline(token.inner, id)}
                 </strong>
             );
@@ -346,9 +347,9 @@ function renderInline(text: string, key = 'i'): ReactNode[] {
 }
 
 const headingClass = {
-    1: 'mt-0 mb-4 font-header text-3xl font-bold text-foreground',
-    2: 'mt-8 mb-3 font-header text-xl font-semibold text-foreground',
-    3: 'mt-6 mb-2 font-header text-lg font-semibold text-foreground',
+    1: 'mt-0 mb-4 font-header text-3xl font-medium text-foreground',
+    2: 'mt-8 mb-3 font-header text-xl font-medium text-foreground',
+    3: 'mt-6 mb-2 font-header text-lg font-medium text-foreground',
 } as const;
 
 const headingTags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
@@ -362,7 +363,7 @@ function renderBlock(block: Block, index: number): ReactNode {
             const className =
                 block.level === 1 || block.level === 2 || block.level === 3
                     ? headingClass[block.level]
-                    : 'mt-5 mb-2 text-base font-semibold text-foreground';
+                    : 'mt-5 mb-2 text-base font-medium text-foreground';
 
             return (
                 <Tag key={key} className={className}>

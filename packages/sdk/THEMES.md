@@ -1384,12 +1384,12 @@ included: the engine converts the terminal's colours to the hex and `rgba()` its
 | `--status-offline` | An offline server: the status dot. |  |
 | `--status-offline-bg` | An offline server: the pill fill. |  |
 | `--status-offline-fg` | An offline server: the pill text. |  |
-| `--usage-from` | Start of the usage bar gradient. |  |
-| `--usage-to` | End of the usage bar gradient. |  |
+| `--usage-from` | Fill of the usage bars. |  |
+| `--usage-to` | Second usage bar tone; the same as the fill in classic. |  |
 | `--active-item` | Fill of the active navigation item. |  |
 | `--active-item-foreground` | Text of the active navigation item. |  |
 | `--hover-row` | Hover fill of list rows. |  |
-| `--accent-soft` | Soft violet text for secondary emphasis. |  |
+| `--accent-soft` | Soft ember text for secondary emphasis. |  |
 | `--rise-delay` | Start delay of `animate-rise`; set it per element to stagger. |  |
 
 #### Shadows

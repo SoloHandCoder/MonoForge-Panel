@@ -31,9 +31,9 @@ describe('server page theme', () => {
 
     it('builds the same theme as the panel', () => {
         expect(buildTheme(input())).toEqual({
-            accent: '#8b5cf6',
+            accent: '#ededed',
             accent_text: '#000000',
-            background: { style: 'solid', from: '#241a44', to: null, image_url: null },
+            background: { style: 'solid', from: '#1a1a1a', to: null, image_url: null },
             text: '#ffffff',
             button_style: 'rounded',
         });
@@ -46,7 +46,7 @@ describe('server page theme', () => {
             text: '#ffffff',
         });
         expect(buildTheme(input({ accent: 'red', buttonStyle: 'square' }))).toMatchObject({
-            accent: '#8b5cf6',
+            accent: '#ededed',
             button_style: 'square',
         });
     });
@@ -65,7 +65,7 @@ describe('server page theme', () => {
             button_style: 'rounded',
         });
 
-        expect(style.backgroundColor).toBe('#241a44');
+        expect(style.backgroundColor).toBe('#1a1a1a');
         expect(style.backgroundImage).toBe('none');
         expect(style.color).toBe('#ffffff');
         expect(JSON.stringify(style)).not.toContain('evil');

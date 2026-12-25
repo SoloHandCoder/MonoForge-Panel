@@ -1,4 +1,3 @@
-/* oxlint-disable rules/design-tokens -- the page backdrop, card radius and owner-chosen banner colour are the public pages' fixed look */
 import { useParams } from '@tanstack/react-router';
 import { isAxiosError } from 'axios';
 import { Check, Copy, ExternalLink, Gamepad2, Globe, Heart, MessageCircle, Moon, Power, Users } from 'lucide-react';
@@ -32,7 +31,7 @@ function StatusPill({ page }: { page: PublicPage }) {
     return (
         <span
             role='status'
-            className='inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1.5 text-sm font-medium backdrop-blur'
+            className='inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1.5 text-sm font-medium'
         >
             <span className='relative flex size-2.5'>
                 {style.ping && (
@@ -71,8 +70,8 @@ function JoinCard({ page }: { page: PublicPage }) {
 
     if (!page.address) {
         return (
-            <section aria-labelledby='join-heading' className='rounded-[18px] border border-border bg-card p-5 sm:p-6'>
-                <h2 id='join-heading' className='text-sm font-semibold tracking-wide text-muted-foreground uppercase'>
+            <section aria-labelledby='join-heading' className='rounded-lg border border-border bg-card p-5 sm:p-6'>
+                <h2 id='join-heading' className='text-sm font-medium text-muted-foreground'>
                     How to join
                 </h2>
                 <p className='mt-2 text-sm text-muted-foreground'>
@@ -85,8 +84,8 @@ function JoinCard({ page }: { page: PublicPage }) {
     const address = page.address;
 
     return (
-        <section aria-labelledby='join-heading' className='rounded-[18px] border border-border bg-card p-5 sm:p-6'>
-            <h2 id='join-heading' className='text-sm font-semibold tracking-wide text-muted-foreground uppercase'>
+        <section aria-labelledby='join-heading' className='rounded-lg border border-border bg-card p-5 sm:p-6'>
+            <h2 id='join-heading' className='text-sm font-medium text-muted-foreground'>
                 How to join
             </h2>
             <div className='mt-3 flex flex-col gap-3 sm:flex-row sm:items-center'>
@@ -98,7 +97,7 @@ function JoinCard({ page }: { page: PublicPage }) {
                         type='button'
                         onClick={async () => setCopied(await copyToClipboard(address))}
                         style={accentButtonStyle}
-                        className='inline-flex flex-1 items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-none'
+                        className='inline-flex flex-1 items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-none'
                     >
                         <Icon icon={copied ? Check : Copy} aria-hidden className='size-4' />
                         {copied ? 'Copied' : 'Copy address'}
@@ -107,7 +106,7 @@ function JoinCard({ page }: { page: PublicPage }) {
                         <a
                             href={page.join_url}
                             style={{ borderRadius: 'var(--page-radius)' }}
-                            className='inline-flex flex-1 items-center justify-center gap-2 border border-border px-4 py-2.5 text-sm font-semibold text-foreground no-underline transition-colors hover:bg-muted sm:flex-none'
+                            className='inline-flex flex-1 items-center justify-center gap-2 border border-border px-4 py-2.5 text-sm font-medium text-foreground no-underline transition-colors hover:bg-muted sm:flex-none'
                         >
                             <Icon icon={Gamepad2} aria-hidden className='size-4' />
                             Add in game
@@ -139,13 +138,13 @@ function VoteCard({ page, slug }: { page: PublicPage; slug: string }) {
     return (
         <section
             aria-labelledby='vote-heading'
-            className='flex flex-col gap-4 rounded-[18px] border border-border bg-card p-5 sm:flex-row sm:items-center sm:p-6'
+            className='flex flex-col gap-4 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center sm:p-6'
         >
             <div className='min-w-0 flex-1'>
-                <h2 id='vote-heading' className='text-sm font-semibold tracking-wide text-muted-foreground uppercase'>
+                <h2 id='vote-heading' className='text-sm font-medium text-muted-foreground'>
                     Votes
                 </h2>
-                <p className='mt-1 text-2xl font-semibold text-foreground tabular-nums'>{page.votes}</p>
+                <p className='mt-1 text-2xl font-medium text-foreground tabular-nums'>{page.votes}</p>
                 <p aria-live='polite' className='mt-1 text-sm text-muted-foreground'>
                     {message ?? 'Like this server? You can vote once a day.'}
                 </p>
@@ -155,7 +154,7 @@ function VoteCard({ page, slug }: { page: PublicPage; slug: string }) {
                 disabled={vote.isPending || result !== undefined}
                 onClick={() => vote.mutate({ ...publicServerPageInput(slug), body: { vote: true } })}
                 style={{ borderRadius: 'var(--page-radius)' }}
-                className='inline-flex items-center justify-center gap-2 border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
+                className='inline-flex items-center justify-center gap-2 border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
             >
                 <Icon
                     icon={Heart}
@@ -207,11 +206,11 @@ function WakeCard({ slug, onWoken }: { slug: string; onWoken: () => void }) {
     return (
         <section
             aria-labelledby='wake-heading'
-            className='flex flex-col gap-4 rounded-[18px] border border-primary/40 bg-primary/10 p-5 sm:flex-row sm:items-center sm:p-6'
+            className='flex flex-col gap-4 rounded-lg border border-input-border bg-popover p-5 sm:flex-row sm:items-center sm:p-6'
         >
-            <Icon icon={Moon} aria-hidden className='size-7 shrink-0 text-primary max-sm:hidden' />
+            <Icon icon={Moon} aria-hidden className='size-7 shrink-0 text-muted-foreground max-sm:hidden' />
             <div className='min-w-0 flex-1'>
-                <h2 id='wake-heading' className='font-semibold text-foreground'>
+                <h2 id='wake-heading' className='font-medium text-foreground'>
                     Sleeping
                 </h2>
                 <p aria-live='polite' className='mt-1 text-sm text-muted-foreground'>
@@ -223,7 +222,7 @@ function WakeCard({ slug, onWoken }: { slug: string; onWoken: () => void }) {
                 disabled={wake.isPending || wake.data?.woken === true}
                 onClick={() => void start()}
                 style={accentButtonStyle}
-                className='inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
+                className='inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60'
             >
                 <Icon icon={Power} aria-hidden className='size-4' />
                 {wake.isPending ? 'Waking…' : 'Wake server'}
@@ -282,13 +281,13 @@ export function PublicServerView({ page, slug, onWoken }: { page: PublicPage; sl
 
     return (
         <div className='flex flex-col gap-5' style={accentVars(page.theme)}>
-            <section className='overflow-hidden rounded-[18px] border border-border bg-card shadow-lg motion-safe:animate-rise'>
+            <section className='overflow-hidden rounded-lg border border-border bg-card motion-safe:animate-rise'>
                 <div
                     data-testid='server-banner'
                     className='flex min-h-40 flex-col justify-end gap-1 bg-cover bg-center px-5 pt-12 pb-5 sm:min-h-52 sm:px-6'
                     style={themeStyle(page.theme)}
                 >
-                    <h1 className='text-2xl font-bold break-words sm:text-3xl'>{page.name}</h1>
+                    <h1 className='text-2xl font-medium break-words sm:text-3xl'>{page.name}</h1>
                     {page.tagline !== '' && <p className='text-base break-words opacity-90'>{page.tagline}</p>}
                 </div>
                 <div className='flex flex-col gap-3 px-5 py-4 sm:px-6'>
@@ -318,7 +317,7 @@ export function PublicServerView({ page, slug, onWoken }: { page: PublicPage; sl
             {page.sections.description && page.description.trim() !== '' && (
                 <section
                     aria-label='About this server'
-                    className='rounded-[18px] border border-border bg-card p-5 motion-safe:animate-rise sm:p-6'
+                    className='rounded-lg border border-border bg-card p-5 motion-safe:animate-rise sm:p-6'
                     style={{ '--rise-delay': '120ms' } as CSSProperties}
                 >
                     <Markdown source={page.description} className='break-words' />
@@ -356,11 +355,11 @@ function PageBody({ slug }: { slug: string }) {
         const missing = isAxiosError(error) && error.response?.status === 404;
 
         return (
-            <div className='rounded-[18px] border border-border bg-card p-6 text-center text-sm text-muted-foreground'>
+            <div className='rounded-lg border border-border bg-card p-6 text-center text-sm text-muted-foreground'>
                 {missing ? (
                     <>
                         <Icon icon={Users} aria-hidden className='mx-auto mb-3 size-8' />
-                        <p className='font-semibold text-foreground'>This server page does not exist.</p>
+                        <p className='font-medium text-foreground'>This server page does not exist.</p>
                         <p className='mt-1'>It may have been unpublished, or the address is mistyped.</p>
                     </>
                 ) : (
@@ -369,7 +368,7 @@ function PageBody({ slug }: { slug: string }) {
                         <button
                             type='button'
                             onClick={() => refetch()}
-                            className='mt-3 font-medium text-accent underline underline-offset-2'
+                            className='mt-3 font-medium text-foreground underline underline-offset-2'
                         >
                             Try again
                         </button>
@@ -383,7 +382,7 @@ function PageBody({ slug }: { slug: string }) {
 }
 
 /**
- * The shareable public page of a server at /s/$slug, in the violet sign-in look: the banner,
+ * The shareable public page of a server at /s/$slug, on the plain ground: the banner,
  * name, game and status, the join address (the playit address only), the description, votes
  * and, while it sleeps, a wake button. The server adds the Open Graph tags for link previews.
  */
@@ -396,12 +395,12 @@ export default function PublicServerPage() {
     }, []);
 
     return (
-        <div className='relative isolate min-h-screen bg-[radial-gradient(120%_120%_at_80%_0%,#241a44,#0e0d15_60%)] px-4 py-8 sm:py-12'>
+        <div className='relative isolate min-h-screen bg-background px-4 py-8 sm:py-12'>
             <div className='mx-auto flex w-full max-w-3xl flex-col gap-6'>
                 <header className='flex flex-wrap items-center justify-between gap-4'>
                     <a
                         href='/'
-                        className='flex items-center gap-2.5 text-lg font-semibold tracking-wide text-foreground no-underline'
+                        className='flex items-center gap-2.5 text-lg font-medium tracking-wide text-foreground no-underline'
                     >
                         <img src='/favicons/favicon.svg' alt='' className='size-8' />
                         MonoForge

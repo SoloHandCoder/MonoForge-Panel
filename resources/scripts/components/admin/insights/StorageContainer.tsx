@@ -23,7 +23,7 @@ function NodeStorageCard({ node }: { node: AdminNodeStorage }) {
                 <Link
                     to='/panel/nodes/$id'
                     params={{ id: node.id }}
-                    className='truncate font-medium text-foreground no-underline transition-colors hover:text-accent'
+                    className='truncate font-medium text-foreground no-underline transition-colors hover:text-foreground'
                 >
                     {node.name}
                 </Link>
@@ -49,9 +49,7 @@ function NodeStorageCard({ node }: { node: AdminNodeStorage }) {
                     detail='Disk limits of its servers against the node limit'
                 />
             </div>
-            <h3 className='mt-5 mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
-                Largest servers
-            </h3>
+            <h3 className='mt-5 mb-1 text-xs font-medium text-muted-foreground'>Largest servers</h3>
             {node.servers.length === 0 ? (
                 <p className='text-sm text-muted-foreground'>No servers on this node.</p>
             ) : (
@@ -61,7 +59,7 @@ function NodeStorageCard({ node }: { node: AdminNodeStorage }) {
                             <Link
                                 to='/panel/servers/$id'
                                 params={{ id: server.id }}
-                                className='truncate text-foreground no-underline transition-colors hover:text-accent'
+                                className='truncate text-foreground no-underline transition-colors hover:text-foreground'
                                 title={server.name}
                             >
                                 {server.name}
@@ -90,7 +88,7 @@ function WebsiteFact({
 }) {
     return (
         <div className='flex items-start gap-3'>
-            <div className='rounded-sm bg-muted p-2 text-accent'>
+            <div className='p-1 text-muted-foreground'>
                 <Icon className='h-4 w-4' aria-hidden />
             </div>
             <div className='min-w-0'>

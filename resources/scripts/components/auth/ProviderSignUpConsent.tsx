@@ -1,4 +1,3 @@
-/* oxlint-disable rules/design-tokens -- the card radius is the brand's fixed 18px */
 import { useId, useState } from 'react';
 import { useCancelOAuthSignUp, useCompleteOAuthSignUp } from '@/api/account/oauth';
 import { useLegalDocuments } from '@/api/legal';
@@ -24,10 +23,10 @@ export default function ProviderSignUpConsent() {
 
     return (
         <div className='mx-auto w-full max-w-md'>
-            <div className='w-full rounded-[18px] border border-border bg-card p-8 text-card-foreground shadow-lg'>
+            <div className='w-full rounded-lg border border-border bg-card p-8 text-card-foreground'>
                 <div className='mb-6 flex select-none flex-col items-center gap-2'>
                     <img src='/favicons/favicon.svg' alt='' className='size-12' />
-                    <p className='text-lg font-semibold tracking-wide text-foreground'>MonoForge</p>
+                    <p className='text-lg font-medium tracking-wide text-foreground'>MonoForge</p>
                 </div>
                 <h2 className='mb-4 text-center text-xl font-medium text-foreground'>Create your account</h2>
                 {pending ? (
@@ -87,7 +86,7 @@ export default function ProviderSignUpConsent() {
                 <div className='mt-6 text-center'>
                     <PanelLink
                         destination={{ to: '/auth/login' }}
-                        className='text-xs text-muted-foreground tracking-wide uppercase no-underline hover:text-foreground'
+                        className='text-xs text-muted-foreground  no-underline hover:text-foreground'
                     >
                         Back to sign in
                     </PanelLink>

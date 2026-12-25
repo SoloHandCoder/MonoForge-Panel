@@ -270,7 +270,7 @@ function ActiveSchedule({ model, schedule }: { model: ScheduleQuickSetupModel; s
                     to: '/server/$id/schedules/$scheduleId',
                     params: { id: model.serverId, scheduleId: String(schedule.id) },
                 }}
-                className='min-w-0 break-words text-sm font-medium hover:text-primary'
+                className='min-w-0 break-words text-sm font-medium hover:text-foreground'
             >
                 {schedule.name}
             </PanelLink>

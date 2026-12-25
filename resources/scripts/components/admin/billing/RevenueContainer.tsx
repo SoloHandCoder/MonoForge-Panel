@@ -45,7 +45,7 @@ const tokens = (value: number) => `${formatCount(value)} ${value === 1 ? 'token'
 function Kpi({ icon, label, value, detail }: { icon: LucideIcon; label: string; value: string; detail?: ReactNode }) {
     return (
         <div className='flex min-w-0 items-start gap-3 rounded-xl border border-border bg-card p-4'>
-            <div className='rounded-sm bg-muted p-2 text-accent'>
+            <div className='p-1 text-muted-foreground'>
                 <Icon icon={icon} className='size-4' aria-hidden />
             </div>
             <div className='min-w-0'>
@@ -151,7 +151,7 @@ function SubscriptionsCard({ report }: { report: AdminRevenue }) {
                 <Fact label='Worth per 30 days' value={tokens(subscriptions.mrr_tokens)} />
                 <Fact label='Suspended for not being paid' value={formatCount(subscriptions.suspended)} />
             </dl>
-            <h3 className='mt-4 mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
+            <h3 className='mt-4 mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground'>
                 <Icon icon={CalendarClock} className='size-3.5' aria-hidden />
                 Renewals in the next {renewals.days} days
             </h3>
@@ -172,7 +172,7 @@ function SubscriptionsCard({ report }: { report: AdminRevenue }) {
                     }
                 />
             </dl>
-            <h3 className='mt-4 mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
+            <h3 className='mt-4 mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground'>
                 <Icon icon={TrendingDown} className='size-3.5' aria-hidden />
                 Churn in this range
             </h3>

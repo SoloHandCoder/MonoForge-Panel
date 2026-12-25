@@ -33,7 +33,7 @@ export function domainError(domain: string): string | undefined {
 function Copyable({ label, text }: { label: string; text: string }) {
     return (
         <div>
-            <p className='mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase'>{label}</p>
+            <p className='mb-1.5 text-xs font-medium text-muted-foreground'>{label}</p>
             <div className='relative'>
                 <CopyOnClick text={text} showInNotification={false}>
                     <Button.Text
@@ -72,7 +72,7 @@ function DnsRecords({ entrance }: { entrance: Entrance }) {
                     className='rounded-sm border border-border bg-sunken p-3 text-xs'
                 >
                     <div className='flex flex-wrap items-center gap-x-2 gap-y-1 font-mono'>
-                        <span className='font-semibold text-foreground'>{record.type}</span>
+                        <span className='font-medium text-foreground'>{record.type}</span>
                         <span className='break-all text-foreground'>{record.name}</span>
                         <span aria-hidden className='text-muted-foreground'>
                             →

@@ -59,7 +59,7 @@ describe('skin layers', () => {
         registerSkins('aurora', { Card: { root: (state, below) => below('ring-1') } });
 
         expect(getSkin('Card', { titled: true, actions: false, loading: false }).classes('root')).toBe(
-            'bg-card shadow-md rounded-lg ring-1'
+            'border border-border bg-card rounded-lg ring-1'
         );
     });
 
@@ -77,7 +77,7 @@ describe('skin layers', () => {
         clearThemeSkins();
 
         expect(getSkin('Badge', { tone: 'danger', size: 'md', variant: 'solid' }).classes('root')).toBe(
-            'rounded-sm text-xs px-2 py-1 bg-destructive text-destructive-foreground'
+            'rounded-xs text-xs px-2 py-1 bg-destructive text-destructive-foreground'
         );
     });
 

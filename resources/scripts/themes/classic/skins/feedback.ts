@@ -2,35 +2,35 @@ import type { CompleteSkin } from '@/sdk/theme';
 
 export const alert = {
     root: {
-        base: 'flex items-start rounded-sm border border-l-4 px-4 py-3 text-foreground shadow-sm',
+        base: 'flex items-start rounded-lg border border-border bg-card px-4 py-3 text-foreground',
         variants: {
             type: {
-                success: 'border-success bg-success/15',
-                info: 'border-accent bg-accent/10',
-                warning: 'border-warning bg-warning/15',
-                danger: 'border-destructive bg-destructive/15',
+                success: '',
+                info: '',
+                warning: 'border-warning/30',
+                danger: 'border-destructive/40',
             },
         },
     },
     icon: {
-        base: 'mr-3 mt-0.5 h-5 w-5 shrink-0',
+        base: 'mr-3 mt-0.5 h-4.5 w-4.5 shrink-0',
         variants: {
             type: {
                 success: 'text-success',
-                info: 'text-accent',
+                info: 'text-muted-foreground',
                 warning: 'text-warning',
                 danger: 'text-destructive',
             },
         },
     },
     body: 'min-w-0 flex-1 text-sm leading-relaxed',
-    title: 'mb-1 font-semibold text-foreground',
+    title: 'mb-0.5 font-medium text-foreground',
     content: '',
 } satisfies CompleteSkin<'Alert'>;
 
 export const badge = {
     root: {
-        base: 'rounded-sm text-xs',
+        base: 'rounded-xs text-xs',
         variants: {
             size: { sm: 'px-1.5 py-0.5', md: 'px-2 py-1' },
             variant: { soft: 'border' },
@@ -42,12 +42,12 @@ export const badge = {
             { variant: 'solid', tone: 'danger', class: 'bg-destructive text-destructive-foreground' },
             { variant: 'solid', tone: 'info', class: 'bg-primary text-primary-foreground' },
             { variant: 'solid', tone: 'accent', class: 'bg-accent text-accent-foreground' },
-            { variant: 'soft', tone: 'neutral', class: 'border-border bg-muted text-muted-foreground' },
-            { variant: 'soft', tone: 'success', class: 'border-success/25 bg-success/10 text-success' },
-            { variant: 'soft', tone: 'warning', class: 'border-warning/25 bg-warning/10 text-warning' },
-            { variant: 'soft', tone: 'danger', class: 'border-destructive/25 bg-destructive/10 text-destructive' },
-            { variant: 'soft', tone: 'info', class: 'border-primary/25 bg-primary/10 text-primary' },
-            { variant: 'soft', tone: 'accent', class: 'border-accent/25 bg-accent/10 text-accent' },
+            { variant: 'soft', tone: 'neutral', class: 'border-border bg-transparent text-muted-foreground' },
+            { variant: 'soft', tone: 'success', class: 'border-border bg-transparent text-success' },
+            { variant: 'soft', tone: 'warning', class: 'border-border bg-transparent text-warning' },
+            { variant: 'soft', tone: 'danger', class: 'border-border bg-transparent text-destructive' },
+            { variant: 'soft', tone: 'info', class: 'border-border bg-transparent text-foreground' },
+            { variant: 'soft', tone: 'accent', class: 'border-border bg-transparent text-accent' },
         ],
     },
 } satisfies CompleteSkin<'Badge'>;
@@ -63,11 +63,11 @@ export const empty = {
         variants: {
             variant: {
                 default: 'bg-transparent',
-                icon: "flex size-10 shrink-0 items-center justify-center rounded-sm bg-secondary text-secondary-foreground [&_svg:not([class*='size-'])]:size-6",
+                icon: "flex size-10 shrink-0 items-center justify-center text-muted-foreground [&_svg:not([class*='size-'])]:size-6",
             },
         },
     },
-    title: 'font-header text-lg font-medium tracking-tight text-foreground',
+    title: 'font-header text-base font-medium text-foreground',
     description:
         'text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-accent',
     content: 'flex w-full max-w-sm min-w-0 flex-col items-center gap-4 text-sm text-balance',
@@ -77,7 +77,7 @@ export const progressBar = {
     root: {
         variants: {
             variant: {
-                meter: 'h-2 w-full rounded-sm bg-sunken overflow-hidden',
+                meter: 'h-1 w-full rounded-full bg-secondary overflow-hidden',
                 page: 'fixed h-0.5 w-full',
             },
         },
@@ -85,7 +85,7 @@ export const progressBar = {
     indicator: {
         variants: {
             variant: {
-                meter: 'h-2 rounded-sm transition-[width,background-color] duration-150',
+                meter: 'h-1 rounded-full transition-[width,background-color] duration-150',
                 page: 'h-full shadow-progress transition-[width] duration-300 ease-in-out',
             },
             tone: {
@@ -102,13 +102,13 @@ export const progressBar = {
 
 export const spinner = {
     root: {
-        base: 'block rounded-full animate-[spin_1s_cubic-bezier(0.55,0.25,0.25,0.7)_infinite] border-muted border-t-foreground',
+        base: 'block rounded-full animate-[spin_0.8s_cubic-bezier(0.55,0.25,0.25,0.7)_infinite] border-muted border-t-foreground',
         variants: {
             blue: { true: 'border-ring border-t-primary' },
             size: {
                 small: 'w-4 h-4 border-2',
-                base: 'w-8 h-8 border-[3px]',
-                large: 'w-16 h-16 border-[6px]',
+                base: 'w-6 h-6 border-2',
+                large: 'w-8 h-8 border-2',
             },
         },
     },

@@ -5,7 +5,7 @@ import { TriangleAlert } from 'lucide-react';
 type ResetKey = string | number | boolean | null | undefined;
 
 const retryButtonClass = [
-    'ml-3 shrink-0 rounded-sm border border-border bg-popover px-2 py-1 text-xs uppercase tracking-wide',
+    'ml-3 shrink-0 rounded-sm border border-border bg-popover px-2 py-1 text-xs',
     'text-foreground transition-colors duration-150 hover:bg-secondary',
 ].join(' ');
 

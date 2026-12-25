@@ -4,7 +4,6 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import PageFooter from '@/components/elements/PageFooter';
 import AuthCard from '@/themes/classic/views/auth/AuthCard';
-import FloatingBlocks from './FloatingBlocks';
 import MonoForgeMark from './MonoForgeMark';
 
 afterEach(cleanup);
@@ -31,27 +30,6 @@ describe('MonoForgeMark', () => {
 
         expect(ids.length).toBeGreaterThan(0);
         expect(new Set(ids).size).toBe(ids.length);
-    });
-});
-
-describe('FloatingBlocks', () => {
-    it('renders count blocks in an aria-hidden layer', () => {
-        const { container } = render(<FloatingBlocks count={5} />);
-        const layer = container.firstElementChild as HTMLElement;
-
-        expect(layer.getAttribute('aria-hidden')).toBe('true');
-        expect(layer.children).toHaveLength(5);
-    });
-
-    it('defaults to 14 blocks and is deterministic', () => {
-        const a = render(<FloatingBlocks />).container.innerHTML;
-
-        cleanup();
-        const b = render(<FloatingBlocks />).container.innerHTML;
-
-        expect(a).toBe(b);
-        cleanup();
-        expect(render(<FloatingBlocks />).container.firstElementChild?.children).toHaveLength(14);
     });
 });
 

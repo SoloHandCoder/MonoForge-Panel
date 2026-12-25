@@ -14,7 +14,7 @@ const CronBox = ({ title, value }: { title: string; value: string }) => (
 function StatusBadge({ schedule }: { schedule: ScheduleSummary }) {
     if (schedule.processing) {
         return (
-            <Badge className='ml-4 flex items-center rounded-full py-px uppercase'>
+            <Badge className='ml-4 flex items-center rounded-full py-px'>
                 <Spinner />
                 Processing
             </Badge>
@@ -24,7 +24,7 @@ function StatusBadge({ schedule }: { schedule: ScheduleSummary }) {
     return (
         <Badge
             tone={schedule.active ? 'success' : 'danger'}
-            className={cn('ml-4 rounded-full py-px uppercase', schedule.active ? 'bg-success/90' : 'bg-destructive/90')}
+            className={cn('ml-4 rounded-full py-px', schedule.active ? 'bg-success/90' : 'bg-destructive/90')}
         >
             {schedule.active ? 'Active' : 'Inactive'}
         </Badge>

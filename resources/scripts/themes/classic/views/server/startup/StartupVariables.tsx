@@ -74,7 +74,7 @@ function VariableBox({ model, variable }: { model: StartupVariablesModel; variab
     return (
         <TitledGreyBox
             title={
-                <p className='text-sm uppercase'>
+                <p className='text-sm'>
                     {!variable.editable && <Badge className='bg-card rounded-full mr-2 mb-1'>Read Only</Badge>}
                     {variable.name}
                 </p>

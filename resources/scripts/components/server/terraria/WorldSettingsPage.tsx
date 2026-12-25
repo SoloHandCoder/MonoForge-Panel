@@ -127,7 +127,10 @@ export default function WorldSettingsPage() {
                     </Alert>
                 )}
                 {fields.length > 0 && (
-                    <section aria-label='World settings' className='space-y-4 rounded-lg bg-card p-4 shadow-sm'>
+                    <section
+                        aria-label='World settings'
+                        className='space-y-4 rounded-lg border border-border bg-card p-4'
+                    >
                         {fields.map((field) => (
                             <WorldFieldRow
                                 key={`${field.variable.env_variable}:${field.value}`}

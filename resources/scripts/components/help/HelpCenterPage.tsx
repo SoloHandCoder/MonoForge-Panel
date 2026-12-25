@@ -16,7 +16,7 @@ function ArticleLink({ article, snippet }: { article: HelpArticle; snippet?: str
 
     return (
         <Link to='/help/$slug' params={{ slug: article.slug }} className={articleLinkClass}>
-            <span className='block font-medium text-foreground group-hover:text-accent'>{article.title}</span>
+            <span className='block font-medium text-foreground group-hover:text-foreground'>{article.title}</span>
             {text && <span className='mt-0.5 block text-sm text-muted-foreground'>{text}</span>}
         </Link>
     );
@@ -43,7 +43,7 @@ function SearchBox({ query, onChange }: { query: string; onChange: (query: strin
                 autoComplete='off'
                 placeholder='Search the help center, such as "backup" or "address pending"'
                 onChange={(event) => onChange(event.target.value)}
-                className='h-14 w-full rounded-2xl border border-border bg-card pr-12 pl-12 text-base text-foreground shadow-lg placeholder:text-muted-foreground focus:border-accent focus:outline-hidden [&::-webkit-search-cancel-button]:hidden'
+                className='h-14 w-full rounded-lg border border-border bg-card pr-12 pl-12 text-base text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-hidden [&::-webkit-search-cancel-button]:hidden'
             />
             {query && (
                 <button
@@ -78,7 +78,7 @@ function Results({ query, results }: { query: string; results: HelpSearchResult[
             ) : (
                 <p className='text-sm text-muted-foreground'>
                     Try fewer or other words, or{' '}
-                    <a href='/account/support' className='text-accent underline'>
+                    <a href='/account/support' className='text-foreground underline'>
                         open a support ticket
                     </a>
                     .
@@ -96,8 +96,8 @@ function Categories({ articles }: { articles: HelpArticle[] }) {
             {categories.map((category) => (
                 <section key={category.name} aria-label={category.name}>
                     <HelpCard className='h-full p-5 sm:p-6'>
-                        <h2 className='mb-2 flex items-center gap-2 font-header text-lg font-semibold text-foreground'>
-                            <Icon icon={BookOpen} className='size-4 text-accent' aria-hidden />
+                        <h2 className='mb-2 flex items-center gap-2 font-header text-lg font-medium text-foreground'>
+                            <Icon icon={BookOpen} className='size-4 text-muted-foreground' aria-hidden />
                             {category.name}
                         </h2>
                         <ul className='-mx-3 grid gap-0.5'>
@@ -140,7 +140,7 @@ function HelpBody() {
         return (
             <HelpCard>
                 <p className='text-sm text-muted-foreground'>The help center could not be loaded.</p>
-                <button type='button' onClick={() => void refetch()} className='mt-3 text-sm text-accent underline'>
+                <button type='button' onClick={() => void refetch()} className='mt-3 text-sm text-foreground underline'>
                     Try again
                 </button>
             </HelpCard>
@@ -160,14 +160,14 @@ export default function HelpCenterPage() {
         <HelpLayout wide>
             <div className='flex flex-col gap-6'>
                 <div className='pt-2 text-center sm:pt-6'>
-                    <h1 className='font-header text-3xl font-bold text-foreground sm:text-4xl'>How can we help?</h1>
+                    <h1 className='font-header text-3xl font-medium text-foreground sm:text-4xl'>How can we help?</h1>
                     <p className='mt-2 text-muted-foreground'>
                         Guides for your MonoForge account, servers, tokens and more.
                     </p>
                 </div>
                 <HelpBody />
                 <HelpCard className='flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:p-6'>
-                    <Icon icon={LifeBuoy} className='size-6 shrink-0 text-accent' aria-hidden />
+                    <Icon icon={LifeBuoy} className='size-6 shrink-0 text-muted-foreground' aria-hidden />
                     <p className='flex-1 text-sm text-muted-foreground'>
                         Can&apos;t find what you need? Open a support ticket from your account, or ask on our Discord.
                     </p>
@@ -175,7 +175,7 @@ export default function HelpCenterPage() {
                         href={DISCORD_URL}
                         target='_blank'
                         rel='noopener noreferrer'
-                        className='rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground no-underline hover:bg-primary/90'
+                        className='rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground no-underline hover:bg-primary/90'
                     >
                         Join our Discord
                     </a>

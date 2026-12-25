@@ -24,21 +24,21 @@ const overallStyles = {
     operational: {
         label: 'All systems operational',
         icon: CircleCheck,
-        box: 'border-success/40 bg-success/10',
+        box: 'border-border bg-card',
         accent: 'text-success',
         dot: 'bg-success',
     },
     partial_outage: {
         label: 'Partial outage',
         icon: TriangleAlert,
-        box: 'border-warning/40 bg-warning/10',
+        box: 'border-warning/40 bg-card',
         accent: 'text-warning',
         dot: 'bg-warning',
     },
     major_outage: {
         label: 'Major outage',
         icon: CircleAlert,
-        box: 'border-destructive/40 bg-destructive/10',
+        box: 'border-destructive/40 bg-card',
         accent: 'text-destructive',
         dot: 'bg-destructive',
     },
@@ -55,10 +55,10 @@ const incidentStyles = {
     danger: {
         label: 'Outage',
         icon: CircleAlert,
-        box: 'border-destructive/40 bg-destructive/10',
+        box: 'border-destructive/40 bg-card',
         accent: 'text-destructive',
     },
-    warning: { label: 'Degraded', icon: TriangleAlert, box: 'border-warning/40 bg-warning/10', accent: 'text-warning' },
+    warning: { label: 'Degraded', icon: TriangleAlert, box: 'border-warning/40 bg-card', accent: 'text-warning' },
 } satisfies Record<StatusIncident['level'], { label: string; icon: LucideIcon; box: string; accent: string }>;
 
 /** On narrow screens only the last 30 days fit; the bars before them are hidden. */
@@ -174,7 +174,7 @@ function ComponentRow({
             style={{ '--rise-delay': `${delay}ms` } as CSSProperties}
         >
             <div className='mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1'>
-                <h3 className='text-sm font-semibold text-foreground'>{component.name}</h3>
+                <h3 className='text-sm font-medium text-foreground'>{component.name}</h3>
                 <div className='flex items-center gap-4'>
                     {showResponse && (
                         <div className='flex items-center gap-2 text-xs text-muted-foreground'>
@@ -203,7 +203,7 @@ function Incidents({ incidents }: { incidents: StatusIncident[] }) {
 
     return (
         <section aria-labelledby='status-incidents' className='flex flex-col gap-3'>
-            <h2 id='status-incidents' className='text-sm font-semibold tracking-wide text-muted-foreground uppercase'>
+            <h2 id='status-incidents' className='text-sm font-medium text-muted-foreground'>
                 Current incidents
             </h2>
             {incidents.map((incident) => {
@@ -213,7 +213,7 @@ function Incidents({ incidents }: { incidents: StatusIncident[] }) {
                     <article
                         key={incident.id}
                         data-level={incident.level}
-                        className={cn('animate-fade-in rounded-[14px] border px-5 py-4', style.box)}
+                        className={cn('animate-fade-in rounded-md border px-5 py-4', style.box)}
                     >
                         <div className='flex items-start gap-3'>
                             <Icon
@@ -222,7 +222,7 @@ function Incidents({ incidents }: { incidents: StatusIncident[] }) {
                                 className={cn('mt-0.5 size-5 shrink-0', style.accent)}
                             />
                             <div className='min-w-0 flex-1'>
-                                <h3 className='font-semibold text-foreground'>
+                                <h3 className='font-medium text-foreground'>
                                     <span className='sr-only'>{style.label}: </span>
                                     {incident.title}
                                 </h3>
@@ -257,7 +257,7 @@ function Maintenance({ maintenance }: { maintenance: StatusMaintenance[] }) {
 
     return (
         <section aria-labelledby='status-maintenance' className='flex flex-col gap-3'>
-            <h2 id='status-maintenance' className='text-sm font-semibold tracking-wide text-muted-foreground uppercase'>
+            <h2 id='status-maintenance' className='text-sm font-medium text-muted-foreground'>
                 Maintenance
             </h2>
             {current.map((entry) => {
@@ -267,12 +267,12 @@ function Maintenance({ maintenance }: { maintenance: StatusMaintenance[] }) {
                     <article
                         key={entry.id}
                         data-status={underway ? 'in_progress' : 'planned'}
-                        className='animate-fade-in rounded-[14px] border border-primary/40 bg-primary/10 px-5 py-4 motion-reduce:animate-none'
+                        className='animate-fade-in rounded-md border border-input-border bg-popover px-5 py-4 motion-reduce:animate-none'
                     >
                         <div className='flex items-start gap-3'>
-                            <Icon icon={Wrench} aria-hidden className='mt-0.5 size-5 shrink-0 text-primary' />
+                            <Icon icon={Wrench} aria-hidden className='mt-0.5 size-5 shrink-0 text-muted-foreground' />
                             <div className='min-w-0 flex-1'>
-                                <h3 className='font-semibold text-foreground'>
+                                <h3 className='font-medium text-foreground'>
                                     <span className='sr-only'>
                                         {underway ? 'Maintenance in progress' : 'Planned maintenance'}:{' '}
                                     </span>
@@ -301,7 +301,7 @@ function Overall({ status }: { status: PublicStatus }) {
     return (
         <section
             aria-live='polite'
-            className={cn('animate-rise flex items-center gap-4 rounded-[18px] border px-5 py-5 sm:px-6', style.box)}
+            className={cn('animate-rise flex items-center gap-4 rounded-lg border px-5 py-5 sm:px-6', style.box)}
         >
             <span className='relative flex size-3 shrink-0'>
                 <span
@@ -310,7 +310,7 @@ function Overall({ status }: { status: PublicStatus }) {
                 <span className={cn('relative inline-flex size-3 rounded-full', style.dot)} />
             </span>
             <div className='min-w-0 flex-1'>
-                <h1 className='text-lg font-semibold text-foreground sm:text-xl'>{style.label}</h1>
+                <h1 className='text-lg font-medium text-foreground sm:text-xl'>{style.label}</h1>
                 <p className='text-xs text-muted-foreground'>
                     {status.checked_at ? `Checked ${fromNow(status.checked_at)}` : 'Waiting for the first check'}
                 </p>
@@ -328,12 +328,9 @@ export function StatusView({ status }: { status: PublicStatus }) {
             <Maintenance maintenance={status.maintenance} />
             <section
                 aria-labelledby='status-components'
-                className='rounded-[18px] border border-border bg-card p-5 text-card-foreground shadow-lg sm:p-6'
+                className='rounded-lg border border-border bg-card p-5 text-card-foreground sm:p-6'
             >
-                <h2
-                    id='status-components'
-                    className='mb-5 text-sm font-semibold tracking-wide text-muted-foreground uppercase'
-                >
+                <h2 id='status-components' className='mb-5 text-sm font-medium text-muted-foreground'>
                     Services
                 </h2>
                 <ul className='divide-y divide-border'>
@@ -363,7 +360,7 @@ function StatusBody() {
         const off = isAxiosError(error) && error.response?.status === 404;
 
         return (
-            <div className='rounded-[18px] border border-border bg-card p-6 text-center text-sm text-muted-foreground'>
+            <div className='rounded-lg border border-border bg-card p-6 text-center text-sm text-muted-foreground'>
                 {off ? (
                     <p>The status page is not available.</p>
                 ) : (
@@ -372,7 +369,7 @@ function StatusBody() {
                         <button
                             type='button'
                             onClick={() => refetch()}
-                            className='mt-3 font-medium text-accent underline underline-offset-2'
+                            className='mt-3 font-medium text-foreground underline underline-offset-2'
                         >
                             Try again
                         </button>
@@ -386,7 +383,7 @@ function StatusBody() {
 }
 
 /**
- * The public /status page in the violet sign-in look: the overall state, current incidents, planned
+ * The public /status page in the plain look of the sign-in page: the overall state, current incidents, planned
  * maintenance, and the panel and every shown node with 90 days of uptime. Nodes are named by display name only.
  */
 export default function StatusPage() {
@@ -395,12 +392,12 @@ export default function StatusPage() {
     }, []);
 
     return (
-        <div className='relative isolate min-h-screen bg-[radial-gradient(120%_120%_at_80%_0%,#241a44,#0e0d15_60%)] px-4 py-8 sm:py-12'>
+        <div className='relative isolate min-h-screen bg-background px-4 py-8 sm:py-12'>
             <div className='mx-auto flex w-full max-w-3xl flex-col gap-6'>
                 <header className='flex flex-wrap items-center justify-between gap-4'>
                     <a
                         href='/'
-                        className='flex items-center gap-2.5 text-lg font-semibold tracking-wide text-foreground no-underline'
+                        className='flex items-center gap-2.5 text-lg font-medium tracking-wide text-foreground no-underline'
                     >
                         <img src='/favicons/favicon.svg' alt='' className='size-8' />
                         MonoForge

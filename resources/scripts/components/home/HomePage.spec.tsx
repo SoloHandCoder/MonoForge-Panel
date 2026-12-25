@@ -107,7 +107,7 @@ const catalog = (overrides: Partial<PublicStorePlans> = {}): PublicStorePlans =>
 });
 
 const plansSection = () => within(screen.getByRole('region', { name: 'Plans and prices' }));
-const gamesSection = () => within(screen.getByRole('region', { name: 'Pick a game, name your server' }));
+const hero = () => within(screen.getByRole('region', { name: 'Your own game server' }));
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -117,23 +117,20 @@ beforeEach(() => {
 });
 
 describe('public homepage', () => {
-    it('titles the page with the name, says what it is and leads to sign-up', () => {
+    it('says what MonoForge is on the first screen and leads to sign-up', () => {
         render(<HomePage />);
 
         expect(document.title).toBe(HOME_TITLE);
-        expect(screen.getByRole('heading', { level: 1, name: 'MonoForge' })).toHaveTextContent('MonoForge');
-        expect(
-            screen.getByText(/Minecraft Java and Terraria servers on our own machines in Switzerland/)
-        ).toBeVisible();
+        expect(screen.getByRole('heading', { level: 1, name: 'Your own game server' })).toBeVisible();
+        expect(screen.getByText(/Minecraft Java and Terraria on our own machines in Switzerland/)).toBeVisible();
         expect(screen.getAllByRole('img', { name: 'MonoForge' })).not.toHaveLength(0);
-        expect(screen.getByRole('img', { name: /console for the server Friday Survival/ })).toBeInTheDocument();
+        // The lowest monthly price over every game: 250 tokens for Terraria.
+        expect(hero().getByRole('link', { name: 'From 250 tokens a month' })).toHaveAttribute('href', '#plans');
         for (const link of screen.getAllByRole('link', { name: /^Get started/ })) {
             expect(link).toHaveAttribute('href', '/auth/register');
         }
 
-        for (const link of screen.getAllByRole('link', { name: 'Sign in' })) {
-            expect(link).toHaveAttribute('href', '/auth/login');
-        }
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/auth/login');
     });
 
     it('sends "Get started" to sign in, back to the chosen plan, when sign-up is off', () => {
@@ -141,87 +138,61 @@ describe('public homepage', () => {
         render(<HomePage />);
 
         expect(screen.getAllByRole('link', { name: 'Get started' })[0]).toHaveAttribute('href', '/auth/login');
-        expect(plansSection().getByRole('link', { name: 'Get started with Stone' })).toHaveAttribute(
+        expect(plansSection().getByRole('link', { name: 'Choose Stone' })).toHaveAttribute(
             'href',
             '/auth/login?redirect=/store/3'
         );
     });
 
-    it('shows Minecraft Java first and Terraria on a switch, each with its lowest monthly price', () => {
+    it('turns the name the visitor types into the join address, with the console under that name', () => {
         render(<HomePage />);
-        const games = gamesSection();
-
-        expect(games.getByRole('radio', { name: 'Minecraft: Java Edition' })).toHaveAttribute('aria-checked', 'true');
-        expect(games.getByText('From 360 tokens a month')).toBeVisible();
-
-        fireEvent.click(games.getByRole('radio', { name: 'Terraria' }));
-        expect(games.getByRole('radio', { name: 'Terraria' })).toHaveAttribute('aria-checked', 'true');
-        expect(games.getByText('From 250 tokens a month')).toBeVisible();
-        expect(games.getByText(/fight bosses together/)).toBeVisible();
-    });
-
-    it('works out the page and join address of the name the visitor types', () => {
-        render(<HomePage />);
-        const games = gamesSection();
-        const input = games.getByLabelText('Server name');
-        const said = () => games.getByText(/^Its page:/).closest('p');
+        const input = hero().getByLabelText('Name it');
+        const console = (slug: string) => hero().queryByRole('img', { name: new RegExp(`for the server ${slug}:`) });
 
         // Before anything is typed, the worked example.
-        expect(said()).toHaveTextContent('Its page: /s/friday-survival');
-        expect(said()).toHaveTextContent('Friends join at friday-survival.play.monoforge.net');
+        expect(hero().getByText(/Its page is \/s\/friday-survival\./)).toBeVisible();
+        expect(console('friday-survival')).toBeInTheDocument();
 
         fireEvent.change(input, { target: { value: "Mira's Build Club!" } });
-        expect(said()).toHaveTextContent('Its page: /s/miras-build-club');
-        expect(said()).toHaveTextContent('Friends join at miras-build-club.play.monoforge.net');
-        // The page picture follows the name too.
-        expect(games.getByText("Mira's Build Club!")).toBeVisible();
-        expect(games.getAllByText('miras-build-club.play.monoforge.net')).not.toHaveLength(0);
+        expect(input).toHaveValue('miras-build-club');
+        expect(hero().getByText('.play.monoforge.net')).toBeVisible();
+        expect(hero().getByText(/Its page is \/s\/miras-build-club\./)).toBeVisible();
+        expect(console('miras-build-club')).toBeInTheDocument();
+
+        // A space becomes a hyphen as it is typed, so the next word can follow it.
+        fireEvent.change(input, { target: { value: 'boss ' } });
+        expect(input).toHaveValue('boss-');
 
         fireEvent.change(input, { target: { value: 'Staff Hangout' } });
-        expect(games.getByText('That name is kept for the panel itself. Try another one.')).toBeVisible();
-        expect(games.queryByText(/^Its page:/)).toBeNull();
+        expect(hero().getByText('That name is kept for the panel itself. Try another one.')).toBeVisible();
 
         fireEvent.change(input, { target: { value: 'ab' } });
-        expect(games.getByText('Use at least 3 letters or digits.')).toBeVisible();
-
-        // Terraria is joined through playit.gg, so no play.monoforge.net address is promised.
-        fireEvent.change(input, { target: { value: 'Boss Rush' } });
-        fireEvent.click(games.getByRole('radio', { name: 'Terraria' }));
-        expect(said()).toHaveTextContent('Its page: /s/boss-rush');
-        expect(games.queryByText(/play\.monoforge\.net/)).toBeNull();
-        expect(games.getByText('Your playit.gg address and port')).toBeVisible();
+        expect(hero().getByText('Use at least 3 letters or digits.')).toBeVisible();
     });
 
-    it('lists the live plans by name and opens the chosen one with its price for the period and game', () => {
+    it('lists every live plan with its price for the chosen game and period', () => {
         render(<HomePage />);
         const plans = plansSection();
+        const row = (name: string) => within(plans.getByRole('heading', { name }).closest('li') as HTMLElement);
 
-        expect(plans.getByRole('button', { name: 'Stone' })).toHaveAttribute('aria-expanded', 'true');
-        expect(plans.getByRole('heading', { name: 'Diamond' })).toBeVisible();
-        expect(plans.getByText('400')).toBeVisible();
-        expect(plans.getByText('tokens / month')).toBeVisible();
-        expect(plans.getByText(/^2 GB memory, 10 GB storage/)).toBeVisible();
-        expect(plans.getByText('Runs Paper, Vanilla')).toBeVisible();
+        expect(row('Stone').getByText('400')).toBeVisible();
+        expect(row('Stone').getByText('tokens / month')).toBeVisible();
+        expect(row('Stone').getByText(/^2 GB memory, 10 GB storage/)).toBeVisible();
+        expect(row('Stone').getByText('Runs Paper, Vanilla')).toBeVisible();
 
         // A plan the store cannot place right now is shown but cannot be picked.
-        fireEvent.click(plans.getByRole('button', { name: 'Diamond' }));
-        expect(plans.getByRole('button', { name: 'Diamond' })).toHaveAttribute('aria-expanded', 'true');
-        expect(plans.getByRole('button', { name: 'Stone' })).toHaveAttribute('aria-expanded', 'false');
-        expect(plans.getByText('Sold out for now')).toBeVisible();
-        expect(plans.queryByRole('link', { name: 'Get started with Diamond' })).toBeNull();
+        expect(row('Diamond').getByText('Sold out for now')).toBeVisible();
+        expect(plans.queryByRole('link', { name: 'Choose Diamond' })).toBeNull();
 
         fireEvent.click(plans.getByRole('radio', { name: 'Quarterly' }));
         expect(plans.getByRole('radio', { name: 'Quarterly' })).toHaveAttribute('aria-checked', 'true');
-        expect(plans.getByText('Not sold for this period')).toBeVisible();
-
-        fireEvent.click(plans.getByRole('button', { name: 'Stone' }));
-        expect(plans.getByText('1,080')).toBeVisible();
-        expect(plans.getByText('tokens / 3 months')).toBeVisible();
-        expect(plans.getByText('About 360 tokens a month.')).toBeVisible();
+        expect(row('Diamond').getByText('Not sold for this period')).toBeVisible();
+        expect(row('Stone').getByText('1,080')).toBeVisible();
+        expect(row('Stone').getByText('tokens / 3 months')).toBeVisible();
+        expect(row('Stone').getByText('About 360 a month')).toBeVisible();
 
         fireEvent.click(plans.getByRole('radio', { name: 'Terraria' }));
         expect(plans.getByRole('heading', { name: 'Guide' })).toBeVisible();
-        expect(plans.getByRole('button', { name: 'Guide' })).toHaveAttribute('aria-expanded', 'true');
         expect(plans.queryByRole('heading', { name: 'Stone' })).toBeNull();
     });
 
@@ -239,55 +210,51 @@ describe('public homepage', () => {
             'href',
             DISCORD_INVITE_URL
         );
-        expect(gamesSection().getByText('Plans coming soon')).toBeVisible();
+        expect(hero().getByRole('link', { name: 'See the plans' })).toBeVisible();
     });
 
-    it('shows six parts of the panel, the AI assistant only when it is enabled', () => {
+    it('opens one of six parts of the panel at a time, the AI assistant only when it is enabled', () => {
         const { rerender } = render(<HomePage />);
-        const panel = () => within(screen.getByRole('region', { name: 'Run it all from your browser' }));
-
-        expect(panel().queryByRole('heading', { name: 'An assistant for crashes' })).toBeNull();
-        for (const name of [
-            'Every Minecraft version, one click',
-            'Plugins, mods and modpacks',
-            'A file editor that knows Skript',
-            'Backups you can lock',
-            'Schedules without cron',
-            'People on Discord',
-        ]) {
-            expect(panel().getByRole('heading', { name })).toBeVisible();
-        }
+        const panel = () => within(screen.getByRole('region', { name: 'Run it from your browser' }));
+        const part = (name: string) => panel().getByRole('button', { name });
 
         expect(panel().getAllByRole('listitem')).toHaveLength(6);
-        // Every part is pictured by the panel's own screen, described for screen readers.
-        expect(panel().getAllByRole('img')).toHaveLength(6);
+        expect(panel().queryByRole('button', { name: 'An assistant for crashes' })).toBeNull();
+        expect(part('Every Minecraft version')).toHaveAttribute('aria-expanded', 'true');
+        expect(panel().getByRole('img', { name: /The Versions page/ })).toBeVisible();
+
+        // Only the open part's screen is shown.
+        fireEvent.click(part('Backups you can lock'));
+        expect(part('Every Minecraft version')).toHaveAttribute('aria-expanded', 'false');
+        expect(panel().getAllByRole('img')).toHaveLength(1);
+        expect(panel().getByRole('img', { name: /The backups list/ })).toBeVisible();
 
         state.plans = { data: catalog({ assistantEnabled: true }), isPending: false };
         rerender(<HomePage />);
-        expect(panel().getByRole('heading', { name: 'An assistant for crashes' })).toBeVisible();
-        expect(panel().queryByRole('heading', { name: 'Schedules without cron' })).toBeNull();
+        expect(part('An assistant for crashes')).toBeVisible();
+        expect(panel().queryByRole('button', { name: 'Schedules without cron' })).toBeNull();
         expect(panel().getAllByRole('listitem')).toHaveLength(6);
     });
 
-    it('explains paying with tokens step by step, and where it runs', () => {
+    it('explains paying with tokens in order', () => {
         render(<HomePage />);
         const paying = within(screen.getByRole('region', { name: 'How paying works' }));
 
-        expect(paying.getByText('First, you buy tokens.')).toBeVisible();
-        expect(paying.getByText('While nobody plays,')).toBeVisible();
-        expect(paying.getByRole('img', { name: /84 tokens saved by sleeping/ })).toBeInTheDocument();
-        expect(paying.getByText('All of it runs')).toBeVisible();
-        // No map: an old map of some Swiss region would read as the servers' real location.
-        expect(paying.queryByRole('img', { name: /map/i })).not.toBeInTheDocument();
+        expect(paying.getAllByRole('listitem').map((part) => part.firstChild?.textContent)).toEqual([
+            'Buy tokens.',
+            'Pick a plan.',
+            'Sleep for less.',
+            'Keep playing.',
+        ]);
     });
 
-    it('answers the common questions in the open and links the legal pages and Discord in the footer', () => {
+    it('answers the common questions and links the legal pages and Discord in the footer', () => {
         render(<HomePage />);
 
         const faq = within(screen.getByRole('region', { name: 'Questions people ask' }));
 
         expect(faq.getByText('How do my friends join?')).toBeVisible();
-        expect(faq.getByText(/address of their own on play\.monoforge\.net/)).toBeVisible();
+        expect(faq.getByText(/address of their own on play\.monoforge\.net/)).toBeInTheDocument();
         expect(faq.getByText('Where do the servers run?')).toBeVisible();
         expect(screen.getByRole('link', { name: 'refund policy' })).toHaveAttribute('href', '/legal/refunds');
         expect(screen.getByRole('link', { name: 'help center' })).toHaveAttribute('href', '/help');
@@ -301,11 +268,6 @@ describe('public homepage', () => {
         expect(footer.getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');
         expect(footer.getByRole('link', { name: 'Status' })).toHaveAttribute('href', '/status');
         expect(footer.getByRole('link', { name: 'Discover servers' })).toHaveAttribute('href', '/servers');
-        // The found pictures are credited with a link to their source.
-        expect(footer.getByRole('link', { name: 'Durand vignette, The Met, CC0' })).toHaveAttribute(
-            'href',
-            expect.stringContaining('commons.wikimedia.org')
-        );
     });
 });
 

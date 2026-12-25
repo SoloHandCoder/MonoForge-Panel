@@ -253,7 +253,7 @@ function renderSpan(span: MarkdownInline, key: number): ReactNode {
             );
         case 'strong':
             return (
-                <strong key={key} className='font-semibold text-foreground'>
+                <strong key={key} className='font-medium text-foreground'>
                     {span.text}
                 </strong>
             );
@@ -324,9 +324,9 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 }
 
 const headingClasses = {
-    1: 'text-lg font-semibold',
-    2: 'text-base font-semibold',
-    3: 'text-sm font-semibold uppercase tracking-wide text-muted-foreground',
+    1: 'text-lg font-medium',
+    2: 'text-base font-medium',
+    3: 'text-sm font-medium text-muted-foreground',
 } as const;
 
 function List({ ordered, items }: { ordered: boolean; items: readonly string[] }) {

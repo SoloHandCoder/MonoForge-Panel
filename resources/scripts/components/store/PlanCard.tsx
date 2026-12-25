@@ -16,18 +16,15 @@ import Badge from '@/components/elements/Badge';
 import Icon from '@/components/elements/Icon';
 import { cpu, fromPerMonth, megabytes } from '@/components/store/storeFormat';
 import { tryFreeLabel, type PlanTrial } from '@/components/store/useTrial';
-import { cn } from '@/lib/cn';
 
-/** The dashboard's server card language: a soft lift and a violet glow on hover or focus. */
+/** The dashboard's server card language: a flat panel whose border answers hover and focus. */
 export const storeCardClass =
-    'group relative flex min-w-0 animate-rise flex-col rounded-2xl border border-border bg-card p-5 transition-[translate,transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/20 focus-within:border-primary/50';
+    'group relative flex min-w-0 animate-rise flex-col rounded-lg border border-border bg-card p-6 transition-colors duration-150 hover:border-input-border focus-within:border-input-border';
 
 function Spec({ icon, children }: { icon: LucideIcon; children: string }) {
     return (
         <li className='flex items-center gap-2.5 text-sm text-foreground'>
-            <span className='grid size-7 shrink-0 place-items-center rounded-lg bg-(--active-item) text-(--accent-soft)'>
-                <Icon icon={icon} className='size-3.5' aria-hidden />
-            </span>
+            <Icon icon={icon} className='size-4 shrink-0 text-muted-foreground' aria-hidden />
             {children}
         </li>
     );
@@ -51,7 +48,7 @@ export function EggAvatars({ plan }: { plan: StorePlan }) {
                     <span
                         key={egg.id}
                         title={egg.name}
-                        className='grid size-7 place-items-center overflow-hidden rounded-full border-2 border-card bg-secondary text-xs font-semibold text-foreground'
+                        className='grid size-7 place-items-center overflow-hidden rounded-full border-2 border-card bg-secondary text-xs font-medium text-foreground'
                     >
                         {egg.image ? (
                             <img src={egg.image} alt='' className='size-full object-cover' loading='lazy' />
@@ -89,16 +86,16 @@ export default function PlanCard({
 
     return (
         <article
-            className={cn(storeCardClass, cheapest && 'border-primary/50')}
+            className={storeCardClass}
             style={{ '--rise-delay': `${Math.min(index * 0.08, 0.6)}s` } as CSSProperties}
             aria-labelledby={`plan-${plan.id}-name`}
         >
             <div className='flex items-start justify-between gap-3'>
-                <h3 id={`plan-${plan.id}-name`} className='font-header text-lg font-semibold text-foreground'>
+                <h3 id={`plan-${plan.id}-name`} className='font-header text-lg font-medium text-foreground'>
                     {plan.name}
                 </h3>
                 {cheapest && (
-                    <Badge tone='accent' variant='soft' size='sm'>
+                    <Badge tone='neutral' variant='soft' size='sm'>
                         Lowest price
                     </Badge>
                 )}
@@ -106,15 +103,13 @@ export default function PlanCard({
             {plan.description && <p className='mt-1 line-clamp-2 text-sm text-muted-foreground'>{plan.description}</p>}
             <p className='mt-4 flex flex-wrap items-baseline gap-x-1.5'>
                 <span className='text-xs text-muted-foreground'>From</span>
-                <span className='font-header text-3xl font-bold text-foreground tabular-nums'>
+                <span className='font-header text-3xl font-medium text-foreground tabular-nums'>
                     {price.toLocaleString('en-US')}
                 </span>
                 <span className='text-sm text-muted-foreground'>tokens / month</span>
             </p>
             {discount > 0 && (
-                <p className='mt-1 text-xs font-medium text-(--status-online-fg)'>
-                    Save up to {discount}% with a longer period
-                </p>
+                <p className='mt-1 text-xs text-muted-foreground'>Save up to {discount}% with a longer period</p>
             )}
             <ul className='mt-5 grid gap-2.5'>
                 <Spec icon={MemoryStick}>{`${megabytes(plan.memory)} RAM`}</Spec>
@@ -133,9 +128,9 @@ export default function PlanCard({
                     to='/store/$planId'
                     params={{ planId: String(plan.id) }}
                     hash='trial'
-                    className='relative z-10 mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary/50 bg-primary/10 px-3.5 py-2 text-sm font-medium text-foreground no-underline transition-colors duration-150 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                    className='relative z-10 mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-input-border px-3.5 py-2 text-sm font-medium text-foreground no-underline transition-colors duration-150 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
                 >
-                    <Icon icon={Gift} className='size-4 text-(--accent-soft)' aria-hidden />
+                    <Icon icon={Gift} className='size-4 text-muted-foreground' aria-hidden />
                     {tryFreeLabel(trial.hours)}
                     <span className='sr-only'> ({plan.name})</span>
                 </Link>
@@ -145,7 +140,7 @@ export default function PlanCard({
                 <Link
                     to='/store/$planId'
                     params={{ planId: String(plan.id) }}
-                    className='inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground no-underline transition-colors duration-150 after:absolute after:inset-0 after:rounded-2xl hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                    className='inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground no-underline transition-colors duration-150 after:absolute after:inset-0 after:rounded-lg hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
                 >
                     Choose
                     <Icon

@@ -59,8 +59,8 @@ function highlight(text: string, offset: number, ranges: readonly [number, numbe
 }
 
 const levelWordClass = {
-    error: 'font-semibold text-destructive',
-    warn: 'font-semibold text-warning',
+    error: 'font-medium text-destructive',
+    warn: 'font-medium text-warning',
     info: 'text-muted-foreground',
 } satisfies Record<ConsoleLineLevel, string>;
 
@@ -89,7 +89,7 @@ function Segment({
     ranges: readonly [number, number][];
 }) {
     const className = cn(
-        segment.bold && 'font-bold',
+        segment.bold && 'font-medium',
         segment.dim && 'opacity-70',
         segment.italic && 'italic',
         segment.underline && 'underline',
@@ -107,7 +107,7 @@ function Segment({
                 referrerPolicy='no-referrer'
                 className={cn(
                     className,
-                    'text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring'
+                    'text-foreground underline decoration-foreground/40 underline-offset-2 hover:decoration-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring'
                 )}
                 style={segmentStyle(segment)}
             >

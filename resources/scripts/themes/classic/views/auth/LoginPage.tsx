@@ -7,19 +7,19 @@ export default function LoginPage({ model, className }: ViewProps<'page.auth.log
     const { fields, Captcha } = model;
 
     return (
-        <AuthCard title='Login to Continue' submit={model.submit} className={className}>
-            <TextField field={fields.username} light label='Username or Email' />
-            <div className='mt-6'>
+        <AuthCard title='Sign in to MonoForge' submit={model.submit} className={className}>
+            <TextField field={fields.username} light label='Username or email' />
+            <div className='mt-4'>
                 <TextField field={fields.password} light label='Password' />
             </div>
             <div className='mt-6'>
                 <Button type='submit' size='xlarge' disabled={!model.canSubmit} isLoading={model.submitting}>
-                    Login
+                    Sign in
                 </Button>
             </div>
             {model.providers.length > 0 && (
                 <div className='mt-6 flex flex-col gap-3'>
-                    <p className='text-center text-xs text-muted-foreground uppercase tracking-wide'>or</p>
+                    <p className='text-center text-xs text-muted-foreground'>or</p>
                     {model.providers.map((provider) => (
                         <Button
                             key={provider.id}

@@ -126,7 +126,7 @@ function PermissionGroup({
             className={className}
             title={
                 <div className='flex items-center'>
-                    <p className='text-sm uppercase flex-1'>{group.name}</p>
+                    <p className='text-sm flex-1'>{group.name}</p>
                     {model.canEdit && editable.length > 0 && (
                         <SelectAll
                             permissions={editable}
@@ -331,7 +331,7 @@ function FormContent({
                             </div>
                         </div>
                         {model.restricted && (
-                            <div className='mt-4 pl-4 py-2 border-l-4 border-accent'>
+                            <div className='mt-4 pl-4 py-2 border-l border-input-border'>
                                 <p className='text-sm text-muted-foreground'>
                                     Only permissions which your account is currently assigned may be selected when
                                     creating or modifying other users.
@@ -375,7 +375,7 @@ function FormContent({
                             className='mt-6'
                             title={
                                 <div className='flex items-center justify-between'>
-                                    <span className='text-sm uppercase'>All Permissions</span>
+                                    <span className='text-sm'>All Permissions</span>
                                     {model.editable.length > 0 && (
                                         <div className='flex items-center gap-2 text-sm'>
                                             <SelectAll

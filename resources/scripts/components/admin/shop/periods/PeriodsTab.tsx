@@ -131,9 +131,7 @@ function PeriodFormDialog({ open, onClose, period }: { open: boolean; onClose: (
                         </form.AppField>
                     </div>
                     <div className='rounded-md border border-border bg-muted/40 p-3 text-sm'>
-                        <p className='text-xs uppercase tracking-wide text-muted-foreground'>
-                            A {formatTokens(SAMPLE_PRICE)} plan costs
-                        </p>
+                        <p className='text-xs text-muted-foreground'>A {formatTokens(SAMPLE_PRICE)} plan costs</p>
                         <p className='mt-1 text-foreground'>
                             <PeriodExample period={preview} />
                         </p>

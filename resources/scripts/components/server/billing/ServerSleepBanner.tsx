@@ -40,7 +40,7 @@ export default function ServerSleepBanner({ identifier }: { identifier: string }
         >
             <Moon className='h-5 w-5 shrink-0 text-muted-foreground' aria-hidden />
             <div className='min-w-0 flex-1'>
-                <p className='font-semibold'>This server is sleeping</p>
+                <p className='font-medium'>This server is sleeping</p>
                 <p className='text-muted-foreground'>
                     Nobody was playing, so it was stopped
                     {sleep.sleep_started_at ? ` on ${formatDate(sleep.sleep_started_at, 'MMM D, YYYY HH:mm')}` : ''}.

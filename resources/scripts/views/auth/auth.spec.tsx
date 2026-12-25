@@ -141,10 +141,10 @@ describe('auth views from fixtures', () => {
 });
 
 describe('sign-in look', () => {
-    it('renders an aria-hidden blocks layer and the routed children in the auth layout', () => {
-        const { container, unmount } = renderView('layout.auth', { slots: {} });
+    it('renders the routed children in the main region of the auth layout', () => {
+        const { unmount } = renderView('layout.auth', { slots: {} });
 
-        expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
+        expect(screen.getByRole('main')).toBeInTheDocument();
         unmount();
     });
 
@@ -153,7 +153,7 @@ describe('sign-in look', () => {
 
         expect(container.querySelector('[aria-label="MonoForge"]')).not.toBeNull();
         expect(screen.getAllByText('MonoForge').length).toBeGreaterThan(0);
-        expect(screen.getByRole('heading', { name: 'Login to Continue' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Sign in to MonoForge' })).toBeInTheDocument();
         unmount();
     });
 
@@ -172,7 +172,7 @@ describe('page.auth.login', () => {
     it('gives password managers the attributes they read', async () => {
         await renderAuth('/auth/login');
 
-        const username = screen.getByLabelText('Username or Email');
+        const username = screen.getByLabelText('Username or email');
         const password = screen.getByLabelText('Password');
 
         expect(username).toHaveAttribute('name', 'username');
@@ -186,10 +186,10 @@ describe('page.auth.login', () => {
         mocks.login.mockResolvedValue({ data: { complete: false, confirmation_token: 'confirm-token' } });
         await renderAuth('/auth/login?redirect=%2Fpanel%2Fnodes');
 
-        fireEvent.change(screen.getByLabelText('Username or Email'), { target: { value: 'alex' } });
+        fireEvent.change(screen.getByLabelText('Username or email'), { target: { value: 'alex' } });
         fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct horse' } });
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Login' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
         });
 
         await waitFor(() => expect(router!.state.location.pathname).toBe('/auth/login/checkpoint'));
@@ -203,11 +203,11 @@ describe('page.auth.login', () => {
     it('validates before submitting', async () => {
         await renderAuth('/auth/login');
 
-        fireEvent.change(screen.getByLabelText('Username or Email'), { target: { value: 'alex' } });
-        fireEvent.change(screen.getByLabelText('Username or Email'), { target: { value: '' } });
+        fireEvent.change(screen.getByLabelText('Username or email'), { target: { value: 'alex' } });
+        fireEvent.change(screen.getByLabelText('Username or email'), { target: { value: '' } });
 
         expect(await screen.findByText('A username or email must be provided.')).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Login' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
         expect(mocks.login).not.toHaveBeenCalled();
     });
 
@@ -218,12 +218,12 @@ describe('page.auth.login', () => {
         await renderAuth('/auth/login', true);
 
         expect(screen.getByTestId('recaptcha')).toBeInTheDocument();
-        fireEvent.change(screen.getByLabelText('Username or Email'), { target: { value: 'alex' } });
+        fireEvent.change(screen.getByLabelText('Username or email'), { target: { value: 'alex' } });
         fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
 
         mocks.execute.mockResolvedValueOnce(null);
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Login' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
         });
 
         expect(error).toHaveBeenCalledWith('Captcha verification failed, please try again.');
@@ -231,7 +231,7 @@ describe('page.auth.login', () => {
 
         mocks.execute.mockResolvedValueOnce('captcha-token');
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Login' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
         });
 
         expect(mocks.login).toHaveBeenCalledWith({

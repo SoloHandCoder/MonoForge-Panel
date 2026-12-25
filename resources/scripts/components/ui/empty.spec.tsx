@@ -50,7 +50,7 @@ describe('Empty', () => {
         expect(screen.getByTestId('default')).toHaveAttribute('data-variant', 'default');
         expect(screen.getByTestId('default')).toHaveClass('bg-transparent');
         expect(screen.getByTestId('icon')).toHaveAttribute('data-variant', 'icon');
-        expect(screen.getByTestId('icon')).toHaveClass('bg-secondary', 'size-12');
+        expect(screen.getByTestId('icon')).toHaveClass('text-muted-foreground', 'size-12');
         expect(screen.getByTestId('icon')).not.toHaveClass('size-10');
     });
 

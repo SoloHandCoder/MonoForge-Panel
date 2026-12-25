@@ -29,16 +29,16 @@ export function Step({
 }) {
     return (
         <section
-            className='animate-rise rounded-2xl border border-border bg-card p-5 sm:p-6'
+            className='animate-rise rounded-lg border border-border bg-card p-5 sm:p-6'
             style={{ '--rise-delay': `${number * 0.05}s` } as CSSProperties}
             aria-labelledby={`checkout-step-${number}`}
         >
             <div className='mb-4 flex items-start gap-3'>
-                <span className='grid size-7 shrink-0 place-items-center rounded-full bg-(--active-item) text-sm font-semibold text-(--active-item-foreground)'>
+                <span className='grid size-7 shrink-0 place-items-center rounded-full bg-(--active-item) text-sm font-medium text-(--active-item-foreground)'>
                     {number}
                 </span>
                 <div>
-                    <h2 id={`checkout-step-${number}`} className='font-header text-base font-semibold text-foreground'>
+                    <h2 id={`checkout-step-${number}`} className='font-header text-base font-medium text-foreground'>
                         {title}
                     </h2>
                     {description && <p className='text-sm text-muted-foreground'>{description}</p>}
@@ -71,7 +71,7 @@ function Choice({
                 disabled && 'cursor-not-allowed border-border opacity-60',
                 !disabled &&
                     (checked
-                        ? 'cursor-pointer border-primary bg-(--active-item) shadow-lg shadow-primary/20'
+                        ? 'cursor-pointer border-primary bg-(--active-item)'
                         : 'cursor-pointer border-border hover:border-primary/50 hover:bg-(--hover-row)')
             )}
         >
@@ -101,7 +101,7 @@ export function EggBadge({ egg, className }: { egg: StoreEgg; className?: string
     return (
         <span
             className={cn(
-                'grid shrink-0 place-items-center overflow-hidden bg-secondary text-xs font-semibold text-foreground',
+                'grid shrink-0 place-items-center overflow-hidden bg-secondary text-xs font-medium text-foreground',
                 className
             )}
         >
@@ -154,7 +154,7 @@ function NodePicker({
 }) {
     return (
         <div className='mt-4'>
-            <p className='mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase'>Node</p>
+            <p className='mb-2 text-xs font-medium text-muted-foreground'>Node</p>
             <div className='flex flex-wrap gap-2' role='radiogroup' aria-label='Node'>
                 <button
                     type='button'
@@ -221,7 +221,7 @@ export function LocationStep({
                         disabled={!each.available}
                         onSelect={() => onLocation(each.id)}
                     >
-                        <Icon icon={MapPin} className='size-4 shrink-0 text-(--accent-soft)' aria-hidden />
+                        <Icon icon={MapPin} className='size-4 shrink-0 text-muted-foreground' aria-hidden />
                         <span className='min-w-0'>
                             <span className='block truncate text-sm font-medium text-foreground'>{each.name}</span>
                             {each.available ? (
@@ -274,7 +274,7 @@ export function PeriodStep({
                             {note && (
                                 <span
                                     className={cn(
-                                        'shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
+                                        'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
                                         period.priceModifierPercent < 0
                                             ? 'bg-(--status-online-bg) text-(--status-online-fg)'
                                             : 'bg-(--status-busy-bg) text-(--status-busy-fg)'
@@ -392,10 +392,7 @@ function AddonStepper({
                 >
                     <Icon icon={Minus} className='size-3.5' aria-hidden />
                 </button>
-                <output
-                    className='w-8 text-center text-sm font-semibold text-foreground tabular-nums'
-                    aria-live='polite'
-                >
+                <output className='w-8 text-center text-sm font-medium text-foreground tabular-nums' aria-live='polite'>
                     {units}
                 </output>
                 <button

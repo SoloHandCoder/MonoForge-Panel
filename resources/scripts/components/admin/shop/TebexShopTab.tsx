@@ -248,7 +248,7 @@ function TokenPacksTable() {
     return (
         <section className='mt-8'>
             <div className='mb-3 flex items-center justify-between gap-3'>
-                <h3 className='text-base font-semibold text-foreground'>Token packs</h3>
+                <h3 className='text-base font-medium text-foreground'>Token packs</h3>
                 <CreatePackButton />
             </div>
             {data ? (
@@ -443,7 +443,7 @@ function PaymentsList() {
     return (
         <section className='mt-8'>
             <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
-                <h3 className='text-base font-semibold text-foreground'>Payments</h3>
+                <h3 className='text-base font-medium text-foreground'>Payments</h3>
                 <Button.Text
                     type='button'
                     size='xsmall'

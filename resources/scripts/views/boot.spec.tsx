@@ -95,7 +95,7 @@ describe('bootTheme', () => {
             throw new Error('chunk failed');
         });
 
-        expect(badge()).toBe('rounded-sm text-xs px-2 py-1 bg-popover text-foreground');
+        expect(badge()).toBe('rounded-xs text-xs px-2 py-1 bg-popover text-foreground');
         expect(extensions.getExtensionStates()[0]).toMatchObject({ id: 'aurora', status: 'failed' });
     });
 

@@ -375,9 +375,7 @@ export default function EditorPage() {
                             'max-md:absolute max-md:inset-y-0 max-md:start-0 max-md:z-20 max-md:w-[min(18rem,85vw)] max-md:shadow-2xl'
                         )}
                     >
-                        <p className='px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
-                            Explorer
-                        </p>
+                        <p className='px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground'>Explorer</p>
                         <div className='min-h-0 flex-1 overflow-y-auto px-1 pb-2'>
                             {canList ? (
                                 <FileTree

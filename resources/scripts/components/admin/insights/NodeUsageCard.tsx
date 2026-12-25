@@ -21,7 +21,7 @@ function ServerUsageRow({ server }: { server: AdminServerUsage }) {
             <Link
                 to='/panel/servers/$id'
                 params={{ id: server.id }}
-                className='col-span-2 truncate font-medium text-foreground no-underline transition-colors hover:text-accent sm:col-span-1'
+                className='col-span-2 truncate font-medium text-foreground no-underline transition-colors hover:text-foreground sm:col-span-1'
                 title={server.name}
             >
                 {server.name}
@@ -58,7 +58,7 @@ export default function NodeUsageCard({ node }: { node: AdminNodeUsage }) {
                 <Link
                     to='/panel/nodes/$id'
                     params={{ id: node.id }}
-                    className='truncate font-medium text-foreground no-underline transition-colors hover:text-accent'
+                    className='truncate font-medium text-foreground no-underline transition-colors hover:text-foreground'
                 >
                     {node.name}
                 </Link>

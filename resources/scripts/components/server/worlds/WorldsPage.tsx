@@ -400,9 +400,9 @@ function UploadSection({
     const what = list.game === 'minecraft' ? 'the world folder (the one with level.dat in it)' : 'the .wld file';
 
     return (
-        <section aria-labelledby={`${id}-title`} className='space-y-4 rounded-lg bg-card p-4 shadow-sm'>
+        <section aria-labelledby={`${id}-title`} className='space-y-4 rounded-lg border border-border bg-card p-4'>
             <div>
-                <h2 id={`${id}-title`} className='text-base font-semibold text-foreground'>
+                <h2 id={`${id}-title`} className='text-base font-medium text-foreground'>
                     Upload a world
                 </h2>
                 <p className='text-sm text-muted-foreground'>

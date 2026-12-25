@@ -24,7 +24,7 @@ const eggColumns = [
                 <Link
                     to='/panel/eggs/$eggId'
                     params={{ eggId: row.original.attributes.id }}
-                    className='block truncate font-medium text-foreground no-underline hover:text-accent'
+                    className='block truncate font-medium text-foreground no-underline hover:text-foreground'
                 >
                     {row.original.attributes.name}
                 </Link>

@@ -49,7 +49,7 @@ const locationNodeColumns = [
                 <Link
                     to='/panel/nodes/$id'
                     params={{ id: row.original.attributes.id }}
-                    className='block truncate text-sm text-foreground hover:text-accent'
+                    className='block truncate text-sm text-foreground hover:text-foreground'
                 >
                     {row.original.attributes.name}
                 </Link>
@@ -244,7 +244,7 @@ export default function LocationDetailContainer() {
         >
             <Link
                 to='/panel/locations'
-                className='inline-flex items-center text-sm text-muted-foreground hover:text-accent mb-4'
+                className='inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4'
             >
                 <Icon icon={ArrowLeft} className='mr-2' />
                 Back to Locations

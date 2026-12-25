@@ -41,14 +41,14 @@ import { cn } from '@/lib/cn';
 const LATEST_ACTIVITY = 5;
 
 const quickLinkClass = cn(
-    'flex items-center gap-3 rounded-sm border border-border bg-card px-4 py-3 text-sm font-medium text-foreground no-underline hover:text-accent',
+    'flex items-center gap-3 rounded-sm border border-border bg-card px-4 py-3 text-sm font-medium text-foreground no-underline hover:text-foreground',
     interactiveSurfaceClass
 );
 
 function QuickLinkBody({ icon, label }: { icon: LucideIcon; label: string }) {
     return (
         <>
-            <Icon icon={icon} className='h-4 w-4 text-accent' />
+            <Icon icon={icon} className='h-4 w-4 text-muted-foreground' />
             <span className='flex-1'>{label}</span>
             <Icon icon={ArrowRight} className='h-4 w-4 text-muted-foreground' />
         </>
@@ -231,7 +231,7 @@ export default function OverviewContainer() {
                         actions={
                             <Link
                                 to='/panel/usage'
-                                className='text-sm text-muted-foreground no-underline hover:text-accent'
+                                className='text-sm text-muted-foreground no-underline hover:text-foreground'
                             >
                                 Live usage
                             </Link>
@@ -245,7 +245,7 @@ export default function OverviewContainer() {
                         actions={
                             <Link
                                 to='/panel/activity'
-                                className='text-sm text-muted-foreground no-underline hover:text-accent'
+                                className='text-sm text-muted-foreground no-underline hover:text-foreground'
                             >
                                 View all
                             </Link>
@@ -260,7 +260,7 @@ export default function OverviewContainer() {
                         href={REPOSITORY_URL}
                         target='_blank'
                         rel='noreferrer'
-                        className='inline-flex items-center gap-2 text-muted-foreground no-underline transition-colors hover:text-accent'
+                        className='inline-flex items-center gap-2 text-muted-foreground no-underline transition-colors hover:text-foreground'
                     >
                         <Icon icon={Code2} className='h-4 w-4' />
                         MonoForge on GitHub

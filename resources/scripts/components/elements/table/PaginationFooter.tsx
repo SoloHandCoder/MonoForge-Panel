@@ -70,10 +70,10 @@ const PaginationFooter = ({ pagination, className, onPageSelect }: Props) => {
         <div className={cn('flex items-center justify-between my-2', className)}>
             <p className='text-sm text-muted-foreground'>
                 Showing&nbsp;
-                <span className='font-semibold text-muted-foreground'>{start}</span>
+                <span className='font-medium text-muted-foreground'>{start}</span>
                 &nbsp;to&nbsp;
-                <span className='font-semibold text-muted-foreground'>{end}</span> of&nbsp;
-                <span className='font-semibold text-muted-foreground'>{normalized.total}</span> results.
+                <span className='font-medium text-muted-foreground'>{end}</span> of&nbsp;
+                <span className='font-medium text-muted-foreground'>{normalized.total}</span> results.
             </p>
             {(total > 1 || current > 1) && (
                 <div className='flex space-x-1'>

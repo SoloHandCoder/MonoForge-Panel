@@ -32,7 +32,7 @@ function SetupForm({ setup, onClose }: { setup: TwoFactorSetupModel; onClose: ()
                 setup.submit();
             }}
         >
-            <div className='flex items-center justify-center w-56 h-56 p-2 bg-card shadow-sm mx-auto mt-6'>
+            <div className='flex items-center justify-center w-56 h-56 p-2 border border-border bg-card mx-auto mt-6'>
                 <SecretQrCode setup={setup} />
             </div>
             <CopyOnClick text={setup.secret ?? undefined}>

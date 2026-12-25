@@ -114,7 +114,7 @@ const NodeIdentityCell = ({ node }: { node: AdminNode }) => {
                 to='/panel/nodes/$id'
                 params={{ id: attributes.id }}
                 title={attributes.name}
-                className='block truncate font-medium text-foreground no-underline transition-colors hover:text-accent'
+                className='block truncate font-medium text-foreground no-underline transition-colors hover:text-foreground'
             >
                 {attributes.name}
             </Link>
@@ -150,7 +150,7 @@ const LocationCell = ({ node }: { node: AdminNode }) => {
                 to='/panel/locations/$id'
                 params={{ id: location.id }}
                 title={location.short}
-                className='block truncate text-foreground no-underline transition-colors hover:text-accent'
+                className='block truncate text-foreground no-underline transition-colors hover:text-foreground'
             >
                 {location.short}
             </Link>

@@ -2,7 +2,7 @@ import { Dialog, PanelLink, cn } from '@/sdk';
 import type { ServerListItem } from '@/sdk/theme';
 
 const actionClass =
-    'inline-flex items-center rounded-xl border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50';
+    'inline-flex items-center rounded-sm border border-input-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50';
 
 /** Shortcuts on a server card; the card reveals them on hover and keyboard focus. */
 export default function ServerQuickActions({ item, className }: { item: ServerListItem; className?: string }) {

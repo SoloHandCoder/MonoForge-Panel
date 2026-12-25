@@ -143,7 +143,7 @@ function DirectoryContents({ path, depth }: { path: string; depth: number }) {
                                     open && 'rotate-90'
                                 )}
                             />
-                            <FolderIcon aria-hidden className='size-4 shrink-0 text-accent' />
+                            <FolderIcon aria-hidden className='size-4 shrink-0 text-muted-foreground' />
                             <span className='truncate'>{file.attributes.name}</span>
                         </button>
                         {open && (

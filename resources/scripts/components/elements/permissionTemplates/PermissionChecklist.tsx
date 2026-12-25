@@ -32,9 +32,7 @@ export default function PermissionChecklist({ value, onChange, disabled = false 
 
                 return (
                     <fieldset key={group} className='min-w-0 rounded-md border border-border p-3'>
-                        <legend className='px-1 text-xs font-semibold uppercase tracking-wide text-foreground'>
-                            {group}
-                        </legend>
+                        <legend className='px-1 text-xs font-medium text-foreground'>{group}</legend>
                         <p className='mb-2 text-xs text-muted-foreground'>{description}</p>
                         <ul className='space-y-1.5'>
                             {rows.map((row) => {

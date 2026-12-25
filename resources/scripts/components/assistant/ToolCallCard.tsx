@@ -34,7 +34,7 @@ function Section({ title, text }: { title: string; text: string }) {
     return (
         <div className='min-w-0'>
             <div className='mb-1 flex items-center justify-between'>
-                <span className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>{title}</span>
+                <span className='text-xs font-medium text-muted-foreground'>{title}</span>
                 <CopyButton text={text} label={`Copy ${title.toLowerCase()}`} />
             </div>
             <pre className='max-h-64 overflow-auto rounded-lg border border-border bg-sunken p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground'>
@@ -81,9 +81,7 @@ function ConfirmationDetails({ call }: { call: AssistantToolCall }) {
             {details.map((detail, index) => (
                 // oxlint-disable-next-line react/no-array-index-key -- details have no identity of their own.
                 <div key={index} className='min-w-0'>
-                    <dt className='mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
-                        {detail.label}
-                    </dt>
+                    <dt className='mb-1 text-xs font-medium text-muted-foreground'>{detail.label}</dt>
                     <dd>
                         <pre className='rounded-lg border border-border bg-sunken p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground'>
                             {revealHidden(detail.value).text}
@@ -176,7 +174,7 @@ const cardClasses = {
 const iconClasses = {
     danger: 'bg-destructive/15 text-destructive',
     warning: 'bg-warning/15 text-warning',
-    normal: 'bg-primary/10 text-primary',
+    normal: 'bg-secondary text-primary',
 } satisfies Record<CardTone, string>;
 
 function Details({ call, id }: { call: AssistantToolCall; id: string }) {
@@ -268,7 +266,7 @@ function Sources({ call }: { call: AssistantToolCall }) {
 
     return (
         <div data-testid='search-sources' className='border-t border-border px-4 py-3'>
-            <p className='mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase'>Sources</p>
+            <p className='mb-1.5 text-xs font-medium text-muted-foreground'>Sources</p>
             <ul className='grid gap-1'>
                 {sources.map((source) => (
                     <li key={source.url} className='min-w-0'>

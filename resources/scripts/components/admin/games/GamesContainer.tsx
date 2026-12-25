@@ -29,7 +29,7 @@ function GameCard({ game, onEdit, onDelete }: { game: AdminGame; onEdit: () => v
     const detected = attributes.detected_egg_ids.length;
 
     return (
-        <li className='flex flex-col rounded-lg border border-border bg-card p-4 shadow-sm'>
+        <li className='flex flex-col rounded-lg border border-border bg-card p-4'>
             <div className='flex items-start gap-3'>
                 <span
                     aria-hidden
@@ -39,7 +39,7 @@ function GameCard({ game, onEdit, onDelete }: { game: AdminGame; onEdit: () => v
                     <NamedIcon name={attributes.icon ?? 'gamepad-2'} className='h-5 w-5' />
                 </span>
                 <div className='min-w-0 flex-1'>
-                    <h2 className='truncate text-base font-semibold text-foreground'>{attributes.name}</h2>
+                    <h2 className='truncate text-base font-medium text-foreground'>{attributes.name}</h2>
                     <p className='text-xs text-muted-foreground'>
                         {plural(attributes.egg_ids.length, 'egg')}
                         {detected > 0 && ` · ${detected} more detected`}

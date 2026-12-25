@@ -93,7 +93,7 @@ function ConversationList({
                                 className={cn(
                                     'flex w-56 items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:w-full',
                                     selected
-                                        ? 'border-primary/40 bg-primary/10'
+                                        ? 'border-input-border bg-popover'
                                         : 'border-transparent hover:bg-(--hover-row) max-lg:border-border'
                                 )}
                             >
@@ -123,10 +123,7 @@ function ConversationList({
 
 function Avatar() {
     return (
-        <span
-            className='flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary'
-            aria-hidden
-        >
+        <span className='flex size-8 shrink-0 items-center justify-center text-muted-foreground' aria-hidden>
             <Icon icon={Bot} className='size-4' />
         </span>
     );
@@ -136,7 +133,7 @@ function TypingIndicator() {
     return (
         <div className='flex animate-fade-in items-center gap-3' role='status' aria-label='The assistant is working'>
             <Avatar />
-            <span className='flex items-center gap-1 rounded-2xl rounded-tl-md border border-border bg-card px-4 py-3'>
+            <span className='flex items-center gap-1 rounded-lg rounded-tl-md border border-border bg-card px-4 py-3'>
                 {[0, 150, 300].map((delay) => (
                     <span
                         key={delay}
@@ -180,7 +177,7 @@ function MessageItem({
     if (message.role === 'user') {
         return (
             <div className='flex animate-fade-in justify-end' data-testid='message-user'>
-                <p className='max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-primary-foreground sm:max-w-[75%]'>
+                <p className='max-w-[85%] rounded-lg rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-primary-foreground sm:max-w-[75%]'>
                     {message.content}
                 </p>
             </div>
@@ -192,7 +189,7 @@ function MessageItem({
             <Avatar />
             <div className='min-w-0 flex-1 space-y-2'>
                 {!!message.content?.trim() && (
-                    <div className='rounded-2xl rounded-tl-md border border-border bg-card px-4 py-3 text-foreground'>
+                    <div className='rounded-lg rounded-tl-md border border-border bg-card px-4 py-3 text-foreground'>
                         <Markdown source={message.content} />
                     </div>
                 )}
@@ -311,11 +308,11 @@ function Composer({
 function EmptyThread({ suggestions, onPick }: { suggestions: readonly string[]; onPick: (text: string) => void }) {
     return (
         <div className='flex flex-1 animate-rise flex-col items-center justify-center gap-4 px-4 py-10 text-center'>
-            <span className='flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-primary'>
+            <span className='flex size-12 items-center justify-center text-muted-foreground'>
                 <Icon icon={Sparkles} className='size-6' aria-hidden />
             </span>
             <div>
-                <p className='font-header text-lg font-semibold text-foreground'>How can I help?</p>
+                <p className='font-header text-lg font-medium text-foreground'>How can I help?</p>
                 <p className='mt-1 max-w-sm text-sm text-muted-foreground'>
                     The assistant shows every action it takes and asks before anything sensitive.
                 </p>
@@ -441,7 +438,7 @@ const modeButtonClass = (mode: AssistantApprovalMode, selected: boolean): string
         return 'text-muted-foreground hover:text-foreground';
     }
 
-    return mode === 'allow_everything' ? 'bg-destructive/15 text-destructive' : 'bg-primary/15 text-primary';
+    return mode === 'allow_everything' ? 'bg-destructive/15 text-destructive' : 'bg-secondary text-primary';
 };
 
 /** "Ask before changes" or "Allow everything", with a warning before the latter. */
@@ -596,7 +593,7 @@ function Thread({
         <>
             <header className='flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3'>
                 <div className='min-w-0 flex-1 basis-40'>
-                    <h2 className='truncate text-sm font-semibold text-foreground'>
+                    <h2 className='truncate text-sm font-medium text-foreground'>
                         {conversation.title || 'New conversation'}
                     </h2>
                     <ThreadStatus conversation={conversation} />
@@ -697,14 +694,14 @@ function NewThread({
     return (
         <>
             <header className='flex items-center gap-3 border-b border-border px-4 py-3'>
-                <h2 className='min-w-0 flex-1 truncate text-sm font-semibold text-foreground'>New conversation</h2>
+                <h2 className='min-w-0 flex-1 truncate text-sm font-medium text-foreground'>New conversation</h2>
                 <PauseToggle paused={paused} />
             </header>
             {paused && <PausedBanner />}
             {create.isPending ? (
                 <div className='flex flex-1 flex-col gap-4 px-4 py-5'>
                     <div className='flex justify-end'>
-                        <p className='max-w-[75%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm whitespace-pre-wrap text-primary-foreground'>
+                        <p className='max-w-[75%] rounded-lg rounded-br-md bg-primary px-4 py-2.5 text-sm whitespace-pre-wrap text-primary-foreground'>
                             {create.variables}
                         </p>
                     </div>
@@ -824,7 +821,7 @@ export default function AssistantChat({
             </aside>
             <section
                 aria-label='Chat'
-                className='flex h-[min(75vh,52rem)] min-h-[28rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-background'
+                className='flex h-[min(75vh,52rem)] min-h-[28rem] min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-background'
             >
                 {renderThread()}
             </section>

@@ -11,8 +11,8 @@ export type ServerPageTheme = PublicServerPage['theme'];
 export type BackgroundStyle = ServerPageTheme['background']['style'];
 export type ButtonStyle = ServerPageTheme['button_style'];
 
-export const DEFAULT_ACCENT = '#8b5cf6';
-export const DEFAULT_BACKGROUND = '#241a44';
+export const DEFAULT_ACCENT = '#ededed';
+export const DEFAULT_BACKGROUND = '#1a1a1a';
 export const LIGHT_TEXT = '#ffffff';
 export const DARK_TEXT = '#000000';
 export const MIN_CONTRAST = 4.5;

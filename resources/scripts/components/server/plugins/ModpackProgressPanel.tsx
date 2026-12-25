@@ -55,7 +55,7 @@ export default function ModpackProgressPanel({ progress }: { progress: ModpackPr
     const step = MODPACK_STEPS.get(progress.step) ?? progress.step;
 
     return (
-        <section aria-label='Modpack install' className='rounded-lg bg-card p-4 shadow-sm'>
+        <section aria-label='Modpack install' className='rounded-lg border border-border bg-card p-4'>
             <p className='font-medium text-foreground'>Installing {title}</p>
             <p className='mt-1 text-sm text-muted-foreground' role='status' aria-live='polite'>
                 {step}

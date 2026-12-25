@@ -17,9 +17,7 @@ function ArticleNav({ articles, current }: { articles: HelpArticle[]; current: s
         <nav aria-label='Help articles' className='flex flex-col gap-4 text-sm'>
             {categories.map((category) => (
                 <div key={category.name}>
-                    <p className='mb-1 px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
-                        {category.name}
-                    </p>
+                    <p className='mb-1 px-3 text-xs font-medium text-muted-foreground'>{category.name}</p>
                     <ul className='grid gap-0.5'>
                         {category.articles.map((article) => (
                             <li key={article.slug}>
@@ -30,7 +28,7 @@ function ArticleNav({ articles, current }: { articles: HelpArticle[]; current: s
                                     className={cn(
                                         'block rounded-lg px-3 py-1.5 no-underline transition-colors',
                                         article.slug === current
-                                            ? 'bg-accent text-accent-foreground'
+                                            ? 'bg-secondary text-foreground'
                                             : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                                     )}
                                 >
@@ -57,7 +55,7 @@ function Neighbour({ article, direction }: { article: HelpArticle | undefined; d
             to='/help/$slug'
             params={{ slug: article.slug }}
             className={cn(
-                'flex min-w-0 flex-col rounded-xl border border-border px-4 py-3 no-underline transition-colors hover:border-accent',
+                'flex min-w-0 flex-col rounded-xl border border-border px-4 py-3 no-underline transition-colors hover:border-ring',
                 next && 'items-end text-right'
             )}
         >
@@ -85,10 +83,10 @@ export function HelpArticleView({ articles, slug }: { articles: HelpArticle[]; s
     if (!article) {
         return (
             <HelpCard>
-                <h1 className='font-header text-2xl font-semibold text-foreground'>Article not found</h1>
+                <h1 className='font-header text-2xl font-medium text-foreground'>Article not found</h1>
                 <p className='mt-2 text-sm text-muted-foreground'>
                     This help article does not exist or was taken down.{' '}
-                    <Link to='/help' className='text-accent underline'>
+                    <Link to='/help' className='text-foreground underline'>
                         Browse the help center
                     </Link>
                     .
@@ -114,9 +112,7 @@ export function HelpArticleView({ articles, slug }: { articles: HelpArticle[]; s
                 </Link>
                 <HelpCard>
                     <article>
-                        <p className='mb-4 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
-                            {article.category}
-                        </p>
+                        <p className='mb-4 text-xs font-medium text-muted-foreground'>{article.category}</p>
                         <Markdown source={article.content} />
                     </article>
                 </HelpCard>
@@ -142,7 +138,7 @@ export default function HelpArticlePage() {
         body = (
             <HelpCard>
                 <p className='text-sm text-muted-foreground'>The article could not be loaded.</p>
-                <button type='button' onClick={() => void refetch()} className='mt-3 text-sm text-accent underline'>
+                <button type='button' onClick={() => void refetch()} className='mt-3 text-sm text-foreground underline'>
                     Try again
                 </button>
             </HelpCard>

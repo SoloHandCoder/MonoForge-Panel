@@ -66,7 +66,7 @@ export default function ServerPageDiscoveryCard({ serverId }: { serverId: number
                         href={data.url}
                         target='_blank'
                         rel='noopener noreferrer'
-                        className='text-sm text-accent underline'
+                        className='text-sm text-foreground underline'
                     >
                         Open page
                     </a>

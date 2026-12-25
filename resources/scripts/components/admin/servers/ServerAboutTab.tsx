@@ -38,7 +38,8 @@ const AssignmentRow = ({ label, children }: { label: string; children: React.Rea
     </div>
 );
 
-const assignmentLinkClass = 'block truncate text-sm font-medium text-foreground transition-colors hover:text-accent';
+const assignmentLinkClass =
+    'block truncate text-sm font-medium text-foreground transition-colors hover:text-foreground';
 
 const formatLimit = (value: number, unit: string, unlimited = 'Unlimited') =>
     value === 0 ? <Code>{unlimited}</Code> : <Code>{`${value}${unit}`}</Code>;
@@ -71,7 +72,7 @@ function EggValue({ egg }: { egg: NamedRef | undefined }) {
     }
 
     return (
-        <Link to='/panel/eggs/$eggId' params={{ eggId: egg.id }} className='text-accent hover:text-accent'>
+        <Link to='/panel/eggs/$eggId' params={{ eggId: egg.id }} className='text-foreground hover:text-foreground'>
             {egg.name}
         </Link>
     );
@@ -171,7 +172,7 @@ function StatusCard({ attributes }: { attributes: ServerAttributes }) {
         <TitledGreyBox title='Status'>
             {attributes.suspended && <p className='text-sm text-warning mb-2'>This server is currently suspended.</p>}
             {attributes.container.installed === 0 && (
-                <p className='text-sm text-accent mb-2'>This server is currently installing.</p>
+                <p className='text-sm text-foreground mb-2'>This server is currently installing.</p>
             )}
             {attributes.status === 'install_failed' && (
                 <p className='text-sm text-destructive'>This server failed to install.</p>

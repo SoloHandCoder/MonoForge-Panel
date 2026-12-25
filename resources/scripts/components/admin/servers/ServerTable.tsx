@@ -104,7 +104,7 @@ const ServerIdentityCell = ({ server }: { server: AdminServer }) => {
                 to='/panel/servers/$id'
                 params={{ id: attributes.id }}
                 title={attributes.name}
-                className='block truncate font-medium text-foreground no-underline transition-colors hover:text-accent'
+                className='block truncate font-medium text-foreground no-underline transition-colors hover:text-foreground'
             >
                 {attributes.name}
             </Link>
@@ -130,7 +130,7 @@ const OwnerCell = ({ server }: { server: AdminServer }) => {
                 to='/panel/users/$id'
                 params={{ id: owner.id }}
                 title={name}
-                className='block truncate text-foreground no-underline transition-colors hover:text-accent'
+                className='block truncate text-foreground no-underline transition-colors hover:text-foreground'
             >
                 {name}
             </Link>
@@ -153,7 +153,7 @@ const NodeCell = ({ server }: { server: AdminServer }) => {
                     to='/panel/nodes/$id'
                     params={{ id: node.id }}
                     title={node.fqdn}
-                    className='block truncate text-foreground no-underline transition-colors hover:text-accent'
+                    className='block truncate text-foreground no-underline transition-colors hover:text-foreground'
                 >
                     {node.name}
                 </Link>

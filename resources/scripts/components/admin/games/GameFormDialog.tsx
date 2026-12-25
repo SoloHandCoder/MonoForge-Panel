@@ -206,9 +206,7 @@ function EggPicker({
                 {groups.length === 0 && <p className='text-sm text-muted-foreground'>No eggs match.</p>}
                 {groups.map(({ group, eggs: members }) => (
                     <div key={group} role='group' aria-label={group}>
-                        <p className='mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
-                            {group}
-                        </p>
+                        <p className='mb-1 text-xs font-medium text-muted-foreground'>{group}</p>
                         <ul className='space-y-1'>
                             {members.map((egg) => {
                                 const id = egg.attributes.id;

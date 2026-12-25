@@ -99,7 +99,7 @@ function Stats({ overview }: { overview: ReferralOverview }) {
             {items.map((item) => (
                 <div key={item.label} className='animate-rise rounded-xl border border-border bg-card p-4'>
                     <dt className='text-xs text-muted-foreground'>{item.label}</dt>
-                    <dd className='mt-1 font-header text-2xl font-semibold text-foreground tabular-nums'>
+                    <dd className='mt-1 font-header text-2xl font-medium text-foreground tabular-nums'>
                         {formatTokens(item.value)}
                     </dd>
                 </div>

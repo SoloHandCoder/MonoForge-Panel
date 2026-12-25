@@ -18,7 +18,7 @@ const activityIconClass =
     'flex space-x-1 mx-2 transition-colors duration-100 text-muted-foreground [&_svg]:px-1 [&_svg]:py-px [&_svg]:cursor-pointer [&_svg]:h-5 [&_svg]:w-auto [&_svg]:hover:text-foreground';
 
 const activityDescriptionClass =
-    'mt-1 text-sm break-words line-clamp-2 pr-4 [&_strong]:break-all [&_strong]:font-semibold [&_strong]:text-foreground';
+    'mt-1 text-sm break-words line-clamp-2 pr-4 [&_strong]:break-all [&_strong]:font-medium [&_strong]:text-foreground';
 
 /** Emphasises every value the description interpolates, apart from the counts its plurals read. */
 function wrapProperty(value: TranslationValue): TranslationValue {
@@ -65,7 +65,7 @@ export default function ActivityLogEntry({ entry }: { entry: ActivityEntry }) {
                         <PanelLink
                             destination={entry.filter}
                             includeSearch
-                            className='transition-colors duration-75 active:text-accent hover:text-accent'
+                            className='transition-colors duration-75 active:text-accent hover:text-foreground'
                         >
                             {entry.event}
                         </PanelLink>

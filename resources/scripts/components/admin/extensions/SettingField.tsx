@@ -362,7 +362,7 @@ export default function SettingField({
                 {field.label}
                 {field.visibility === 'public' && (
                     <span
-                        className='rounded-sm bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent'
+                        className='rounded-sm bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-foreground'
                         title='This value is sent to every visitor, including those who are not signed in.'
                     >
                         Visible to guests

@@ -82,7 +82,7 @@ export function LegalDocumentForm({ document }: { document: AdminLegalDocument }
                     href={document.publicUrl}
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='text-accent underline underline-offset-2'
+                    className='text-foreground underline underline-offset-2'
                 >
                     View the public page
                 </a>
@@ -202,7 +202,7 @@ export default function LegalSettings() {
                         className={cn(
                             'rounded-full border px-4 py-1.5 text-sm transition-colors',
                             entry.document === document?.document
-                                ? 'border-accent bg-accent text-accent-foreground'
+                                ? 'border-transparent bg-secondary text-foreground'
                                 : 'border-border text-muted-foreground hover:text-foreground'
                         )}
                     >

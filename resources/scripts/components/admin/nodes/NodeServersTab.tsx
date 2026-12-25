@@ -29,7 +29,7 @@ const nodeServerColumns = [
                     to='/panel/servers/$id'
                     params={{ id: row.original.attributes.id }}
                     title={row.original.attributes.name}
-                    className='block truncate text-sm font-medium text-foreground hover:text-accent'
+                    className='block truncate text-sm font-medium text-foreground hover:text-foreground'
                 >
                     {row.original.attributes.name}
                 </Link>
@@ -55,7 +55,7 @@ const nodeServerColumns = [
                         to='/panel/users/$id'
                         params={{ id: owner.id }}
                         title={owner.username}
-                        className='block truncate text-sm text-foreground hover:text-accent'
+                        className='block truncate text-sm text-foreground hover:text-foreground'
                     >
                         {owner.username}
                     </Link>

@@ -5,7 +5,8 @@ import { TextField } from '../shared/fields';
 import { legalLinkProps } from '../brand/links';
 import AuthCard, { authLinkClass } from './AuthCard';
 
-const legalTextLinkClass = 'font-medium text-accent underline underline-offset-2 hover:text-foreground';
+const legalTextLinkClass =
+    'font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground';
 
 export default function RegisterPage({ model, className }: ViewProps<'page.auth.register'>) {
     const { fields, terms, Captcha } = model;

@@ -2,31 +2,31 @@ import type { CompleteSkin } from '@/sdk/theme';
 
 export const button = {
     root: {
-        base: 'relative inline-block rounded-sm border p-2 text-sm uppercase tracking-wide transition-colors duration-150 disabled:cursor-default disabled:opacity-50',
+        base: 'relative inline-flex items-center justify-center gap-1.5 rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:cursor-default disabled:opacity-50',
         variants: {
             color: {
                 primary:
                     'bg-primary border-primary text-primary-foreground hover:not-disabled:bg-primary/80 hover:not-disabled:border-primary',
-                grey: 'border-border bg-popover text-foreground hover:not-disabled:bg-secondary hover:not-disabled:border-secondary',
+                grey: 'border-border bg-popover text-foreground hover:not-disabled:bg-secondary hover:not-disabled:border-input-border',
                 green: 'border-success bg-success text-success-foreground hover:not-disabled:bg-success/80 hover:not-disabled:border-success',
                 red: 'border-destructive bg-destructive text-destructive-foreground hover:not-disabled:bg-destructive/80 hover:not-disabled:border-destructive',
                 orange: 'border-caution bg-caution text-caution-foreground hover:not-disabled:bg-caution/80 hover:not-disabled:border-caution',
             },
             size: {
-                xsmall: 'px-2 py-1 text-xs',
-                small: 'px-4 py-2',
-                large: 'p-4 text-sm',
-                xlarge: 'p-4 w-full',
+                xsmall: 'px-2.5 py-1 text-xs',
+                small: 'px-3.5 py-1.5',
+                large: 'px-5 py-2.5 text-sm',
+                xlarge: 'px-5 py-2.5 w-full',
             },
             secondary: {
-                true: 'border-border bg-transparent text-foreground hover:not-disabled:border-popover hover:not-disabled:bg-popover hover:not-disabled:text-foreground',
+                true: 'border-input-border bg-transparent text-foreground hover:not-disabled:bg-popover hover:not-disabled:text-foreground',
             },
         },
         compoundVariants: [
             {
                 secondary: true,
                 color: 'primary',
-                class: 'hover:not-disabled:bg-primary hover:not-disabled:border-primary hover:not-disabled:text-primary-foreground',
+                class: 'hover:not-disabled:bg-popover hover:not-disabled:text-foreground',
             },
             {
                 secondary: true,
@@ -70,7 +70,7 @@ export const button = {
 } satisfies CompleteSkin<'Button'>;
 
 export const newButton = {
-    root: 'inline-flex h-9 shrink-0 items-center justify-center gap-2 px-3 normal-case font-medium tracking-normal',
+    root: 'inline-flex h-9 shrink-0 items-center justify-center gap-2 px-3 font-medium',
     content: 'inline-flex items-center gap-2',
     icon: 'h-4 w-4',
 } satisfies CompleteSkin<'NewButton'>;

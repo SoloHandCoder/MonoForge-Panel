@@ -19,7 +19,7 @@ export function AdminGuides({ guides }: { guides: HelpArticle[] }) {
         return (
             <p className='text-sm text-muted-foreground'>
                 There are no guides for administrators. They can be turned back on in{' '}
-                <Link to='/panel/settings/help' className='text-accent underline'>
+                <Link to='/panel/settings/help' className='text-foreground underline'>
                     Settings → Help
                 </Link>
                 .
@@ -40,7 +40,7 @@ export function AdminGuides({ guides }: { guides: HelpArticle[] }) {
                         className={cn(
                             'rounded-full border px-4 py-1.5 text-sm transition-colors',
                             entry.slug === guide.slug
-                                ? 'border-accent bg-accent text-accent-foreground'
+                                ? 'border-transparent bg-secondary text-foreground'
                                 : 'border-border text-muted-foreground hover:text-foreground'
                         )}
                     >

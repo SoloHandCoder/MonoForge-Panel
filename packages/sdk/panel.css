@@ -44,7 +44,7 @@
  * extras are limited to success/warning product states and terminal-specific colours.
  */
 :root {
-    --radius: 0.75rem;
+    --radius: 0.625rem;
     --spinner-overlay-opacity: 45%;
     --rise-delay: 0s;
 
@@ -59,7 +59,7 @@
 
     /* Browser chrome: native widget scheme and the `<meta name="theme-color">` the SPA keeps in sync. */
     --color-scheme: light;
-    --theme-color: #0e0d15;
+    --theme-color: #0a0a0a;
 
     /* Light tokens. They are unaudited, so classic offers only its dark scheme; a theme that declares `light` uses them. */
     --background: oklch(0.975 0.005 258.3);
@@ -105,69 +105,70 @@
 }
 
 .dark {
-    /* DARK - MonoForge violet (the only scheme classic offers). */
+    /* DARK - MonoForge mono (the only scheme classic offers): one neutral ground, white as the action, and
+       the ember of the anvil mark for live data. Colour is kept for meaning. */
     --color-scheme: dark;
-    --background: #0e0d15;
-    --foreground: #ece9f7;
-    --card: #17151f;
-    --card-foreground: #ece9f7;
-    --popover: #1d1a29;
-    --popover-foreground: #ece9f7;
-    --primary: #8b5cf6;
-    --primary-foreground: #ffffff;
-    --secondary: #27233a;
-    --secondary-foreground: #ece9f7;
-    --muted: #27233a;
-    --muted-foreground: #9d97b5;
-    --accent: #a78bfa;
-    --accent-foreground: #0e0d15;
-    --destructive: oklch(0.637 0.237 25.331);
-    --destructive-foreground: var(--primary-foreground);
-    --border: #27233a;
-    --input: var(--border);
-    --input-border: var(--input);
-    --ring: #a78bfa;
-    --chart-1: #a78bfa;
-    --chart-2: #f59e0b;
-    --chart-3: var(--primary);
-    --chart-4: #3ee07a;
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --card: #101010;
+    --card-foreground: #ededed;
+    --popover: #181818;
+    --popover-foreground: #ededed;
+    --primary: #f4f4f4;
+    --primary-foreground: #0a0a0a;
+    --secondary: #1f1f1f;
+    --secondary-foreground: #ededed;
+    --muted: #1a1a1a;
+    --muted-foreground: #979797;
+    --accent: #ff9447;
+    --accent-foreground: #0a0a0a;
+    --destructive: #f2555a;
+    --destructive-foreground: #ffffff;
+    --border: #222222;
+    --input: #0d0d0d;
+    --input-border: #2e2e2e;
+    --ring: #a3a3a3;
+    --chart-1: #ff9447;
+    --chart-2: #8c8c8c;
+    --chart-3: #d4d4d4;
+    --chart-4: #3ecf7a;
     --chart-5: var(--destructive);
-    --state-foreground: #0e0d15;
-    --success: #3ee07a;
+    --state-foreground: #0a0a0a;
+    --success: #3ecf7a;
     --success-foreground: var(--state-foreground);
-    --warning: #f59e0b;
+    --warning: #eab308;
     --warning-foreground: var(--state-foreground);
-    --caution: oklch(0.6 0.17 52);
-    --caution-foreground: var(--primary-foreground);
+    --caution: #d97706;
+    --caution-foreground: var(--state-foreground);
 
-    /* Sidebar and navigation. */
-    --sidebar: #0b0a11;
-    --sidebar-foreground: #9d97b5;
-    --sidebar-primary: #8b5cf6;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #221c3a;
-    --sidebar-accent-foreground: #ddd3ff;
-    --sidebar-border: #27233a;
-    --sidebar-ring: #a78bfa;
-    --active-item: #221c3a;
-    --active-item-foreground: #ddd3ff;
-    --hover-row: #1a1726;
-    --accent-soft: #c4b5fd;
+    /* Sidebar and navigation: the same ground as the page. */
+    --sidebar: #0a0a0a;
+    --sidebar-foreground: #979797;
+    --sidebar-primary: #f4f4f4;
+    --sidebar-primary-foreground: #0a0a0a;
+    --sidebar-accent: #1a1a1a;
+    --sidebar-accent-foreground: #ededed;
+    --sidebar-border: #1c1c1c;
+    --sidebar-ring: #a3a3a3;
+    --active-item: #1a1a1a;
+    --active-item-foreground: #ffffff;
+    --hover-row: #141414;
+    --accent-soft: #ffb27a;
 
-    /* Server status pills: dot colour, pill background and pill text. */
-    --status-online: #3ee07a;
-    --status-online-bg: #14301f;
-    --status-online-fg: #7ef0a6;
-    --status-busy: #f59e0b;
-    --status-busy-bg: #33280f;
-    --status-busy-fg: #fcd34d;
-    --status-offline: #6b6680;
-    --status-offline-bg: #2a2632;
-    --status-offline-fg: #a8a2ba;
+    /* Server status: dot colour, pill background and pill text. The words stay in ink; the dot carries the state. */
+    --status-online: #3ecf7a;
+    --status-online-bg: transparent;
+    --status-online-fg: #ededed;
+    --status-busy: #eab308;
+    --status-busy-bg: transparent;
+    --status-busy-fg: #ededed;
+    --status-offline: #5c5c5c;
+    --status-offline-bg: transparent;
+    --status-offline-fg: #979797;
 
-    /* Usage bar gradient. */
-    --usage-from: #7c3aed;
-    --usage-to: #a78bfa;
+    /* Usage bars are one flat tone. */
+    --usage-from: #d4d4d4;
+    --usage-to: #d4d4d4;
 }
 
 /* Recessed surface on a card (progress tracks, code chips); --muted is identical to --card in the dark theme. */
@@ -255,7 +256,7 @@
 }
 
 .dark {
-    --terminal-background: oklch(0.275 0.023 248.7);
+    --terminal-background: #0d0d0d;
 }
 
 /* Native widgets (form control popups, autofill, non-WebKit scrollbars) follow the theme. */
@@ -322,7 +323,7 @@ body {
 
     body {
         @apply font-sans bg-background text-foreground;
-        letter-spacing: 0.015em;
+        letter-spacing: 0;
     }
 
     h1,
@@ -331,7 +332,7 @@ body {
     h4,
     h5,
     h6 {
-        @apply font-medium tracking-normal font-header;
+        @apply font-medium tracking-tight font-header;
     }
 
     p {
@@ -435,27 +436,6 @@ body {
 
 @utility animate-fade-in {
     animation: fade-in 0.2s ease-out both;
-}
-
-@keyframes float-up {
-    0% {
-        opacity: 0;
-        transform: translateY(0) rotate(0deg);
-    }
-    12% {
-        opacity: 1;
-    }
-    85% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-        transform: translateY(-110vh) rotate(180deg);
-    }
-}
-
-@utility animate-float-up {
-    animation: float-up 12s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

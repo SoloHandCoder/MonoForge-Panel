@@ -126,7 +126,7 @@ function QuickOpenBody({ uuid, canSearch, onPick, onClose }: Omit<QuickOpenProps
                             onMouseMove={() => index !== current && setSelected(index)}
                             onClick={() => pick(path)}
                         >
-                            <FileCode aria-hidden className='size-4 shrink-0 text-accent' />
+                            <FileCode aria-hidden className='size-4 shrink-0 text-muted-foreground' />
                             <span className='truncate'>{name}</span>
                             <span className='ms-auto truncate ps-2 text-xs text-muted-foreground'>{directory}</span>
                         </li>

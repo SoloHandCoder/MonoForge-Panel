@@ -213,7 +213,7 @@ function HistoryChart({
                     {title}
                 </h3>
                 <p className='text-right text-xs text-muted-foreground tabular-nums'>
-                    Peak <span className='font-semibold text-foreground'>{format(peak)}</span>
+                    Peak <span className='font-medium text-foreground'>{format(peak)}</span>
                     {limit && <span> / {limit}</span>}
                 </p>
             </div>

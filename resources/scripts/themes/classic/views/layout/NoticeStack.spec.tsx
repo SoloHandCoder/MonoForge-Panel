@@ -45,9 +45,9 @@ describe('NoticeStack', () => {
         expect(levels).toEqual(['danger', 'warning', 'info', 'success']);
         expect(screen.getByRole('alert')).toHaveTextContent('Panel maintenance');
         expect(screen.getByRole('alert')).toHaveClass('border-destructive/40');
-        expect(screen.getByText('Node maintenance').closest('[data-level]')).toHaveClass('bg-warning/10');
-        expect(screen.getByText('New eggs').closest('[data-level]')).toHaveClass('bg-primary/10');
-        expect(screen.getByText('Backup restored').closest('[data-level]')).toHaveClass('bg-success/10');
+        expect(screen.getByText('Node maintenance').closest('[data-level]')).toHaveClass('border-warning/30');
+        expect(screen.getByText('New eggs').closest('[data-level]')).toHaveClass('border-border');
+        expect(screen.getByText('Backup restored').closest('[data-level]')).toHaveClass('border-border');
         expect(screen.getByRole('link', { name: 'Open account' })).toHaveAttribute('href', '/account');
     });
 

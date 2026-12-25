@@ -56,9 +56,9 @@ it('marks a checked item for assistive technology and skins, and closes on a pic
 
     expect(dark).toHaveAttribute('aria-checked', 'true');
     expect(dark).toHaveAttribute('data-checked');
-    expect(dark).toHaveClass('bg-muted');
+    expect(dark).toHaveClass('bg-secondary');
     expect(light).toHaveAttribute('aria-checked', 'false');
-    expect(light).not.toHaveClass('bg-muted');
+    expect(light).not.toHaveClass('bg-secondary');
 
     fireEvent.click(light);
 

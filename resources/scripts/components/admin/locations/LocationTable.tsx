@@ -102,7 +102,7 @@ export const locationColumns = [
                     to='/panel/locations/$id'
                     params={{ id: row.original.attributes.id }}
                     title={row.original.attributes.short}
-                    className='block truncate font-medium text-foreground no-underline hover:text-accent'
+                    className='block truncate font-medium text-foreground no-underline hover:text-foreground'
                 >
                     {row.original.attributes.short}
                 </Link>

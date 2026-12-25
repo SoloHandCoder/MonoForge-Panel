@@ -56,7 +56,7 @@ function PlatformBar({
     const versionInvalid = version !== '' && !GAME_VERSION.test(version);
 
     return (
-        <section aria-label='Server platform' className='rounded-lg bg-card p-4 shadow-sm'>
+        <section aria-label='Server platform' className='rounded-lg border border-border bg-card p-4'>
             <p className='text-sm text-muted-foreground'>
                 {detected.loader
                     ? `Detected ${loaderLabel(detected.loader)}${detected.game_version ? ` ${detected.game_version}` : ''} from ${detectedFromLabel(detected.detected_from) || 'the server'}.`

@@ -200,7 +200,7 @@ const ownedServerColumns = [
                 <Link
                     to='/panel/servers/$id'
                     params={{ id: row.original.attributes.id }}
-                    className='block truncate text-sm text-foreground hover:text-accent'
+                    className='block truncate text-sm text-foreground hover:text-foreground'
                 >
                     {row.original.attributes.name}
                 </Link>
@@ -357,7 +357,7 @@ export function UserDetailLayout() {
             >
                 <Link
                     to='/panel/users'
-                    className='inline-flex items-center text-sm text-muted-foreground mb-4 hover:text-accent'
+                    className='inline-flex items-center text-sm text-muted-foreground mb-4 hover:text-foreground'
                 >
                     <Icon icon={ArrowLeft} className='mr-2' />
                     Back to Users

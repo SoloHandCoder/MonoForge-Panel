@@ -36,7 +36,7 @@ export function hostError(host: string): string | undefined {
 function CommandBlock({ label, text }: { label: string; text: string }) {
     return (
         <div>
-            <p className='mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase'>{label}</p>
+            <p className='mb-1.5 text-xs font-medium text-muted-foreground'>{label}</p>
             <div className='relative'>
                 <CopyOnClick text={text} showInNotification={false}>
                     <Button.Text

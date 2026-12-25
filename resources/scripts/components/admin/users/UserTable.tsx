@@ -102,7 +102,7 @@ const UserIdentityCell = ({ user }: { user: AdminUser }) => {
                     <Link
                         to='/panel/users/$id'
                         params={{ id: attributes.id }}
-                        className='flex items-center gap-1.5 truncate font-medium text-foreground no-underline hover:text-accent'
+                        className='flex items-center gap-1.5 truncate font-medium text-foreground no-underline hover:text-foreground'
                     >
                         <span className='truncate' title={name}>
                             {name}
@@ -200,7 +200,7 @@ export const userColumns = [
                 <Link
                     to='/panel/servers'
                     search={{ filter: `owner_id:${id}` }}
-                    className='tabular-nums text-accent hover:text-accent/80'
+                    className='tabular-nums text-foreground hover:text-foreground/80'
                 >
                     {servers_count}
                 </Link>

@@ -45,7 +45,7 @@ export function StatusPageSettingsForm({ settings }: { settings: AdminStatusPage
                         href={settings.publicUrl}
                         target='_blank'
                         rel='noopener'
-                        className='font-medium text-accent underline underline-offset-2'
+                        className='font-medium text-foreground underline underline-offset-2'
                     >
                         Open the status page
                     </a>

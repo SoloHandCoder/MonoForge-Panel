@@ -136,7 +136,7 @@ function NewDirectoryForm({ model, onClose }: { model: FileManagerModel; onClose
                     <Code>
                         /home/container/
                         <form.Subscribe selector={(state) => state.values.directoryName}>
-                            {(name) => <span className='text-accent'>{model.resolve(name)}</span>}
+                            {(name) => <span className='text-foreground'>{model.resolve(name)}</span>}
                         </form.Subscribe>
                     </Code>
                 </p>

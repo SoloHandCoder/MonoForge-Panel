@@ -5,13 +5,13 @@ import type { PanelNotice, PanelNoticeLevel } from '@/sdk/theme';
 const levelStyles = {
     danger: {
         icon: CircleAlert,
-        box: 'border-destructive/40 bg-destructive/10',
+        box: 'border-destructive/40',
         accent: 'text-destructive',
         label: 'Error',
     },
-    warning: { icon: TriangleAlert, box: 'border-warning/40 bg-warning/10', accent: 'text-warning', label: 'Warning' },
-    info: { icon: Info, box: 'border-primary/40 bg-primary/10', accent: 'text-primary', label: 'Notice' },
-    success: { icon: CircleCheck, box: 'border-success/40 bg-success/10', accent: 'text-success', label: 'Success' },
+    warning: { icon: TriangleAlert, box: 'border-warning/30', accent: 'text-warning', label: 'Warning' },
+    info: { icon: Info, box: 'border-border', accent: 'text-foreground', label: 'Notice' },
+    success: { icon: CircleCheck, box: 'border-border', accent: 'text-success', label: 'Success' },
 } satisfies Record<PanelNoticeLevel, { icon: LucideIcon; box: string; accent: string; label: string }>;
 
 interface Props {
@@ -37,7 +37,7 @@ export default function NoticeStack({ notices, onDismiss, className }: Props) {
                         role={notice.level === 'danger' ? 'alert' : 'status'}
                         data-level={notice.level}
                         className={cn(
-                            'flex animate-fade-in items-start gap-3 rounded-lg border px-4 py-3 text-sm motion-reduce:animate-none',
+                            'flex animate-fade-in items-start gap-3 rounded-lg border bg-card px-4 py-3 text-sm motion-reduce:animate-none',
                             style.box
                         )}
                     >

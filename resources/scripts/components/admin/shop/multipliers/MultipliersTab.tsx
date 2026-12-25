@@ -219,7 +219,7 @@ function MultiplierRow({
                     {formatTokens(Math.max(1, Math.ceil(SAMPLE_PRICE * multiplier.multiplier - 1e-6)))} / month
                 </p>
             </div>
-            <span className='shrink-0 text-lg font-semibold tabular-nums text-foreground'>
+            <span className='shrink-0 text-lg font-medium tabular-nums text-foreground'>
                 {formatMultiplier(multiplier.multiplier)}
             </span>
             <RowActions>

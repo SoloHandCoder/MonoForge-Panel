@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { rise, useReveal } from './useReveal';
 
 /** The Versions page: the server types, the chosen one and its version. */
@@ -8,7 +8,7 @@ function VersionsFragment() {
     return (
         <div data-ui role='img' aria-label='The Versions page with Paper 1.21.4 chosen and the Install button.'>
             <div className='ui-bar justify-between'>
-                <span className='font-semibold'>Versions</span>
+                <span className='font-medium'>Versions</span>
                 <span className='ui-muted'>Runs Vanilla 1.21.1</span>
             </div>
             <div className='grid grid-cols-[1fr_1.1fr]'>
@@ -113,7 +113,7 @@ function BackupsFragment() {
             aria-label='The backups list: one locked backup before an update and two nightly backups.'
         >
             <div className='ui-bar justify-between'>
-                <span className='font-semibold'>Backups</span>
+                <span className='font-medium'>Backups</span>
                 <span className='ui-muted'>3 of 5</span>
             </div>
             {backups.map((backup) => (
@@ -143,7 +143,7 @@ function SchedulesFragment() {
             aria-label='Schedules quick setup: restart at 06:00 with a five minute warning, back up every 6 hours.'
         >
             <div className='ui-bar'>
-                <span className='font-semibold'>Quick setup</span>
+                <span className='font-medium'>Quick setup</span>
             </div>
             <div className='grid gap-3 p-4'>
                 <span className='ui-muted'>Restart at</span>
@@ -162,7 +162,7 @@ function AssistantFragment() {
     return (
         <div data-ui role='img' aria-label='The AI assistant explaining a crash: a mod needs Fabric API, with the fix.'>
             <div className='ui-bar'>
-                <span className='font-semibold'>Assistant</span>
+                <span className='font-medium'>Assistant</span>
                 <span className='ui-muted'>Crash doctor</span>
             </div>
             <div className='grid gap-3 p-4'>
@@ -182,7 +182,7 @@ function SupportFragment() {
     return (
         <div data-ui role='img' aria-label='A support ticket about a world that will not load, answered by staff.'>
             <div className='ui-bar justify-between'>
-                <span className='font-semibold'>World won’t load after a restore</span>
+                <span className='font-medium'>World won’t load after a restore</span>
                 <span className='ui-pill'>Answered</span>
             </div>
             <div className='grid gap-3 p-4'>
@@ -208,7 +208,7 @@ interface Feature {
 export function features(assistant: boolean): Feature[] {
     return [
         {
-            title: 'Every Minecraft version, one click',
+            title: 'Every Minecraft version',
             text: 'Switch between Vanilla, Paper, Purpur, Fabric, Forge and NeoForge and pick the version. The panel offers a backup before it installs.',
             picture: <VersionsFragment />,
         },
@@ -246,41 +246,44 @@ export function features(assistant: boolean): Feature[] {
     ];
 }
 
-/** What running a server looks like: six parts of the panel, each shown as itself. */
+/**
+ * What running a server looks like: six parts of the panel as a list, the chosen one opened with its
+ * screen beside it (under it on a phone).
+ */
 export default function HomePanel({ assistant }: { assistant: boolean }) {
     const ref = useReveal<HTMLElement>();
+    const id = useId();
+    const [chosen, setChosen] = useState(0);
 
     return (
-        <section
-            ref={ref}
-            id='panel'
-            data-reveal
-            aria-labelledby='panel-title'
-            className='home-section home-wrap bg-(--home-surface)'
-        >
-            <div className='home-grid gap-y-6'>
-                <h2 id='panel-title' className='home-heading home-rise col-span-12 lg:col-span-5'>
-                    Run it all from your browser
-                </h2>
-                <p className='home-lead home-rise col-span-12 lg:col-span-6 lg:col-start-7' style={rise(1)}>
-                    The panel is the same one you will use: a console you can read, your files, your versions and your
-                    backups, built for players rather than system admins.
-                </p>
-            </div>
-            <ul className='mt-16 grid grid-cols-1 gap-x-(--home-gutter) gap-y-20 lg:grid-cols-2'>
-                {features(assistant).map((feature, index) => (
-                    <li
-                        key={feature.title}
-                        className='home-rise grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'
-                        style={rise(index % 2)}
-                    >
-                        <div className='min-w-0'>{feature.picture}</div>
-                        <div>
-                            <h3 className='home-lead font-semibold'>{feature.title}</h3>
-                            <p className='home-body mt-2'>{feature.text}</p>
-                        </div>
-                    </li>
-                ))}
+        <section ref={ref} id='panel' data-reveal aria-labelledby='panel-title' className='home-section home-wrap'>
+            <h2 id='panel-title' className='home-display home-rise'>
+                Run it from your browser
+            </h2>
+            <ul className='home-features home-rise mt-12' style={rise(1)}>
+                {features(assistant).map((feature, index) => {
+                    const open = index === chosen;
+
+                    return (
+                        <li key={feature.title} data-open={open || undefined}>
+                            <h3>
+                                <button
+                                    type='button'
+                                    aria-expanded={open}
+                                    aria-controls={`${id}-${index}`}
+                                    onClick={() => setChosen(index)}
+                                    className='home-feature-name home-heading'
+                                >
+                                    {feature.title}
+                                </button>
+                            </h3>
+                            <div id={`${id}-${index}`} hidden={!open}>
+                                <p className='home-body home-muted mt-2 max-w-[44ch]'>{feature.text}</p>
+                                <div className='home-feature-picture'>{feature.picture}</div>
+                            </div>
+                        </li>
+                    );
+                })}
             </ul>
         </section>
     );

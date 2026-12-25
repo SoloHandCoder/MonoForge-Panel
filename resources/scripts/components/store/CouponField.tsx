@@ -31,7 +31,7 @@ export default function CouponField({ coupon }: { coupon: CouponControl }) {
         return (
             <div className='mt-4 rounded-xl border border-border bg-(--sunken) p-3 text-sm' aria-live='polite'>
                 <div className='flex items-center gap-2'>
-                    <Icon icon={TicketPercent} className='size-4 shrink-0 text-(--accent-soft)' aria-hidden />
+                    <Icon icon={TicketPercent} className='size-4 shrink-0 text-muted-foreground' aria-hidden />
                     <span className='min-w-0 flex-1 truncate font-mono font-medium text-foreground'>
                         {coupon.applied}
                     </span>
@@ -68,7 +68,7 @@ export default function CouponField({ coupon }: { coupon: CouponControl }) {
         return (
             <button
                 type='button'
-                className='mt-4 text-sm font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring'
+                className='mt-4 text-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring'
                 onClick={() => setOpen(true)}
             >
                 Have a coupon?

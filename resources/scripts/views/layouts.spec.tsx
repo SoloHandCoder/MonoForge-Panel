@@ -114,7 +114,7 @@ describe('layout.app', () => {
         expect(screen.getByRole('link', { name: 'Servers' })).toHaveAttribute('data-status', 'active');
         expect(screen.getByRole('link', { name: 'Admin area' })).toHaveAttribute('href', '/panel');
         expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
-        expect(screen.getByRole('button', { name: 'Search' })).toHaveClass('rounded-md', 'px-3');
+        expect(screen.getByRole('button', { name: 'Search' })).toHaveClass('rounded-sm', 'px-2.5');
         expect(screen.getByRole('main')).toHaveTextContent('Routed page');
         expect(screen.getByRole('navigation', { name: 'Main' }).closest('aside')).not.toBeNull();
 

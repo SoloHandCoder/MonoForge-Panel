@@ -40,7 +40,7 @@
                 <link rel="manifest" href="/favicons/manifest.json">
             @endunless
             @unless ($extensionHead->replaces('link', 'mask-icon'))
-                <link rel="mask-icon" href="/favicons/safari-pinned-tab.svg" color="#8b5cf6">
+                <link rel="mask-icon" href="/favicons/safari-pinned-tab.svg" color="#0a0a0a">
             @endunless
             @unless ($extensionHead->replaces('link', 'shortcut icon'))
                 <link rel="shortcut icon" href="/favicons/favicon.ico">
@@ -56,7 +56,7 @@
                 @isset($seo['theme_color'])
                     <meta name="theme-color" content="{{ $seo['theme_color'] }}" data-theme-token>
                 @else
-                    <meta name="theme-color" content="#0e0d15" data-theme-token>
+                    <meta name="theme-color" content="#0a0a0a" data-theme-token>
                 @endisset
             @endunless
             {{ $extensionHead }}

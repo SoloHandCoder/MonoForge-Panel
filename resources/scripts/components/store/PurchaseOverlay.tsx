@@ -23,16 +23,13 @@ export const TRIAL_STEPS = ['Reserving your resources', 'Creating your server', 
 /** How long each step shows while the request runs; the last one waits for the answer. */
 export const PURCHASE_STEP_MS = 900;
 
-/** The spinning violet orb of the purchase screens, with an icon at its core. */
+/** The spinning ring of the purchase screens, with an icon at its core. */
 export function Orb({ icon = Server }: { icon?: LucideIcon }) {
     // Reduced motion stops every animation here (panel.css), leaving the rings and core still.
     return (
-        <div className='relative grid size-36 place-items-center' aria-hidden>
-            <div className='absolute inset-0 rounded-full bg-primary/20 blur-2xl motion-safe:animate-pulse' />
-            <div className='absolute inset-0 rounded-full border-2 border-primary/15 border-t-primary motion-safe:animate-spin motion-safe:[animation-duration:1.4s]' />
-            <div className='absolute inset-4 rounded-full border-2 border-(--accent-soft)/10 border-b-(--accent-soft) motion-safe:animate-spin motion-safe:[animation-direction:reverse] motion-safe:[animation-duration:2.2s]' />
-            <div className='absolute inset-9 rounded-full bg-linear-to-br from-(--usage-from) to-(--usage-to) shadow-2xl shadow-primary/60' />
-            <Icon icon={icon} className='relative size-7 text-primary-foreground' />
+        <div className='relative grid size-20 place-items-center' aria-hidden>
+            <div className='absolute inset-0 rounded-full border-2 border-border border-t-foreground motion-safe:animate-spin motion-safe:[animation-duration:1.4s]' />
+            <Icon icon={icon} className='relative size-6 text-foreground' />
         </div>
     );
 }
@@ -53,7 +50,7 @@ function Working({ trial }: { trial: boolean }) {
     return (
         <div className='flex flex-col items-center text-center'>
             <Orb />
-            <h2 className='mt-8 font-header text-2xl font-semibold text-foreground'>Setting up your server</h2>
+            <h2 className='mt-8 font-header text-2xl font-medium text-foreground'>Setting up your server</h2>
             <p className='mt-1 text-sm text-muted-foreground'>This only takes a moment. Please keep this page open.</p>
             <ol className='mt-7 grid w-full max-w-xs gap-2.5 text-left' aria-live='polite'>
                 {steps.map((label, index) => {
@@ -93,7 +90,7 @@ function Working({ trial }: { trial: boolean }) {
             </ol>
             <div className='mt-7 h-1 w-full max-w-xs overflow-hidden rounded-full bg-(--sunken)'>
                 <div
-                    className='h-full rounded-full bg-linear-to-r from-(--usage-from) to-(--usage-to) transition-[width] duration-700 ease-out'
+                    className='h-full rounded-full bg-foreground transition-[width] duration-700 ease-out'
                     style={{ width: `${((step + 1) / (steps.length + 1)) * 100}%` }}
                 />
             </div>
@@ -116,14 +113,12 @@ function Done({ result, trialHours }: { result: PurchaseResult; trialHours: numb
 
     return (
         <div className='flex animate-rise flex-col items-center text-center'>
-            <div className='relative grid size-28 place-items-center' aria-hidden>
-                <div className='absolute inset-0 rounded-full bg-(--status-online)/20 blur-2xl' />
-                <div className='absolute inset-0 rounded-full border-2 border-(--status-online)/40' />
-                <div className='grid size-20 place-items-center rounded-full bg-success text-success-foreground shadow-2xl shadow-success/50'>
-                    <Icon icon={Check} className='size-10' strokeWidth={3} />
+            <div className='relative grid size-16 place-items-center' aria-hidden>
+                <div className='grid size-14 place-items-center rounded-full border border-input-border text-success'>
+                    <Icon icon={Check} className='size-6' />
                 </div>
             </div>
-            <h2 className='mt-8 font-header text-3xl font-bold text-foreground'>
+            <h2 className='mt-8 font-header text-3xl font-medium text-foreground'>
                 {trialHours === null ? 'Purchase complete!' : 'Free trial started!'}
             </h2>
             <p className='mt-2 text-muted-foreground'>
@@ -204,12 +199,8 @@ export default function PurchaseOverlay({
                 aria-modal='true'
                 aria-label={label}
                 tabIndex={-1}
-                className='fixed inset-0 z-50 grid animate-fade-in place-items-center overflow-x-hidden overflow-y-auto bg-background/95 px-4 py-10 outline-none backdrop-blur-md'
+                className='fixed inset-0 z-50 grid animate-fade-in place-items-center overflow-x-hidden overflow-y-auto bg-background px-4 py-10 outline-none'
             >
-                <div
-                    aria-hidden
-                    className='pointer-events-none absolute top-1/4 left-1/2 size-128 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl'
-                />
                 <div className='relative w-full max-w-md'>
                     {result ? (
                         <Done result={result} trialHours={trialHours} />

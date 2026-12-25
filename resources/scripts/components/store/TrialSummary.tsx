@@ -32,17 +32,17 @@ export default function TrialSummary({
 }) {
     return (
         <aside
-            className='animate-rise rounded-2xl border border-primary/50 bg-card p-5 sm:p-6 lg:sticky lg:top-6'
+            className='animate-rise rounded-lg border border-primary/50 bg-card p-5 sm:p-6 lg:sticky lg:top-6'
             aria-label='Free trial summary'
         >
-            <h2 className='flex items-center gap-2 font-header text-base font-semibold text-foreground'>
-                <Icon icon={Gift} className='size-4 text-(--accent-soft)' aria-hidden />
+            <h2 className='flex items-center gap-2 font-header text-base font-medium text-foreground'>
+                <Icon icon={Gift} className='size-4 text-muted-foreground' aria-hidden />
                 Your free trial
             </h2>
             <ResourceList resources={resources} className='mt-4 text-muted-foreground' />
             <div className='mt-5 border-t border-border pt-4'>
                 <p className='text-xs text-muted-foreground'>For {hours} hours</p>
-                <p className='mt-0.5 font-header text-3xl font-bold text-foreground'>Free</p>
+                <p className='mt-0.5 font-header text-3xl font-medium text-foreground'>Free</p>
                 <p className='mt-2 text-sm text-muted-foreground'>
                     Nothing is charged. Keep the server by picking a billing period on its page before the trial ends;
                     otherwise it is suspended and then deleted.

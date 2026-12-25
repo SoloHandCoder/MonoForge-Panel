@@ -1,4 +1,3 @@
-/* oxlint-disable rules/design-tokens -- the page backdrop is the brand's fixed public-page look, as on /status and /legal */
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useFeature } from '@/features';
@@ -7,18 +6,18 @@ import { Main } from '@/views/a11y';
 
 export const DISCORD_URL = 'https://discord.gg/B3fd45pgvC';
 
-/** The public help pages' shell, in the violet sign-in look of /status and /legal. */
+/** The public help pages' shell, in the plain look of /status and /legal. */
 export default function HelpLayout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
     const discoveryOn = useFeature('server-discovery');
     const helpOn = useFeature('help-center');
 
     return (
-        <div className='relative isolate min-h-screen bg-[radial-gradient(120%_120%_at_80%_0%,#241a44,#0e0d15_60%)] px-4 py-8 sm:py-12'>
+        <div className='relative isolate min-h-screen bg-background px-4 py-8 sm:py-12'>
             <div className={cn('mx-auto flex w-full flex-col gap-6', wide ? 'max-w-5xl' : 'max-w-3xl')}>
                 <header className='flex flex-wrap items-center justify-between gap-4'>
                     <a
                         href='/'
-                        className='flex items-center gap-2.5 text-lg font-semibold tracking-wide text-foreground no-underline'
+                        className='flex items-center gap-2.5 text-lg font-medium tracking-wide text-foreground no-underline'
                     >
                         <img src='/favicons/favicon.svg' alt='' className='size-8' />
                         MonoForge
@@ -71,12 +70,7 @@ export default function HelpLayout({ children, wide = false }: { children: React
 /** The card the help pages put their content in. */
 export function HelpCard({ className, children }: { className?: string; children: ReactNode }) {
     return (
-        <div
-            className={cn(
-                'rounded-[18px] border border-border bg-card p-6 text-card-foreground shadow-lg sm:p-8',
-                className
-            )}
-        >
+        <div className={cn('rounded-lg border border-border bg-card p-6 text-card-foreground sm:p-8', className)}>
             {children}
         </div>
     );

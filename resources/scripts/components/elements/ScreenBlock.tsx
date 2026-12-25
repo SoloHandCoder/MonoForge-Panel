@@ -45,7 +45,7 @@ const ActionButton = ({ className, ...props }: React.ComponentProps<typeof Butto
 const ScreenBlock = ({ title, image, message, onBack, onRetry, className }: ScreenBlockProps) => (
     <PageContentBlock className={className}>
         <div className='flex justify-center'>
-            <div className='w-full sm:w-3/4 md:w-1/2 p-12 md:p-20 bg-card rounded-lg shadow-lg text-center relative'>
+            <div className='w-full sm:w-3/4 md:w-1/2 p-12 md:p-20 border border-border bg-card rounded-lg text-center relative'>
                 {(onBack ?? onRetry) && (
                     <div className='absolute left-0 top-0 ml-4 mt-4'>
                         <ActionButton
@@ -59,7 +59,7 @@ const ScreenBlock = ({ title, image, message, onBack, onRetry, className }: Scre
                     </div>
                 )}
                 <img src={image} alt='' className='w-2/3 h-auto select-none mx-auto' />
-                <h2 className='mt-10 text-foreground font-bold text-4xl'>{title}</h2>
+                <h2 className='mt-10 text-foreground font-medium text-4xl'>{title}</h2>
                 <p className='text-sm text-muted-foreground mt-2'>{message}</p>
             </div>
         </div>

@@ -96,7 +96,7 @@ export function FeatureSettingsGroups({ groups }: { groups: readonly PanelFeatur
                             <section key={group.key} aria-labelledby={`feature-group-${group.key}`}>
                                 <h3
                                     id={`feature-group-${group.key}`}
-                                    className='mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground'
+                                    className='mb-2 text-xs font-medium text-muted-foreground'
                                 >
                                     {group.label}
                                 </h3>

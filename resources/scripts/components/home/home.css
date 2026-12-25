@@ -1,89 +1,67 @@
 /*
- * The public homepage. The brand's own colours and face (theme tokens, Inter); one pair of outer
- * margins, five type steps, square buttons, no gradients, rules or shadows outside the interface
- * fragments (`[data-ui]`), which keep the panel's own borders. Motion is transform and opacity only
- * and stops under prefers-reduced-motion.
+ * The public homepage. The panel's own colours and face (theme tokens, Inter), one pair of outer
+ * margins and five type steps. The ember appears on the caret and the console's "Done" line only.
+ * Motion is transform and opacity and stops under prefers-reduced-motion.
  */
 .home {
-    --home-margin: clamp(1rem, 2.2vw, 2rem);
-    --home-gutter: clamp(0.75rem, 1.6vw, 1.5rem);
-    --home-ground: var(--background);
-    --home-surface: var(--card);
-    --home-raised: var(--popover);
     --home-ink: var(--foreground);
     --home-muted: var(--muted-foreground);
     --home-line: var(--border);
-    /* The action colour: the brand's deep violet, so white labels pass 4.5:1. */
-    --home-action: var(--usage-from);
-    --home-action-hover: var(--primary);
-    --home-select: var(--accent);
-    --home-ember: #ffb02e;
-    --home-paper: var(--foreground);
-    --home-paper-ink: var(--background);
-    --home-paper-muted: #4a4560;
-
-    /* The interface fragments' own colours: the console log and the code editor. */
-    --home-on-action: #fff;
-    --home-log-time: #8f89a8;
-    --home-log-info: #7ef0a6;
-    --home-log-warn: #fcd34d;
-    --home-log-text: #ddd3ff;
-    --home-code-keyword: #c4b5fd;
-    --home-code-string: #bae67e;
-    --home-code-number: #ffcc66;
-    --home-code-variable: #5ccfe6;
     --home-round: 50%;
-    --home-pill: 999px;
-    --home-radius: 8px;
+    --home-radius: 6px;
     --home-radius-lg: 10px;
 
-    --home-monument: clamp(4.5rem, 13vw, 13.5rem);
-    --home-display: clamp(2.25rem, 4.6vw, 4.5rem);
-    --home-heading: clamp(1.75rem, 2.6vw, 2.5rem);
-    --home-lead: 1.25rem;
-    --home-body: 1.0625rem;
+    /* The interface fragments' own colours: the console log and the code editor. */
+    --home-log-time: #6b6b6b;
+    --home-log-info: #a8a8a8;
+    --home-log-text: #ededed;
+    --home-code-keyword: #ff9447;
+    --home-code-string: #a8a8a8;
+    --home-code-number: #ffb27a;
+    --home-code-variable: #ededed;
+
+    --home-title: clamp(2.75rem, 7.2vw, 6.5rem);
+    --home-display: clamp(2rem, 3.6vw, 3.25rem);
+    --home-heading: clamp(1.25rem, 1.7vw, 1.5rem);
+    --home-lead: 1.125rem;
+    --home-body: 1rem;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-    background: var(--home-ground);
+    background: var(--background);
     color: var(--home-ink);
     font-size: var(--home-body);
     line-height: 1.55;
 }
 
 .home-wrap {
-    padding-inline: var(--home-margin);
-}
-
-.home-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--home-gutter);
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 /* Type steps. */
-.home-monument {
-    font-size: var(--home-monument);
-    font-weight: 800;
-    letter-spacing: -0.055em;
-    line-height: 0.86;
-    font-kerning: normal;
+.home-title {
+    font-size: var(--home-title);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    text-wrap: balance;
 }
 
 .home-display {
     font-size: var(--home-display);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.02;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    text-wrap: balance;
 }
 
 .home-heading {
     font-size: var(--home-heading);
-    font-weight: 650;
-    letter-spacing: -0.022em;
-    line-height: 1.1;
-    text-wrap: balance;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
 }
 
 .home-lead {
@@ -98,202 +76,287 @@
     text-wrap: pretty;
 }
 
-.home-muted {
+.home-muted,
+.home-muted :where(p) {
     color: var(--home-muted);
 }
 
 .home-section {
-    scroll-margin-top: 1.5rem;
-    padding-block: clamp(4.5rem, 10vw, 9rem);
+    scroll-margin-top: 1rem;
+    padding-top: clamp(6rem, 11vw, 10rem);
 }
 
-/* Buttons: one shape, square. */
+.home-hero {
+    padding-top: clamp(3rem, 8vw, 7rem);
+}
+
+/* Buttons and links. */
 .home-button {
     display: inline-flex;
     white-space: nowrap;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 3.25rem;
-    padding: 0 1.5rem;
-    background: var(--home-action);
-    color: var(--home-on-action);
-    font-weight: 600;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: var(--home-radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 500;
     font-size: var(--home-body);
     text-decoration: none;
     transition:
         transform 140ms var(--ease-out),
-        background-color 180ms ease;
+        background-color 160ms ease;
 }
 
 .home-button:active {
-    transform: scale(0.97);
-}
-
-.home-button:focus-visible,
-.home-link:focus-visible,
-.home-choice:focus-visible,
-.home-plan-name:focus-visible,
-.home-input:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
+    transform: scale(0.98);
 }
 
 .home-button--quiet {
-    background: var(--home-raised);
+    background: var(--secondary);
     color: var(--home-ink);
 }
 
 .home-button--small {
-    min-height: 2.5rem;
-    padding: 0 1rem;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
 }
 
 .home-link {
     color: var(--home-ink);
-    font-weight: 500;
     text-decoration: underline;
     text-decoration-color: transparent;
-    text-underline-offset: 0.22em;
-    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
     transition:
-        text-decoration-color 180ms ease,
-        color 180ms ease;
+        text-decoration-color 160ms ease,
+        color 160ms ease;
 }
 
 .home-link--muted {
     color: var(--home-muted);
 }
 
+p > .home-link {
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+}
+
+.home-button:focus-visible,
+.home-link:focus-visible,
+.home-choice:focus-visible,
+.home-feature-name:focus-visible,
+.home-question summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+}
+
 @media (hover: hover) and (pointer: fine) {
     .home-button:hover {
-        background: var(--home-action-hover);
+        background: color-mix(in oklab, var(--primary) 85%, black);
     }
 
     .home-button--quiet:hover {
-        background: var(--secondary);
+        background: color-mix(in oklab, var(--secondary) 90%, white);
     }
 
     .home-link:hover {
         color: var(--home-ink);
         text-decoration-color: currentColor;
     }
-}
 
-/* A text switch (game, billing period): the selected one in ink with the panel's accent line under it. */
-.home-choice {
-    position: relative;
-    padding: 0.25rem 0;
-    color: var(--home-muted);
-    font-size: var(--home-lead);
-    font-weight: 500;
-    transition: color 180ms ease;
-}
-
-.home-choice[aria-checked='true'] {
-    color: var(--home-ink);
-}
-
-.home-choice::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -0.125rem 0;
-    height: 2px;
-    background: var(--home-select);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 240ms var(--ease-out);
-}
-
-.home-choice[aria-checked='true']::after {
-    transform: scaleX(1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .home-choice:hover {
+    .home-choice:hover,
+    .home-feature-name:hover {
         color: var(--home-ink);
     }
 }
 
-/* The hero. */
-.home-hero {
+/* The address: a field as wide as the name in it, with the domain following on. */
+.home-name {
     display: flex;
-    flex-direction: column;
-    padding-bottom: 3rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding-bottom: 0.12em;
+    border-bottom: 1px solid var(--input-border);
+    font-size: clamp(1.75rem, 5vw, 4.25rem);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    transition: border-color 160ms ease;
+}
+
+.home-name:focus-within {
+    border-color: var(--home-ink);
+}
+
+.home-name-field {
+    display: inline-grid;
+    min-width: 1ch;
+    max-width: 100%;
+}
+
+.home-name-field > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+}
+
+.home-name-field > span {
+    visibility: hidden;
+    overflow: hidden;
+    padding-right: 0.08em;
+    white-space: pre;
+}
+
+.home-name-field > input {
+    width: 0;
+    min-width: 100%;
+    color: var(--home-ink);
+    caret-color: var(--accent);
+    outline: none;
+}
+
+.home-name-field > input::placeholder {
+    color: var(--home-ink);
+    opacity: 1;
+}
+
+.home-name-field > input:focus::placeholder {
+    opacity: 0.35;
+}
+
+.home-name-domain {
+    color: color-mix(in oklab, var(--home-muted) 65%, var(--background));
+}
+
+/* A switch (game, billing period). */
+.home-choice {
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--home-radius);
+    color: var(--home-muted);
+    transition: color 160ms ease;
+}
+
+.home-choice:first-child {
+    margin-left: 0;
+}
+
+.home-choice[aria-checked='true'] {
+    background: var(--secondary);
+    color: var(--home-ink);
+}
+
+/* Plans: a table of rows. */
+.home-plans {
+    border-top: 1px solid var(--home-line);
+}
+
+.home-plan {
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--home-line);
 }
 
 @media (width >= 64rem) {
-    .home-hero {
-        min-height: max(36rem, calc(100svh - 4.5rem));
-    }
-}
-
-.home-line {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
-}
-
-.home-line > span {
-    display: block;
-}
-
-.home-hero-forge {
-    padding-left: 28vw;
-}
-
-/* The close's two lines, a size down so "Forge your own" holds one line on a phone. */
-.home-close-title {
-    font-size: min(var(--home-monument), 11.5vw);
-}
-
-@media (width < 48rem) {
-    .home {
-        --home-monument: 21vw;
+    .home-plan {
+        grid-template-columns: 4fr 5fr 3fr auto;
+        align-items: start;
     }
 
-    .home-hero-forge {
-        padding-left: 0;
+    .home-plan-action {
+        min-width: 7rem;
         text-align: right;
-        margin-top: 0.06em;
     }
 }
 
-/* Entrances: a section's parts rise in turn once it is on screen. Shown at once without the observer. */
-@keyframes home-line-up {
-    from {
-        transform: translateY(105%);
+/* The panel's parts: names on the left, the open one's text under it and its screen on the right. */
+.home-features {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+}
+
+.home-feature-name {
+    text-align: left;
+    color: color-mix(in oklab, var(--home-muted) 80%, var(--background));
+    transition: color 160ms ease;
+}
+
+.home-feature-name[aria-expanded='true'] {
+    color: var(--home-ink);
+}
+
+.home-feature-picture {
+    margin-top: 1.25rem;
+}
+
+@media (width >= 64rem) {
+    .home-features {
+        align-content: start;
+        min-height: 25rem;
+        padding-right: 54%;
     }
-    to {
-        transform: none;
+
+    .home-feature-picture {
+        position: absolute;
+        inset: 0 0 auto 50%;
+        margin: 0;
     }
 }
 
+/* Questions. */
+.home-question {
+    border-bottom: 1px solid var(--home-line);
+}
+
+.home-question summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    list-style: none;
+}
+
+.home-question summary::-webkit-details-marker {
+    display: none;
+}
+
+.home-question summary::after {
+    content: '+';
+    color: var(--home-muted);
+    transition: transform 200ms var(--ease-out);
+}
+
+.home-question[open] summary::after {
+    transform: rotate(45deg);
+}
+
+/* The name, cut off by the end of the page. */
+.home-wordmark {
+    display: block;
+    width: 100%;
+    margin-top: clamp(4rem, 9vw, 8rem);
+    margin-bottom: -2.5%;
+    fill: var(--popover);
+}
+
+.home-wordmark text {
+    font-size: 210px;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+}
+
+/* Entrances: the first screen at once, a section's parts as it scrolls in. Shown at once without the observer. */
 @keyframes home-rise {
     from {
         opacity: 0;
-        transform: translateY(1.5rem);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes home-fade {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes home-log {
-    from {
-        opacity: 0;
-        transform: translateY(0.5rem);
+        transform: translateY(1rem);
     }
     to {
         opacity: 1;
@@ -302,138 +365,36 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .home-line > span {
-        animation: home-line-up 900ms var(--ease-expo) both;
-        animation-delay: calc(var(--i, 0) * 110ms + 150ms);
-    }
-
-    .home-hero-after {
-        animation: home-rise 800ms var(--ease-out) 450ms both;
+    .home-enter {
+        animation: home-rise 700ms var(--ease-out) both;
+        animation-delay: calc(var(--i, 0) * 90ms);
     }
 
     [data-ui] .home-log-line {
-        animation: home-log 360ms var(--ease-out) both;
-        animation-delay: calc(var(--i, 0) * 160ms + 300ms);
+        animation: home-rise 360ms var(--ease-out) both;
+        animation-delay: calc(var(--i, 0) * 220ms + 500ms);
     }
 
-    [data-reveal]:not([data-shown]) .home-rise {
+    [data-reveal]:not([data-shown]) .home-rise,
+    [data-reveal].home-rise:not([data-shown]) {
         opacity: 0;
-        transform: translateY(1.5rem);
     }
 
-    [data-reveal][data-shown] .home-rise {
-        animation: home-rise 800ms var(--ease-out) both;
-        animation-delay: calc(var(--i, 0) * 80ms);
+    [data-reveal][data-shown] .home-rise,
+    [data-reveal][data-shown].home-rise {
+        animation: home-rise 700ms var(--ease-out) both;
+        animation-delay: calc(var(--i, 0) * 70ms);
     }
-
-    .home-stage {
-        animation: home-fade 220ms ease both;
-    }
-}
-
-/* Plans: the names are the list, the stage beside them shows the chosen one. */
-.home-plan-name {
-    display: flex;
-    align-items: baseline;
-    gap: 0.35em;
-    width: 100%;
-    text-align: left;
-    color: var(--home-muted);
-    transition: color 180ms ease;
-}
-
-.home-plan-name[aria-expanded='true'] {
-    color: var(--home-ink);
-}
-
-.home-plan-name::before {
-    content: '';
-    flex: none;
-    width: 0.3em;
-    height: 0.3em;
-    border-radius: var(--home-round);
-    background: var(--home-ember);
-    opacity: 0;
-    transform: translateY(-0.12em) scale(0.5);
-    transition:
-        transform 240ms var(--ease-out),
-        opacity 240ms ease;
-}
-
-.home-plan-name[aria-expanded='true']::before {
-    opacity: 1;
-    transform: translateY(-0.12em) scale(1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .home-plan-name:hover {
-        color: var(--home-ink);
-    }
-}
-
-@media (width >= 64rem) {
-    .home-plans {
-        display: grid;
-        grid-template-columns: 7fr 5fr;
-        grid-template-rows: repeat(var(--rows), auto) 1fr;
-        column-gap: calc(var(--home-gutter) * 4);
-        align-items: start;
-    }
-
-    .home-plans > .home-plan-row {
-        grid-column: 1;
-    }
-
-    .home-plans > .home-stage {
-        grid-column: 2;
-        grid-row: 1 / -1;
-    }
-}
-
-/* FAQ and form field. */
-.home-input {
-    width: 100%;
-    min-height: 3.25rem;
-    padding: 0 1rem;
-    background: var(--home-surface);
-    border: 1px solid var(--home-line);
-    color: var(--home-ink);
-    font-size: var(--home-lead);
-}
-
-.home-input::placeholder {
-    color: var(--home-muted);
-}
-
-/* The close: the page's colours turned over. */
-.home-paper {
-    background: var(--home-paper);
-    color: var(--home-paper-ink);
-    --home-muted: var(--home-paper-muted);
-    --home-ink: var(--home-paper-ink);
-}
-
-.home-paper :where(p, h2, h3, dt, dd, figcaption) {
-    color: inherit;
-}
-
-.home-paper .home-link {
-    color: var(--home-paper-ink);
-}
-
-.home-paper .home-link--muted {
-    color: var(--home-paper-muted);
 }
 
 /* ---- Interface fragments: the panel's own look, borders and all. ---- */
 [data-ui] {
-    --ui-ground: #0b0a11;
+    --ui-ground: var(--background);
     --ui-panel: var(--card);
     --ui-raised: var(--popover);
     --ui-line: var(--border);
     --ui-ink: var(--foreground);
     --ui-muted: var(--muted-foreground);
-    --ui-accent: var(--accent);
     --ui-ok: var(--status-online);
     font-size: 0.875rem;
     line-height: 1.45;
@@ -451,12 +412,6 @@
     gap: 0.75rem;
     padding: 0.7rem 1rem;
     border-bottom: 1px solid var(--ui-line);
-    background: var(--ui-ground);
-}
-
-[data-ui] .ui-bar--foot {
-    border-bottom: 0;
-    border-top: 1px solid var(--ui-line);
 }
 
 [data-ui] .ui-split {
@@ -479,17 +434,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.15rem 0.6rem;
-    border-radius: var(--home-pill);
-    background: var(--status-online-bg);
     color: var(--status-online-fg);
     font-size: 0.8125rem;
     font-weight: 500;
-}
-
-[data-ui] .ui-pill--sleep {
-    background: var(--status-offline-bg);
-    color: var(--status-offline-fg);
 }
 
 [data-ui] .ui-code {
@@ -504,9 +451,9 @@
     justify-content: center;
     padding: 0.4rem 0.85rem;
     border-radius: var(--home-radius);
-    background: var(--usage-from);
-    color: var(--home-on-action);
-    font-weight: 600;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 500;
     font-size: 0.8125rem;
     white-space: nowrap;
 }
@@ -532,7 +479,6 @@
 [data-ui] .ui-row[aria-selected='true'] {
     background: var(--active-item);
     color: var(--active-item-foreground);
-    box-shadow: inset 2px 0 0 var(--ui-accent);
 }
 
 [data-ui] .ui-field {
@@ -555,16 +501,12 @@
     color: var(--home-log-info);
 }
 
-[data-ui] .t-warn {
-    color: var(--home-log-warn);
-}
-
 [data-ui] .t-chat {
     color: var(--home-log-text);
 }
 
 [data-ui] .t-done {
-    color: var(--home-ember, #ffb02e);
+    color: var(--accent);
 }
 
 /* Skript, as the file editor highlights it. */

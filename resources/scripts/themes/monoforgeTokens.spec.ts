@@ -20,16 +20,16 @@ const darkBlock = (() => {
 
 describe('MonoForge tokens', () => {
     it.each([
-        ['--primary', '#8b5cf6'],
-        ['--background', '#0e0d15'],
-        ['--card', '#17151f'],
-        ['--sidebar', '#0b0a11'],
-        ['--border', '#27233a'],
-        ['--foreground', '#ece9f7'],
-        ['--muted-foreground', '#9d97b5'],
-        ['--success', '#3ee07a'],
-        ['--status-busy', '#f59e0b'],
-        ['--status-offline', '#6b6680'],
+        ['--primary', '#f4f4f4'],
+        ['--background', '#0a0a0a'],
+        ['--card', '#101010'],
+        ['--sidebar', '#0a0a0a'],
+        ['--border', '#222222'],
+        ['--foreground', '#ededed'],
+        ['--muted-foreground', '#979797'],
+        ['--success', '#3ecf7a'],
+        ['--status-busy', '#eab308'],
+        ['--status-offline', '#5c5c5c'],
     ])('dark sets %s to %s', (name, value) => {
         expect(darkBlock).toContain(`${name}: ${value};`);
     });

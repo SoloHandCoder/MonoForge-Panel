@@ -33,7 +33,7 @@ export function ResourceList({ resources, className }: { resources: StoreResourc
         <ul className={cn('grid gap-1.5 text-sm', className)}>
             {planResources(resources).map((line) => (
                 <li key={line} className='flex items-center gap-2'>
-                    <Icon icon={Check} className='size-3.5 text-(--accent-soft)' aria-hidden />
+                    <Icon icon={Check} className='size-3.5 text-muted-foreground' aria-hidden />
                     {line}
                 </li>
             ))}
@@ -45,7 +45,7 @@ function WalletLink() {
     return (
         <PanelLink
             destination={{ to: '/account/wallet' }}
-            className='font-medium text-accent underline-offset-2 hover:underline'
+            className='font-medium text-foreground underline-offset-2 hover:underline'
         >
             Top up your wallet
         </PanelLink>
@@ -64,7 +64,7 @@ function Total({ price }: { price: OrderPrice }) {
             {discounted && (
                 <p className='mb-3 flex items-baseline justify-between gap-3 text-sm'>
                     <span className='text-muted-foreground'>First period</span>
-                    <span className='font-header text-xl font-bold text-foreground tabular-nums'>{tokens(now)}</span>
+                    <span className='font-header text-xl font-medium text-foreground tabular-nums'>{tokens(now)}</span>
                 </p>
             )}
             <p className='text-xs text-muted-foreground'>
@@ -73,7 +73,7 @@ function Total({ price }: { price: OrderPrice }) {
             <p className='mt-0.5 flex items-baseline gap-2' aria-live='polite'>
                 <span
                     className={cn(
-                        'font-header text-3xl font-bold text-foreground tabular-nums transition-opacity duration-200',
+                        'font-header text-3xl font-medium text-foreground tabular-nums transition-opacity duration-200',
                         price.updating && 'opacity-60'
                     )}
                 >
@@ -113,10 +113,10 @@ export default function OrderSummary({
 
     return (
         <aside
-            className='animate-rise rounded-2xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-6'
+            className='animate-rise rounded-lg border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-6'
             aria-label='Order summary'
         >
-            <h2 className='font-header text-base font-semibold text-foreground'>Your order</h2>
+            <h2 className='font-header text-base font-medium text-foreground'>Your order</h2>
             <ResourceList resources={price.resources} className='mt-4 text-muted-foreground' />
             {price.lines && (
                 <dl className='mt-5 grid grid-cols-1 gap-1.5 border-t border-border pt-4 text-sm'>
@@ -181,15 +181,13 @@ export function ConfirmPurchaseDialog({
                 <div className='rounded-xl border border-border bg-(--sunken) p-4'>
                     <p className='font-medium text-foreground'>{title}</p>
                     <p className='mt-0.5 text-muted-foreground'>{subtitle}</p>
-                    <p className='mt-3 text-xs font-medium tracking-wide text-muted-foreground uppercase'>
-                        {everyDays(price.days)} you get
-                    </p>
+                    <p className='mt-3 text-xs font-medium text-muted-foreground'>{everyDays(price.days)} you get</p>
                     <ResourceList resources={price.resources} className='mt-1.5 gap-1 text-foreground' />
                 </div>
                 {now !== price.total && (
                     <p className='flex items-baseline justify-between gap-3'>
                         <span className='text-muted-foreground'>You pay now (with the coupon)</span>
-                        <span className='font-header text-xl font-bold text-foreground tabular-nums'>
+                        <span className='font-header text-xl font-medium text-foreground tabular-nums'>
                             {tokens(now)}
                         </span>
                     </p>
@@ -198,7 +196,7 @@ export function ConfirmPurchaseDialog({
                     <span className='text-muted-foreground'>
                         {now === price.total ? 'You pay' : 'Then you pay'} {everyDays(price.days)}
                     </span>
-                    <span className='font-header text-xl font-bold text-foreground tabular-nums'>
+                    <span className='font-header text-xl font-medium text-foreground tabular-nums'>
                         {tokens(price.total)}
                     </span>
                 </p>

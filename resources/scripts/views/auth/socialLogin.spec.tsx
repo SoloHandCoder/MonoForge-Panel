@@ -88,7 +88,7 @@ describe('Discord and Google sign in', () => {
     it('shows no buttons when no provider is enabled', async () => {
         await renderLogin({});
 
-        await screen.findByRole('heading', { name: 'Login to Continue' });
+        await screen.findByRole('heading', { name: 'Sign in to MonoForge' });
         expect(screen.queryByText(/Continue with/)).toBeNull();
     });
 

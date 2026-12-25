@@ -32,7 +32,7 @@ import { useFeature } from '@/features';
 type Tone = 'calm' | 'danger' | 'warning';
 
 const toneClasses = {
-    calm: { glow: 'bg-primary/15', badge: 'bg-(--sunken) text-primary border border-primary/30' },
+    calm: { glow: 'bg-secondary', badge: 'bg-(--sunken) text-primary border border-primary/30' },
     danger: { glow: 'bg-destructive/15', badge: 'bg-destructive/10 text-destructive border border-destructive/40' },
     warning: { glow: 'bg-warning/15', badge: 'bg-warning/10 text-warning border border-warning/40' },
 } satisfies Record<Tone, { glow: string; badge: string }>;
@@ -117,13 +117,13 @@ function Confirming() {
     return (
         <div className='flex flex-col items-center text-center'>
             <Orb icon={Coins} />
-            <h2 className='mt-8 font-header text-2xl font-semibold text-foreground'>Confirming your payment…</h2>
+            <h2 className='mt-8 font-header text-2xl font-medium text-foreground'>Confirming your payment…</h2>
             <p className='mt-1 text-sm text-muted-foreground'>
                 Tebex is confirming your payment. This usually takes a few seconds.
             </p>
             <div className='mt-7 h-1 w-full max-w-xs overflow-hidden rounded-full bg-(--sunken)'>
                 <div
-                    className='h-full rounded-full bg-linear-to-r from-(--usage-from) to-(--usage-to) transition-[width] duration-[60000ms] ease-out'
+                    className='h-full rounded-full bg-foreground transition-[width] duration-[60000ms] ease-out'
                     style={{ width: filled ? '90%' : '8%' }}
                 />
             </div>
@@ -148,13 +148,12 @@ function Message({
 
     return (
         <div className='flex animate-rise flex-col items-center text-center'>
-            <div className='relative grid size-28 place-items-center' aria-hidden>
-                <div className={cn('absolute inset-0 rounded-full blur-2xl', classes.glow)} />
+            <div className='relative grid size-16 place-items-center' aria-hidden>
                 <div className={cn('grid size-20 place-items-center rounded-full', classes.badge)}>
                     <Icon icon={icon} className='size-9' />
                 </div>
             </div>
-            <h2 className='mt-8 font-header text-2xl font-semibold text-foreground'>{title}</h2>
+            <h2 className='mt-8 font-header text-2xl font-medium text-foreground'>{title}</h2>
             <div className='mt-2 max-w-sm space-y-2 text-sm text-muted-foreground'>{children}</div>
             <Actions onClose={onClose} />
         </div>
@@ -172,23 +171,21 @@ const SPARKLES = [
 function Success({ purchase, onClose }: { purchase: TokenPurchase; onClose: () => void }) {
     return (
         <div className='flex animate-rise flex-col items-center text-center'>
-            <div className='relative grid size-28 place-items-center' aria-hidden>
-                <div className='absolute inset-0 rounded-full bg-(--status-online)/20 blur-2xl' />
+            <div className='relative grid size-16 place-items-center' aria-hidden>
                 <div className='absolute inset-0 rounded-full border-2 border-(--status-online)/40 motion-safe:animate-ping motion-safe:[animation-iteration-count:2]' />
-                <div className='absolute inset-0 rounded-full border-2 border-(--status-online)/40' />
-                <div className='grid size-20 place-items-center rounded-full bg-success text-success-foreground shadow-2xl shadow-success/50'>
-                    <Icon icon={Check} className='size-10' strokeWidth={3} />
+                <div className='grid size-14 place-items-center rounded-full border border-input-border text-success'>
+                    <Icon icon={Check} className='size-6' />
                 </div>
                 {SPARKLES.map(({ className, delay }) => (
                     <Icon
                         key={className}
                         icon={Sparkles}
-                        className={cn('absolute animate-rise text-(--accent-soft)', className)}
+                        className={cn('absolute animate-rise text-muted-foreground', className)}
                         style={{ '--rise-delay': delay } as CSSProperties}
                     />
                 ))}
             </div>
-            <h2 className='mt-8 font-header text-3xl font-bold text-foreground'>
+            <h2 className='mt-8 font-header text-3xl font-medium text-foreground'>
                 +{formatTokens(purchase.tokens)} tokens added
             </h2>
             <p className='mt-2 text-muted-foreground'>
@@ -300,12 +297,8 @@ function Overlay({ children, onClose }: { children: ReactNode; onClose: () => vo
                         onClose();
                     }
                 }}
-                className='fixed inset-0 z-50 grid animate-fade-in place-items-center overflow-x-hidden overflow-y-auto bg-background/95 px-4 py-10 outline-none backdrop-blur-md'
+                className='fixed inset-0 z-50 grid animate-fade-in place-items-center overflow-x-hidden overflow-y-auto bg-background px-4 py-10 outline-none'
             >
-                <div
-                    aria-hidden
-                    className='pointer-events-none absolute top-1/4 left-1/2 size-128 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl'
-                />
                 <div className='relative w-full max-w-md' role='status' aria-live='polite'>
                     {children}
                 </div>

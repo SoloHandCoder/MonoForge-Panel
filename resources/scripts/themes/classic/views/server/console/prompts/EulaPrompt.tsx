@@ -16,7 +16,7 @@ export default function EulaPrompt({ model }: ViewProps<'server.feature.eula'>) 
                 By pressing "I Accept" below you are indicating your agreement to the&nbsp;
                 <a
                     target='_blank'
-                    className='text-accent underline transition-colors duration-150 hover:text-accent/80'
+                    className='text-foreground underline transition-colors duration-150 hover:text-foreground/80'
                     rel='noreferrer noopener'
                     href='https://www.minecraft.net/eula'
                 >

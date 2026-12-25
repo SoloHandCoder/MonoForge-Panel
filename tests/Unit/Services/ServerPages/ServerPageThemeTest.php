@@ -47,9 +47,9 @@ test('a gradient gets a text colour that reads on both ends, or none', function 
 
 test('the theme of a page falls back to readable defaults', function (): void {
     expect(ServerPageTheme::for(themePage()))->toBe([
-        'accent' => '#8b5cf6',
+        'accent' => '#ededed',
         'accent_text' => '#000000',
-        'background' => ['style' => 'solid', 'from' => '#241a44', 'to' => null, 'image_url' => null],
+        'background' => ['style' => 'solid', 'from' => '#1a1a1a', 'to' => null, 'image_url' => null],
         'text' => '#ffffff',
         'button_style' => 'rounded',
     ]);
@@ -75,8 +75,8 @@ test('an image background without an image falls back to the colours, and with o
 test('stored values that are not colours or known choices are never passed on', function (): void {
     $theme = ServerPageTheme::for(themePage(['banner_color' => 'red;}', 'background_from' => 'url(x)', 'background_style' => 'video', 'button_style' => 'blob']));
 
-    expect($theme['accent'])->toBe('#8b5cf6')
-        ->and($theme['background']['from'])->toBe('#241a44')
+    expect($theme['accent'])->toBe('#ededed')
+        ->and($theme['background']['from'])->toBe('#1a1a1a')
         ->and($theme['background']['style'])->toBe('solid')
         ->and($theme['button_style'])->toBe('rounded');
 });

@@ -17,7 +17,7 @@ export function LegalLink({ document, children }: { document: LegalDocumentId; c
             href={documents[document].url}
             target='_blank'
             rel='noopener noreferrer'
-            className='font-medium text-accent underline underline-offset-2 hover:text-foreground'
+            className='font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground'
         >
             {children ?? documents[document].title}
         </a>

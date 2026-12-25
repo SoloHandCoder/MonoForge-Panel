@@ -198,7 +198,7 @@ function DatabaseHostDatabases({ hostId }: { hostId: number }) {
                         <Link
                             to='/panel/servers/$id/database'
                             params={{ id: row.original.attributes.server.id }}
-                            className='block truncate text-sm text-foreground hover:text-accent'
+                            className='block truncate text-sm text-foreground hover:text-foreground'
                         >
                             {row.original.attributes.server.name}
                         </Link>
@@ -315,7 +315,7 @@ export default function DatabaseHostDetailContainer() {
         >
             <Link
                 to='/panel/databases'
-                className='inline-flex items-center text-sm text-muted-foreground hover:text-accent mb-4'
+                className='inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4'
             >
                 <Icon icon={ArrowLeft} className='mr-2' />
                 Back to Database Hosts

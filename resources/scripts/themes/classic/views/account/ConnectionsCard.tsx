@@ -27,7 +27,7 @@ function AccountRow({
                 ) : (
                     <span
                         aria-hidden
-                        className='flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground'
+                        className='flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground'
                     >
                         {account.label.charAt(0)}
                     </span>

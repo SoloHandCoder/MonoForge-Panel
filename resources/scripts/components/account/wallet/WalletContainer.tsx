@@ -45,7 +45,7 @@ export default function WalletContainer() {
                             <p
                                 data-testid='wallet-balance'
                                 className={cn(
-                                    'mt-3 font-header text-4xl font-semibold tabular-nums',
+                                    'mt-3 font-header text-4xl font-medium tabular-nums',
                                     data.meta.balance < 0 ? 'text-destructive' : 'text-foreground'
                                 )}
                             >

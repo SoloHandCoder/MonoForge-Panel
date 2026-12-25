@@ -122,7 +122,7 @@ function GraphCard({
                 </h3>
                 <p
                     className={cn(
-                        'text-right text-sm font-semibold tabular-nums text-foreground',
+                        'text-right text-sm font-medium tabular-nums text-foreground',
                         alarm && alarmClass[alarm]
                     )}
                 >

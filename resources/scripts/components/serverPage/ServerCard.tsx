@@ -32,7 +32,7 @@ function CopyAddress({ address }: { address: string }) {
                 type='button'
                 onClick={async () => setCopied(await copyToClipboard(address))}
                 style={accentButtonStyle}
-                className='inline-flex min-w-0 flex-1 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                className='inline-flex min-w-0 flex-1 items-center justify-center gap-2 px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
             >
                 <Icon icon={copied ? Check : Copy} aria-hidden className='size-4 shrink-0' />
                 {copied ? 'Copied' : 'Copy address'}
@@ -89,7 +89,7 @@ export default function ServerCard({
     const gameColor = server.game && isHexColor(server.game.color) ? server.game.color : undefined;
 
     return (
-        <article className='flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-border bg-card shadow-lg motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5'>
+        <article className='flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card motion-safe:transition-transform motion-safe:duration-200'>
             <div
                 data-testid='server-card-banner'
                 className='relative flex min-h-32 flex-col justify-end gap-1 bg-cover bg-center px-4 pt-10 pb-4'
@@ -97,7 +97,7 @@ export default function ServerCard({
             >
                 <div className='absolute inset-x-4 top-3 flex flex-wrap items-center justify-between gap-2'>
                     {server.game ? (
-                        <span className='inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white'>
+                        <span className='inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white'>
                             <span
                                 aria-hidden
                                 className='size-2 shrink-0 rounded-full bg-white'
@@ -108,12 +108,12 @@ export default function ServerCard({
                     ) : (
                         <span />
                     )}
-                    <span className='inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white'>
+                    <span className='inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white'>
                         <span className={cn('size-2 rounded-full', status.dot)} aria-hidden />
                         {status.label}
                     </span>
                 </div>
-                <Heading className='text-lg leading-tight font-bold break-words'>{server.name}</Heading>
+                <Heading className='text-lg leading-tight font-medium break-words'>{server.name}</Heading>
                 {server.tagline !== '' && <p className='text-sm break-words opacity-90'>{server.tagline}</p>}
             </div>
             <div className='flex flex-1 flex-col gap-3 p-4'>
@@ -127,7 +127,7 @@ export default function ServerCard({
                         <a
                             href={server.url}
                             style={{ borderRadius: 'var(--page-radius)' }}
-                            className='inline-flex min-w-0 flex-1 items-center justify-center gap-2 border border-border px-4 py-2 text-sm font-semibold text-foreground no-underline transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                            className='inline-flex min-w-0 flex-1 items-center justify-center gap-2 border border-border px-4 py-2 text-sm font-medium text-foreground no-underline transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
                         >
                             View page
                             <Icon icon={ExternalLink} aria-hidden className='size-3.5 shrink-0' />

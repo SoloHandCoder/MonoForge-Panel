@@ -24,7 +24,7 @@ export default function ServerSftp({ model, className }: ViewProps<'server.sftp'
             </div>
             <div className='mt-6 flex items-center'>
                 <div className='flex-1'>
-                    <div className='border-l-4 border-accent p-3'>
+                    <div className='border-l border-input-border p-3'>
                         <p className='text-xs text-foreground'>
                             Your SFTP password is the same as the password you use to access this panel.
                         </p>

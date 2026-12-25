@@ -80,7 +80,7 @@ const MountIdentityCell = ({ mount }: { mount: AdminMount }) => (
             to='/panel/mounts/$id'
             params={{ id: mount.attributes.id }}
             title={mount.attributes.name}
-            className='block truncate font-medium text-foreground no-underline transition-colors hover:text-accent'
+            className='block truncate font-medium text-foreground no-underline transition-colors hover:text-foreground'
         >
             {mount.attributes.name}
         </Link>

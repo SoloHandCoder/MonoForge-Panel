@@ -69,7 +69,7 @@ function MarkdownEditor({ id, value, onChange }: { id: string; value: string; on
                         rows={22}
                         spellCheck
                         onChange={(event) => onChange(event.target.value)}
-                        className='w-full rounded-md border border-border bg-input p-3 font-mono text-sm text-foreground focus:border-accent focus:outline-hidden'
+                        className='w-full rounded-md border border-border bg-input p-3 font-mono text-sm text-foreground focus:border-ring focus:outline-hidden'
                     />
                     <p className='mt-1 text-xs text-muted-foreground'>
                         Headings (#), paragraphs, lists (- or 1.), quotes (&gt;), **bold**, *italic*, `code` and
@@ -163,7 +163,7 @@ function ArticleStatus({ article }: { article: AdminHelpArticle }) {
                         href={article.publicUrl}
                         target='_blank'
                         rel='noopener noreferrer'
-                        className='text-accent underline underline-offset-2'
+                        className='text-foreground underline underline-offset-2'
                     >
                         View the public page
                     </a>
@@ -325,7 +325,7 @@ function ArticleList({
                 className={cn(
                     'mb-2 flex items-center gap-2 rounded-md border border-dashed px-3 py-2 text-left text-sm transition-colors',
                     selected === NEW
-                        ? 'border-accent text-foreground'
+                        ? 'border-foreground text-foreground'
                         : 'border-border text-muted-foreground hover:text-foreground'
                 )}
             >
@@ -342,7 +342,7 @@ function ArticleList({
                     className={cn(
                         'flex flex-col gap-0.5 rounded-md px-3 py-2 text-left text-sm transition-colors',
                         selected === article.slug
-                            ? 'bg-accent text-accent-foreground'
+                            ? 'bg-secondary text-foreground'
                             : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     )}
                 >
@@ -382,7 +382,7 @@ export default function HelpSettings() {
         <div>
             <p className='mb-6 text-sm text-muted-foreground'>
                 The articles of the public{' '}
-                <a href='/help' target='_blank' rel='noopener noreferrer' className='text-accent underline'>
+                <a href='/help' target='_blank' rel='noopener noreferrer' className='text-foreground underline'>
                     help center
                 </a>
                 . Change the starter articles, turn them off, or add your own. Guides marked Admins are only shown to

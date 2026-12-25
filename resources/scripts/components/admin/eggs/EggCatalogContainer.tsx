@@ -132,12 +132,8 @@ export default function EggCatalogContainer() {
                             className='flex min-w-0 flex-col gap-3 rounded-sm border border-border bg-card p-4'
                         >
                             <div>
-                                <p className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-                                    {entry.category}
-                                </p>
-                                <h2 className='mt-1 break-words text-base font-semibold text-foreground'>
-                                    {entry.name}
-                                </h2>
+                                <p className='text-xs font-medium text-muted-foreground'>{entry.category}</p>
+                                <h2 className='mt-1 break-words text-base font-medium text-foreground'>{entry.name}</h2>
                             </div>
                             <p className='line-clamp-3 text-sm leading-relaxed text-muted-foreground'>
                                 {entry.description || 'No description provided.'}

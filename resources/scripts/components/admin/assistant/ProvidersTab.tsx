@@ -38,7 +38,7 @@ function ProviderCard({
             className='flex animate-rise flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center'
             data-testid='assistant-provider'
         >
-            <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+            <span className='flex size-10 shrink-0 items-center justify-center text-muted-foreground'>
                 <Icon icon={Bot} className='size-5' aria-hidden />
             </span>
             <div className='min-w-0 flex-1'>

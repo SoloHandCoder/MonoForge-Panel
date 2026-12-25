@@ -49,7 +49,7 @@ const ManageActionCard = ({
         <div className='flex flex-1 flex-col gap-3 p-3'>
             {alert && (
                 <Alert type={alert.type}>
-                    <strong className='font-semibold'>{alert.title}</strong> {alert.message}
+                    <strong className='font-medium'>{alert.title}</strong> {alert.message}
                 </Alert>
             )}
             <p className={descriptionClass}>{description}</p>

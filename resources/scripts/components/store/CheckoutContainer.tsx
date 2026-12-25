@@ -140,7 +140,7 @@ function CheckoutHeader({ plan }: { plan: StorePlan }) {
             </Link>
             <div className='mb-6 flex flex-wrap items-end justify-between gap-4'>
                 <div>
-                    <h1 className='font-header text-3xl font-bold text-foreground'>{plan.name}</h1>
+                    <h1 className='font-header text-3xl font-medium text-foreground'>{plan.name}</h1>
                     {plan.description && <p className='mt-1 max-w-2xl text-muted-foreground'>{plan.description}</p>}
                 </div>
                 <EggAvatars plan={plan} />

@@ -16,9 +16,7 @@ import type { AppSearchModel, ViewProps } from '@/sdk/theme';
 import { TextField } from '../shared/fields';
 
 const resultClass = [
-    'flex items-center bg-muted p-4 rounded-sm border-l-4 border-border no-underline transition-[background-color,border-color,color] duration-150',
-    'hover:shadow-sm hover:border-accent',
-    'not-last-of-type:mb-2',
+    'flex items-center rounded-sm px-3 py-2.5 no-underline transition-colors duration-150 hover:bg-secondary',
 ].join(' ');
 
 function Results({ model }: { model: AppSearchModel }) {
@@ -62,9 +60,7 @@ function Results({ model }: { model: AppSearchModel }) {
                         </p>
                     </div>
                     <div className='flex-none text-right'>
-                        <span className='text-xs py-1 px-2 bg-accent text-accent-foreground rounded-sm'>
-                            {result.node}
-                        </span>
+                        <span className='text-xs text-muted-foreground'>{result.node}</span>
                     </div>
                 </PanelLink>
             ))}

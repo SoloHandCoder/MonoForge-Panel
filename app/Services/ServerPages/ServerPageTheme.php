@@ -24,11 +24,11 @@ final class ServerPageTheme
 {
     public const string HEX_PATTERN = '/\A#[0-9a-fA-F]{6}\z/';
 
-    /** The brand violet a page without an accent falls back to. */
-    public const string DEFAULT_ACCENT = '#8b5cf6';
+    /** The brand ink a page without an accent falls back to. */
+    public const string DEFAULT_ACCENT = '#ededed';
 
     /** The dark backdrop of the public pages, the default background. */
-    public const string DEFAULT_BACKGROUND = '#241a44';
+    public const string DEFAULT_BACKGROUND = '#1a1a1a';
 
     public const array BACKGROUND_STYLES = ['solid', 'gradient', 'image'];
 

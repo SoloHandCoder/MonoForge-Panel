@@ -7,17 +7,13 @@ import { usePublicStorePlans, type PublicPlan } from '@/api/public/storePlans';
 import { useSiteSettings } from '@/api/settings/queries';
 import { LegalLink } from '@/components/legal/LegalLinks';
 import { useFeature } from '@/features';
-import { cn } from '@/lib/cn';
 import MonoForgeMark from '@/themes/classic/views/brand/MonoForgeMark';
 import { DISCORD_INVITE_URL } from '@/themes/classic/views/brand/links';
 import { Main } from '@/views/a11y';
 import { setPageTitle } from '@/views/pageTitle';
-import HomeAddress from './HomeAddress';
 import HomeHero from './HomeHero';
 import HomePanel from './HomePanel';
-import HomePaying from './HomePaying';
-import blacksmith from './images/durand-blacksmith-vignette.jpg';
-import HomePlans from './HomePlans';
+import HomePlans, { cheapestMonthly } from './HomePlans';
 import HomeServerOfTheWeek from './HomeServerOfTheWeek';
 import { rise, useReveal } from './useReveal';
 
@@ -45,10 +41,9 @@ function GetStarted({ className, children, plan }: { className: string; children
 }
 
 const NAV = [
-    ['#games', 'Games'],
     ['#plans', 'Plans'],
     ['#panel', 'Panel'],
-    ['#faq', 'FAQ'],
+    ['#faq', 'Questions'],
     ['/servers', 'Servers'],
 ] as const;
 
@@ -57,19 +52,19 @@ function Header() {
     const discoveryOn = useFeature('server-discovery');
 
     return (
-        <header className='home-wrap flex h-18 items-center justify-between gap-6'>
-            <a href='#top' className='flex items-center gap-2.5 text-lg font-semibold text-(--home-ink) no-underline'>
-                <MonoForgeMark className='size-8' />
+        <header className='home-wrap flex h-18 items-center gap-6'>
+            <a href='#top' className='flex items-center gap-2.5 font-medium text-(--home-ink) no-underline'>
+                <MonoForgeMark className='size-7' />
                 <span className='sr-only sm:not-sr-only'>MonoForge</span>
             </a>
-            <nav aria-label='Homepage' className='hidden items-center gap-7 lg:flex'>
+            <nav aria-label='Homepage' className='ml-6 hidden items-center gap-6 md:flex'>
                 {NAV.filter(([href]) => discoveryOn || href !== '/servers').map(([href, label]) => (
                     <a key={href} href={href} className='home-link home-link--muted'>
                         {label}
                     </a>
                 ))}
             </nav>
-            <div className='flex items-center gap-5'>
+            <div className='ml-auto flex items-center gap-5'>
                 <Link to='/auth/login' className='home-link whitespace-nowrap'>
                     Sign in
                 </Link>
@@ -115,165 +110,118 @@ const FAQ: { question: string; answer: ReactNode }[] = [
     },
 ];
 
-/** The questions, every answer open: large questions on the left, the answer level with each. */
+/** How paying works, in the order it happens. */
+const PAYING: { lead: string; text: string }[] = [
+    { lead: 'Buy tokens.', text: 'Packs are in your wallet, paid through Tebex. They never expire.' },
+    { lead: 'Pick a plan.', text: 'Longer periods cost less a month, and some plans can be tried free first.' },
+    { lead: 'Sleep for less.', text: 'With auto-sleep, the hours nobody plays cost less when the plan renews.' },
+    { lead: 'Keep playing.', text: 'It renews from your balance, with a warning first if you run low.' },
+];
+
+function Paying() {
+    const ref = useReveal<HTMLElement>();
+
+    return (
+        <section ref={ref} id='tokens' data-reveal aria-labelledby='tokens-title' className='home-section home-wrap'>
+            <h2 id='tokens-title' className='home-display home-rise'>
+                How paying works
+            </h2>
+            <ol className='mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4'>
+                {PAYING.map((part, index) => (
+                    <li key={part.lead} className='home-rise' style={rise(index + 1)}>
+                        <p className='home-lead'>{part.lead}</p>
+                        <p className='home-body home-muted mt-2 max-w-[34ch]'>{part.text}</p>
+                    </li>
+                ))}
+            </ol>
+        </section>
+    );
+}
+
+/** The questions, each opening its answer. */
 function Faq() {
     const ref = useReveal<HTMLElement>();
     const helpOn = useFeature('help-center');
 
     return (
-        <section ref={ref} id='faq' data-reveal aria-labelledby='faq-title' className='home-section home-wrap'>
-            <dl className='grid gap-y-16 sm:gap-y-20'>
-                <div className='home-grid'>
-                    <h2 id='faq-title' className='home-heading home-muted home-rise col-span-12 lg:col-span-6'>
-                        Questions people ask
-                    </h2>
-                </div>
-                {FAQ.map((item, index) => (
-                    <div key={item.question} className='home-grid home-rise gap-y-3' style={rise(Math.min(index, 3))}>
-                        <dt className='home-heading col-span-12 font-medium lg:col-span-6'>{item.question}</dt>
-                        <dd className='home-body col-span-12 m-0 max-w-[44ch] lg:col-span-5 lg:col-start-8 lg:pt-2'>
-                            {item.answer}
-                        </dd>
-                    </div>
-                ))}
+        <section
+            ref={ref}
+            id='faq'
+            data-reveal
+            aria-labelledby='faq-title'
+            className='home-section home-wrap grid gap-y-12 lg:grid-cols-2'
+        >
+            <div>
+                <h2 id='faq-title' className='home-display home-rise'>
+                    Questions people ask
+                </h2>
                 {helpOn && (
-                    <div className='home-grid'>
-                        <p className='home-body col-span-12 lg:col-span-5 lg:col-start-8'>
-                            More questions? The{' '}
-                            <a href='/help' className='home-link underline'>
-                                help center
-                            </a>{' '}
-                            has a guide for every part of the panel.
-                        </p>
-                    </div>
+                    <p className='home-body home-muted home-rise mt-4 max-w-[36ch]' style={rise(1)}>
+                        The{' '}
+                        <a href='/help' className='home-link'>
+                            help center
+                        </a>{' '}
+                        has a guide for every part of the panel.
+                    </p>
                 )}
-            </dl>
+            </div>
+            <div className='home-rise' style={rise(1)}>
+                {FAQ.map((item) => (
+                    <details key={item.question} className='home-question'>
+                        <summary className='home-lead'>{item.question}</summary>
+                        <div className='home-body home-muted max-w-[56ch] pb-5'>{item.answer}</div>
+                    </details>
+                ))}
+            </div>
         </section>
     );
 }
 
-function FooterColumn({ title, className, children }: { title: string; className: string; children: ReactNode }) {
-    return (
-        <div className={cn('flex flex-col items-start gap-2', className)}>
-            <p className='home-body font-semibold'>{title}</p>
-            {children}
-        </div>
-    );
-}
-
-/** The close and the footer on one turned-over field: the old promise once more, then the name at full width. */
-function Close() {
+/** The close: every way on in one row, then the name at full width. */
+function Footer() {
     const documents = useLegalDocuments();
     const statusOn = useFeature('status-page');
     const helpOn = useFeature('help-center');
     const discoveryOn = useFeature('server-discovery');
+    const links = [
+        discoveryOn && { href: '/servers', label: 'Discover servers' },
+        helpOn && { href: '/help', label: 'Help center' },
+        statusOn && { href: '/status', label: 'Status' },
+    ].filter((link) => link !== false);
 
     return (
-        <div className='home-paper'>
-            <section
-                aria-labelledby='home-cta-title'
-                className='home-wrap flex min-h-[80svh] flex-col justify-between gap-16 pt-[clamp(4.5rem,10vw,9rem)] pb-16'
-            >
-                <h2 id='home-cta-title' className='home-monument home-close-title'>
-                    Forge your own
-                    <br />
-                    game server
-                </h2>
-                <div className='home-grid items-end gap-y-10'>
-                    <figure className='col-span-12 m-0 sm:col-span-6 lg:col-span-4'>
-                        <img
-                            src={blacksmith}
-                            width={1080}
-                            height={800}
-                            alt='An engraving of a young smith at his anvil, a hot iron in the tongs, a locomotive passing outside.'
-                            loading='lazy'
-                            decoding='async'
-                            className='block h-auto w-full mix-blend-multiply'
-                        />
-                        <figcaption className='home-body home-muted mt-3'>
-                            A smith at the forge, banknote vignette by Asher B. Durand, about 1824.
-                        </figcaption>
-                    </figure>
-                    <p className='home-lead col-span-12 max-w-[30ch] sm:col-span-6 lg:col-span-4 lg:col-start-6'>
-                        Create an account, top up some tokens and your server is a minute away.
-                    </p>
-                    <div className='col-span-12 flex flex-wrap items-center gap-x-8 gap-y-4 lg:col-span-3 lg:col-start-10 lg:justify-end'>
-                        <a {...discordLink} className='home-link underline'>
-                            Ask us on Discord
-                        </a>
-                        <GetStarted className='home-button'>Get started</GetStarted>
-                    </div>
-                </div>
-            </section>
-            <footer className='home-wrap pt-16 pb-6'>
-                <div className='home-grid gap-y-10'>
-                    <FooterColumn title='MonoForge' className='col-span-6 md:col-span-3'>
-                        <Link to='/auth/login' className='home-link home-link--muted'>
-                            Sign in
-                        </Link>
-                        {statusOn && (
-                            <a href='/status' className='home-link home-link--muted'>
-                                Status
-                            </a>
-                        )}
-                        {helpOn && (
-                            <a href='/help' className='home-link home-link--muted'>
-                                Help center
-                            </a>
-                        )}
-                    </FooterColumn>
-                    <FooterColumn title='Players' className='col-span-6 md:col-span-3'>
-                        {discoveryOn && (
-                            <a href='/servers' className='home-link home-link--muted'>
-                                Discover servers
-                            </a>
-                        )}
-                        <a {...discordLink} className='home-link home-link--muted'>
-                            Discord
-                        </a>
-                    </FooterColumn>
-                    <FooterColumn title='Legal' className='col-span-6 md:col-span-3'>
-                        {LEGAL_DOCUMENT_IDS.map((id) => (
-                            <a
-                                key={id}
-                                href={documents[id].url}
-                                target='_blank'
-                                rel='noopener noreferrer'
-                                className='home-link home-link--muted'
-                            >
-                                {{ terms: 'Terms', privacy: 'Privacy', refunds: 'Refunds' }[id]}
-                            </a>
-                        ))}
-                    </FooterColumn>
-                    <FooterColumn title='Pictures' className='col-span-6 md:col-span-3'>
-                        <a
-                            href='https://commons.wikimedia.org/wiki/File:Banknote_vignette_with_a_blacksmith_and_forge_MET_DP837932.jpg'
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            className='home-link home-link--muted'
-                        >
-                            Durand vignette, The Met, CC0
-                        </a>
-                    </FooterColumn>
-                </div>
-                <svg viewBox='0 0 1000 200' role='img' aria-label='MonoForge' className='mt-24 block w-full'>
-                    <text
-                        x='0'
-                        y='150'
-                        textLength='1000'
-                        lengthAdjust='spacingAndGlyphs'
-                        className='fill-current font-extrabold'
-                        style={{ fontSize: 200, letterSpacing: '-0.05em' }}
+        <footer className='home-wrap overflow-hidden pt-24'>
+            <div className='home-body flex flex-wrap gap-x-6 gap-y-3'>
+                {links.map((link) => (
+                    <a key={link.href} href={link.href} className='home-link home-link--muted'>
+                        {link.label}
+                    </a>
+                ))}
+                <a {...discordLink} className='home-link home-link--muted'>
+                    Discord
+                </a>
+                {LEGAL_DOCUMENT_IDS.map((id) => (
+                    <a
+                        key={id}
+                        href={documents[id].url}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='home-link home-link--muted'
                     >
-                        MonoForge
-                    </text>
-                </svg>
-                <p className='home-body home-muted mt-4'>
-                    &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span> MonoForge. Game servers
-                    hosted in Switzerland.
+                        {{ terms: 'Terms', privacy: 'Privacy', refunds: 'Refunds' }[id]}
+                    </a>
+                ))}
+                <p className='home-body home-muted sm:ml-auto'>
+                    &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span> MonoForge, hosted in
+                    Switzerland
                 </p>
-            </footer>
-        </div>
+            </div>
+            <svg viewBox='0 0 1000 176' role='img' aria-label='MonoForge' className='home-wordmark'>
+                <text x='-4' y='172' textLength='996' lengthAdjust='spacingAndGlyphs'>
+                    MonoForge
+                </text>
+            </svg>
+        </footer>
     );
 }
 
@@ -283,31 +231,25 @@ function Plans({ plans }: { plans: ReturnType<typeof usePublicStorePlans> }) {
 
     return (
         <section ref={ref} id='plans' data-reveal aria-labelledby='plans-title' className='home-section home-wrap'>
-            <div className='home-grid mb-12 gap-y-4'>
-                <h2 id='plans-title' className='home-heading home-rise col-span-12 lg:col-span-6'>
-                    Plans and prices
-                </h2>
-                <p className='home-body home-rise col-span-12 lg:col-span-5 lg:col-start-8' style={rise(1)}>
-                    Live from our store, in tokens. Pick a plan to see what it includes.
-                </p>
-            </div>
-            <div className='home-rise' style={rise(2)}>
+            <h2 id='plans-title' className='home-display home-rise mb-10'>
+                Plans and prices
+            </h2>
+            <div className='home-rise' style={rise(1)}>
                 <HomePlans
                     data={plans.data}
                     loading={plans.isPending}
                     action={(plan) => (
-                        <GetStarted
-                            plan={plan}
-                            className='home-button w-full py-3 text-center whitespace-normal sm:w-auto'
-                        >
-                            Get started with {plan.name}
+                        <GetStarted plan={plan} className='home-button home-button--quiet'>
+                            Choose<span className='sr-only'> {plan.name}</span>
                         </GetStarted>
                     )}
                     fallback={
-                        <div className='flex flex-col gap-6 bg-(--home-surface) p-8 sm:flex-row sm:items-center sm:justify-between'>
+                        <div className='flex flex-col gap-6 rounded-lg border border-border p-8 sm:flex-row sm:items-center sm:justify-between'>
                             <div>
-                                <p className='home-lead font-semibold'>New plans are being forged</p>
-                                <p className='home-body mt-1'>Join our Discord to hear the moment they open.</p>
+                                <p className='home-lead'>New plans are being forged</p>
+                                <p className='home-body home-muted mt-1'>
+                                    Join our Discord to hear the moment they open.
+                                </p>
                             </div>
                             <a {...discordLink} className='home-button home-button--quiet'>
                                 Join the Discord
@@ -321,15 +263,16 @@ function Plans({ plans }: { plans: ReturnType<typeof usePublicStorePlans> }) {
 }
 
 /**
- * The public homepage at "/" for visitors who are not signed in: the name set edge to edge over a
- * running server's console, the games and the address a server gets from its name, the live plans,
- * the panel, how paying works, the questions and the close. Signed-in users get the dashboard.
+ * The public homepage at "/" for visitors who are not signed in: an address to name, the live plans,
+ * the panel, how paying works and the questions. Signed-in users get the dashboard.
  */
 export default function HomePage() {
     const plans = usePublicStorePlans();
-    const categories = plans.data?.enabled ? plans.data.categories : [];
     const discoveryOn = useFeature('server-discovery');
     const serverOfTheWeek = useServerOfTheWeek();
+    const lowest = (plans.data?.enabled ? plans.data.categories : [])
+        .map(cheapestMonthly)
+        .filter((price) => price !== null);
 
     useEffect(() => {
         setPageTitle(HOME_TITLE);
@@ -339,25 +282,17 @@ export default function HomePage() {
         <div id='top' className='home relative isolate min-h-svh overflow-x-clip'>
             <Header />
             <Main>
-                <HomeHero action={<GetStarted className='home-button'>Get started</GetStarted>} />
-                <HomeServerOfTheWeek pick={serverOfTheWeek} browse={discoveryOn} />
-                <HomeAddress
-                    categories={categories}
-                    primary={<GetStarted className='home-button'>Get started</GetStarted>}
-                    secondary={
-                        discoveryOn ? (
-                            <a href='/servers' className='home-button home-button--quiet'>
-                                Browse servers
-                            </a>
-                        ) : null
-                    }
+                <HomeHero
+                    from={lowest.length > 0 ? Math.min(...lowest) : null}
+                    action={<GetStarted className='home-button'>Get started</GetStarted>}
                 />
+                <HomeServerOfTheWeek pick={serverOfTheWeek} browse={discoveryOn} />
                 <Plans plans={plans} />
                 <HomePanel assistant={plans.data?.assistantEnabled ?? false} />
-                <HomePaying />
+                <Paying />
                 <Faq />
             </Main>
-            <Close />
+            <Footer />
         </div>
     );
 }

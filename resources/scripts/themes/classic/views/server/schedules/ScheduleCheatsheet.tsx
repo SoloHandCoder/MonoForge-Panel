@@ -61,7 +61,7 @@ const RowMeaning = ({ meaning, detail }: Row) =>
 
 const CheatsheetCard = ({ title, rows, tokenClass }: { title: string; rows: Row[]; tokenClass: string }) => (
     <div className='overflow-hidden rounded-sm border border-border bg-background/50'>
-        <h3 className='border-b border-border bg-popover px-3 py-2 text-xs font-semibold uppercase text-muted-foreground'>
+        <h3 className='border-b border-border bg-popover px-3 py-2 text-xs font-medium text-muted-foreground'>
             {title}
         </h3>
         <dl className='divide-y divide-border text-xs'>

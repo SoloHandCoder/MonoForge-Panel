@@ -79,7 +79,7 @@ export const apiKeyColumns = [
                     to='/panel/users/$id'
                     params={{ id: createdBy.id }}
                     title={createdBy.username}
-                    className='block w-0 min-w-full truncate text-foreground no-underline hover:text-accent'
+                    className='block w-0 min-w-full truncate text-foreground no-underline hover:text-foreground'
                 >
                     {createdBy.username}
                 </Link>

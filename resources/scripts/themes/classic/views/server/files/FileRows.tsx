@@ -102,7 +102,7 @@ export function RowActionsProvider({ model, children }: { model: FileManagerMode
                     }}
                 >
                     You will not be able to recover the contents of&nbsp;
-                    <span className='font-semibold text-foreground'>{name}</span> once deleted.
+                    <span className='font-medium text-foreground'>{name}</span> once deleted.
                 </Dialog.Confirm>
                 {target && dialog === 'chmod' && (
                     <ChmodDialog

@@ -44,8 +44,8 @@ function MassActions({ model, className }: { model: FileManagerModel; className?
                             >
                                 <p className='mb-2'>
                                     Are you sure you want to delete&nbsp;
-                                    <span className='font-semibold text-foreground'>{selection.length} files</span>?
-                                    This is a permanent action and the files cannot be recovered.
+                                    <span className='font-medium text-foreground'>{selection.length} files</span>? This
+                                    is a permanent action and the files cannot be recovered.
                                 </p>
                                 <ul className='mt-2 mb-0 pl-6 list-disc list-outside'>
                                     {selection.slice(0, 15).map((file) => (

@@ -91,7 +91,7 @@ const HostIdentityCell = ({ host }: { host: AdminDatabaseHost }) => {
                 to='/panel/databases/$id'
                 params={{ id: host.attributes.id }}
                 title={name}
-                className='block truncate font-medium text-foreground no-underline transition-colors hover:text-accent'
+                className='block truncate font-medium text-foreground no-underline transition-colors hover:text-foreground'
             >
                 {name}
             </Link>
@@ -111,7 +111,7 @@ const HostNodeCell = ({ host }: { host: AdminDatabaseHost }) => {
                 to='/panel/nodes/$id'
                 params={{ id: node.id }}
                 title={node.name}
-                className='block w-0 min-w-full truncate text-foreground no-underline hover:text-accent'
+                className='block w-0 min-w-full truncate text-foreground no-underline hover:text-foreground'
             >
                 {node.name}
             </Link>

@@ -15,7 +15,7 @@ import ServerCard from '@/components/serverPage/ServerCard';
 import { setPageTitle } from '@/views/pageTitle';
 
 const fieldClass =
-    'h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-hidden';
+    'h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-hidden';
 
 interface FilterBarProps {
     search: string;
@@ -131,7 +131,7 @@ function ServerOfTheWeekSlot({ pick }: { pick: WeeklyPick }) {
     return (
         <section aria-labelledby={titleId} className='grid gap-4 lg:grid-cols-3 lg:items-center'>
             <div className='flex flex-col gap-2'>
-                <h2 id={titleId} className='inline-flex items-center gap-2 text-sm font-semibold text-accent'>
+                <h2 id={titleId} className='inline-flex items-center gap-2 text-sm font-medium text-foreground'>
                     <Icon icon={Trophy} aria-hidden className='size-4' />
                     Server of the week
                 </h2>
@@ -190,7 +190,7 @@ export default function ServerDiscoveryPage() {
                 <button
                     type='button'
                     onClick={() => refetch()}
-                    className='mt-3 font-medium text-accent underline underline-offset-2'
+                    className='mt-3 font-medium text-foreground underline underline-offset-2'
                 >
                     Try again
                 </button>
@@ -200,7 +200,7 @@ export default function ServerDiscoveryPage() {
         body = (
             <HelpCard className='text-center'>
                 <Icon icon={Compass} aria-hidden className='mx-auto mb-3 size-8 text-muted-foreground' />
-                <p className='font-semibold text-foreground'>
+                <p className='font-medium text-foreground'>
                     {search.trim() || game ? 'No servers match these filters.' : 'No servers are listed yet.'}
                 </p>
                 <p className='mt-1 text-sm text-muted-foreground'>
@@ -227,7 +227,7 @@ export default function ServerDiscoveryPage() {
         <HelpLayout wide>
             <div className='flex flex-col gap-6'>
                 <div>
-                    <h1 className='text-2xl font-bold text-foreground sm:text-3xl'>Discover servers</h1>
+                    <h1 className='text-2xl font-medium text-foreground sm:text-3xl'>Discover servers</h1>
                     <p className='mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base'>
                         Game servers hosted on MonoForge. See who is online, copy the address and join.
                     </p>

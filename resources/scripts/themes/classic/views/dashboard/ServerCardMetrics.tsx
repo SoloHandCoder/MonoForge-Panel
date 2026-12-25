@@ -1,5 +1,4 @@
-/* oxlint-disable rules/design-tokens -- the usage bars use the brand's usage gradient tokens */
-import { Cpu, HardDrive, MemoryStick, type LucideIcon } from 'lucide-react';
+/* oxlint-disable rules/design-tokens -- the usage bars use the brand's usage token */
 import { Badge, bytesToString, cn, Spinner } from '@/sdk';
 import type { ServerCardState, ServerStatMetric, ServerUnavailableReason, UiTone, ViewProps } from '@/sdk/theme';
 
@@ -33,7 +32,6 @@ function UnavailableBadge({ reason }: { reason: ServerUnavailableReason }) {
 
 interface UsageProps {
     label: string;
-    icon: LucideIcon;
     metric: ServerStatMetric;
     value: string;
     limit: string;
@@ -43,24 +41,20 @@ interface UsageProps {
 const fraction = ({ value, limit }: ServerStatMetric): number =>
     limit > 0 ? Math.min(1, Math.max(0, value / limit)) : 0;
 
-function Usage({ label, icon: Icon, metric, value, limit }: UsageProps) {
+function Usage({ label, metric, value, limit }: UsageProps) {
     // The card shows only the danger alarm; a warning draws like no alarm.
     const danger = metric.alarm === 'danger';
 
     return (
         <div data-part='usage' className='min-w-0'>
-            <div className='flex items-center justify-between gap-2 text-xs'>
-                <span className='inline-flex items-center gap-1.5 text-muted-foreground'>
-                    <Icon size='1em' className='shrink-0' />
-                    {label}
-                </span>
-                <span className={cn('truncate tabular-nums', danger ? 'text-destructive' : 'text-foreground')}>
-                    {value} <span className='text-muted-foreground'>of {limit}</span>
-                </span>
-            </div>
-            <div className='mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10'>
+            <p className='text-xs text-muted-foreground'>{label}</p>
+            <p className={cn('mt-0.5 truncate text-sm tabular-nums', danger ? 'text-destructive' : 'text-foreground')}>
+                {value}
+            </p>
+            <p className='truncate text-xs text-muted-foreground tabular-nums'>of {limit}</p>
+            <div className='mt-2 h-0.5 overflow-hidden rounded-full bg-secondary'>
                 <div
-                    className='h-full origin-left rounded-full bg-linear-to-r from-[var(--usage-from)] to-[var(--usage-to)] transition-transform duration-500'
+                    className='h-full origin-left rounded-full bg-[var(--usage-from)] transition-transform duration-500'
                     style={{ transform: `scaleX(${fraction(metric)})` }}
                 />
             </div>
@@ -83,21 +77,18 @@ function MetricsContent({ state }: { state: ServerCardState }) {
         <>
             <Usage
                 label='CPU'
-                icon={Cpu}
                 metric={state.cpu}
                 value={`${state.cpu.value.toFixed(2)} %`}
                 limit={state.cpu.limit === 0 ? 'Unlimited' : `${state.cpu.limit} %`}
             />
             <Usage
                 label='Memory'
-                icon={MemoryStick}
                 metric={state.memory}
                 value={bytesToString(state.memory.value)}
                 limit={bytes(state.memory.limit)}
             />
             <Usage
                 label='Disk'
-                icon={HardDrive}
                 metric={state.disk}
                 value={bytesToString(state.disk.value)}
                 limit={bytes(state.disk.limit)}
@@ -108,7 +99,7 @@ function MetricsContent({ state }: { state: ServerCardState }) {
 
 export default function ServerCardMetrics({ model, className }: ViewProps<'dashboard.serverCard.metrics'>) {
     return (
-        <div className={cn('grid grid-cols-1 gap-3', className)}>
+        <div className={cn('grid gap-4', model.state.kind === 'ready' ? 'grid-cols-3' : 'grid-cols-1', className)}>
             <MetricsContent state={model.state} />
         </div>
     );

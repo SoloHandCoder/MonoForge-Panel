@@ -196,7 +196,7 @@ const AttachedEggsCard = ({
                         <Link
                             to='/panel/eggs/$eggId'
                             params={{ eggId: row.original.attributes.id }}
-                            className='block truncate text-sm text-foreground hover:text-accent'
+                            className='block truncate text-sm text-foreground hover:text-foreground'
                         >
                             {row.original.attributes.name}
                         </Link>
@@ -296,7 +296,7 @@ const AttachedNodesCard = ({
                             <Link
                                 to='/panel/nodes/$id'
                                 params={{ id: row.original.attributes.id }}
-                                className='block truncate text-sm text-foreground hover:text-accent'
+                                className='block truncate text-sm text-foreground hover:text-foreground'
                             >
                                 {row.original.attributes.name}
                             </Link>

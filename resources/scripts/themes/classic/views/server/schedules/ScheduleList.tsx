@@ -52,7 +52,7 @@ function columns(model: ScheduleListModel): TableColumn<ScheduleSummary>[] {
                 <div className='min-w-40'>
                     <PanelLink
                         destination={scheduleDestination(model, schedule)}
-                        className='font-medium hover:text-primary'
+                        className='font-medium hover:text-foreground'
                     >
                         {schedule.name}
                     </PanelLink>

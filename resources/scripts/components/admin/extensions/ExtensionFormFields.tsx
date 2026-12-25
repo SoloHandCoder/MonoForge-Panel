@@ -115,9 +115,7 @@ export default function ExtensionFormFields<TName extends ExtensionFormName>({
                     </TitledGreyBox>
                 ) : (
                     <section key={id} aria-label={name} className='border-t border-border pt-4'>
-                        <h3 className='mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-                            {name}
-                        </h3>
+                        <h3 className='mb-3 text-xs font-medium text-muted-foreground'>{name}</h3>
                         {fields}
                     </section>
                 );

@@ -100,26 +100,23 @@ const icons = new Map<string, LucideIcon>([
     ['store', Store],
 ]);
 
-/** A sidebar row: hover tints it, the active one is lit and carries a violet bar at its left edge. */
+/** A sidebar row: hover tints it, the active one is in ink on a neutral fill. */
 export const sidebarItemClass = [
-    'relative flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground no-underline',
+    'relative flex w-full items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-sidebar-foreground no-underline',
     'transition-colors duration-150 hover:bg-(--hover-row) hover:text-foreground',
-    'before:absolute before:inset-y-1.5 before:left-0 before:w-0.75 before:rounded-full before:bg-sidebar-primary',
-    'before:opacity-0 before:shadow-sm before:shadow-sidebar-primary/60 before:transition-opacity before:duration-150',
     'data-[status=active]:bg-(--active-item) data-[status=active]:text-(--active-item-foreground)',
-    'data-[status=active]:before:opacity-100',
 ].join(' ');
 
 // Extensions mount links of their own in the navigation slots; they get the same rows.
 const slotClass = [
     'contents',
-    '[&_a]:flex [&_a]:items-center [&_a]:gap-3 [&_a]:rounded-md [&_a]:px-3 [&_a]:py-2 [&_a]:text-sm [&_a]:no-underline',
+    '[&_a]:flex [&_a]:items-center [&_a]:gap-2.5 [&_a]:rounded-sm [&_a]:px-2.5 [&_a]:py-1.5 [&_a]:text-sm [&_a]:no-underline',
     '[&_a]:text-sidebar-foreground [&_a]:transition-colors [&_a]:duration-150',
     '[&_a:hover]:bg-(--hover-row) [&_a:hover]:text-foreground',
     '[&_a[data-status=active]]:bg-(--active-item) [&_a[data-status=active]]:text-(--active-item-foreground)',
 ].join(' ');
 
-const groupLabelClass = 'px-3 pt-4 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase';
+const groupLabelClass = 'px-2.5 pt-5 pb-1 text-xs text-muted-foreground/80';
 
 function Glyph({ name }: { name: string | null }) {
     const glyph = name ? icons.get(name) : undefined;
@@ -228,8 +225,8 @@ function useCollapsed(area: string) {
 }
 
 const categoryButtonClass = [
-    'group/category flex w-full items-center gap-2 rounded-md px-3 pt-4 pb-1 text-left',
-    'text-xs font-medium tracking-wide text-muted-foreground uppercase',
+    'group/category flex w-full items-center gap-2 rounded-sm px-2.5 pt-4 pb-1 text-left',
+    'text-xs text-muted-foreground/80',
     'transition-colors duration-150 hover:text-foreground',
     'focus-visible:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
 ].join(' ');
@@ -415,7 +412,7 @@ function ServerNav({ area }: { area: ServerArea }) {
                 <MainSlot at='after' />
             </nav>
             <nav aria-label='Server' className='flex flex-col gap-0.5'>
-                <p className='flex items-center gap-2 px-3 pt-2 pb-1 text-sm font-semibold text-foreground'>
+                <p className='flex items-center gap-2 px-2.5 pt-2 pb-1 text-sm font-medium text-foreground'>
                     <span className='min-w-0 flex-1 truncate'>{area.name}</span>
                     <Badge size='sm' variant='soft' tone={area.state ? stateTone[area.state] : 'neutral'}>
                         {area.state ? stateLabel[area.state] : 'Unknown'}
@@ -466,7 +463,7 @@ export default function SidebarNav({ model }: { model: AppLayoutModel }) {
         <div className='flex min-h-full flex-col gap-2'>
             <PanelLink
                 destination={{ to: '/' }}
-                className='flex h-12 items-center gap-2.5 px-3 font-header text-lg font-semibold text-foreground no-underline'
+                className='flex h-12 items-center gap-2.5 px-2.5 font-header text-base font-medium text-foreground no-underline'
             >
                 {brand.logoUrl ? (
                     <img src={brand.logoUrl} alt={brand.name} className='h-8 w-auto' />
@@ -501,7 +498,7 @@ export default function SidebarNav({ model }: { model: AppLayoutModel }) {
                     <Icon icon={MessageCircle} className='size-4 shrink-0' aria-hidden />
                     <span className='min-w-0 flex-1 truncate'>Join our Discord</span>
                 </a>
-                <nav aria-label='Legal' className='flex flex-wrap gap-x-1.5 px-3 pt-1 text-xs text-muted-foreground'>
+                <nav aria-label='Legal' className='flex flex-wrap gap-x-1.5 px-2.5 pt-1 text-xs text-muted-foreground'>
                     {LEGAL_LINKS.map((link, index) => (
                         <Fragment key={link.id}>
                             {index > 0 && <span aria-hidden>·</span>}
@@ -512,8 +509,8 @@ export default function SidebarNav({ model }: { model: AppLayoutModel }) {
                     ))}
                 </nav>
             </div>
-            <div className='mt-auto flex items-center gap-3 border-t border-sidebar-border px-1 pt-4'>
-                <Avatar name={user.uuid} size={32} />
+            <div className='mt-auto flex items-center gap-3 px-1 pt-4'>
+                <Avatar name={user.uuid} size={28} />
                 <div className='min-w-0 flex-1'>
                     <p className='truncate text-sm text-foreground'>{user.username}</p>
                     {user.rootAdmin && <p className='truncate text-xs text-muted-foreground'>Administrator</p>}

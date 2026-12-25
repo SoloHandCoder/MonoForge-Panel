@@ -6,23 +6,23 @@ export default function ScheduleCronRow({ cron, className }: { cron: ScheduleCro
         <div className={cn('flex', className)}>
             <div className='w-1/5 sm:w-auto text-center'>
                 <p className='font-medium'>{cron.minute}</p>
-                <p className='text-xs text-muted-foreground uppercase'>Minute</p>
+                <p className='text-xs text-muted-foreground'>Minute</p>
             </div>
             <div className='w-1/5 sm:w-auto text-center ml-4'>
                 <p className='font-medium'>{cron.hour}</p>
-                <p className='text-xs text-muted-foreground uppercase'>Hour</p>
+                <p className='text-xs text-muted-foreground'>Hour</p>
             </div>
             <div className='w-1/5 sm:w-auto text-center ml-4'>
                 <p className='font-medium'>{cron.dayOfMonth}</p>
-                <p className='text-xs text-muted-foreground uppercase'>Day (Month)</p>
+                <p className='text-xs text-muted-foreground'>Day (Month)</p>
             </div>
             <div className='w-1/5 sm:w-auto text-center ml-4'>
                 <p className='font-medium'>{cron.month}</p>
-                <p className='text-xs text-muted-foreground uppercase'>Month</p>
+                <p className='text-xs text-muted-foreground'>Month</p>
             </div>
             <div className='w-1/5 sm:w-auto text-center ml-4'>
                 <p className='font-medium'>{cron.dayOfWeek}</p>
-                <p className='text-xs text-muted-foreground uppercase'>Day (Week)</p>
+                <p className='text-xs text-muted-foreground'>Day (Week)</p>
             </div>
         </div>
     );

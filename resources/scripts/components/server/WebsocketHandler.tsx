@@ -189,10 +189,10 @@ export default function WebsocketHandler() {
     }, [createSocket, node, setConnectionState, setInstance, setReconnecting, uuid]);
 
     return reconnecting ? (
-        <div className='bg-destructive py-2'>
+        <div className='border-b border-destructive/40 bg-card py-2'>
             <ContentContainer className='flex items-center justify-center'>
                 <Spinner size='small' />
-                <p className='ml-2 text-sm text-destructive-foreground'>
+                <p className='ml-2 text-sm text-foreground'>
                     We&apos;re having some trouble connecting to your server, please wait...
                 </p>
             </ContentContainer>

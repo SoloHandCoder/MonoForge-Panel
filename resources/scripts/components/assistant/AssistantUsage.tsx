@@ -61,7 +61,7 @@ export function AssistantUsageMeter({ status }: { status: AssistantStatus }) {
         <div className='rounded-xl border border-border bg-card p-4' data-testid='assistant-usage'>
             <div className='flex items-center justify-between gap-2 text-sm'>
                 <span className='flex items-center gap-2 font-medium text-foreground'>
-                    <Icon icon={Sparkles} className='size-4 text-primary' aria-hidden />
+                    <Icon icon={Sparkles} className='size-4 text-muted-foreground' aria-hidden />
                     Free this month
                 </span>
                 <span className='text-xs text-muted-foreground tabular-nums'>
@@ -84,9 +84,9 @@ export function AssistantUsageMeter({ status }: { status: AssistantStatus }) {
                     <dd>
                         <PanelLink
                             destination={{ to: '/account/wallet' }}
-                            className='inline-flex items-center gap-1 text-foreground tabular-nums no-underline hover:text-primary'
+                            className='inline-flex items-center gap-1 text-foreground tabular-nums no-underline hover:text-foreground'
                         >
-                            <Icon icon={Coins} className='size-3.5 text-(--accent-soft)' aria-hidden />
+                            <Icon icon={Coins} className='size-3.5 text-muted-foreground' aria-hidden />
                             {formatTokens(status.balance)}
                         </PanelLink>
                     </dd>

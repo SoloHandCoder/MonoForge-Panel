@@ -1,4 +1,3 @@
-/* oxlint-disable rules/design-tokens -- the card's hover border and glow are fixed brand violets */
 import type { CSSProperties } from 'react';
 import { Server as ServerIcon } from 'lucide-react';
 import {
@@ -19,7 +18,7 @@ import Welcome from './Welcome';
 import { Slot, View, type ServerListItem, type ServerListModel, type ViewProps } from '@/sdk/theme';
 
 const cardClass =
-    'group relative min-w-0 animate-rise rounded-[18px] border border-border bg-card p-5 transition-[translate,transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#4c3d86] hover:shadow-[0_16px_36px_-16px_rgba(139,92,246,.6)] focus-within:border-[#4c3d86]';
+    'group relative min-w-0 animate-rise rounded-lg border border-border bg-card p-5 transition-colors duration-150 hover:border-input-border focus-within:border-input-border';
 
 function ServerRow({ item, index }: { item: ServerListItem; index: number }) {
     const { server } = item;
@@ -111,7 +110,7 @@ export default function ServerList({ model, className }: ViewProps<'dashboard.se
                 >
                     {({ items }) =>
                         items.length > 0 ? (
-                            <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+                            <div className='grid grid-cols-1 gap-3 lg:grid-cols-2'>
                                 {items.map((item, index) => (
                                     <ServerRow key={item.uuid} item={item} index={index} />
                                 ))}

@@ -68,7 +68,7 @@ function ServerMountsContent({ server }: Props) {
                             <Link
                                 to='/panel/mounts/$id'
                                 params={{ id: row.original.attributes.id }}
-                                className='block truncate text-sm text-foreground hover:text-accent'
+                                className='block truncate text-sm text-foreground hover:text-foreground'
                             >
                                 {row.original.attributes.name}
                             </Link>
@@ -87,8 +87,8 @@ function ServerMountsContent({ server }: Props) {
                         <span
                             className={
                                 row.original.attributes.mounted
-                                    ? 'text-xs uppercase text-success'
-                                    : 'text-xs uppercase text-muted-foreground'
+                                    ? 'text-xs text-success'
+                                    : 'text-xs text-muted-foreground'
                             }
                         >
                             {row.original.attributes.mounted ? 'Mounted' : 'Unmounted'}

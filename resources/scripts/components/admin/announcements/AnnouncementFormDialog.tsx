@@ -130,7 +130,7 @@ export default function AnnouncementFormDialog({ open, onClose, announcement }: 
                         {(field) => (
                             <field.SelectField
                                 label='Level'
-                                description='Sets the colour: danger red, warning amber, info violet, success green.'
+                                description='Sets the colour: danger red, warning yellow, info white, success green.'
                                 options={levelOptions}
                             />
                         )}

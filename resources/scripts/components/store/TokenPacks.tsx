@@ -15,7 +15,7 @@ function PackCard({ pack, busy, onBuy }: { pack: TokenPack; busy: boolean; onBuy
         <li className='flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4'>
             <div>
                 <p className='font-medium text-foreground'>{pack.name}</p>
-                <p className='mt-1 text-2xl font-semibold tabular-nums text-foreground'>
+                <p className='mt-1 text-2xl font-medium tabular-nums text-foreground'>
                     {formatTokens(pack.tokens)}{' '}
                     <span className='text-sm font-normal text-muted-foreground'>tokens</span>
                 </p>
